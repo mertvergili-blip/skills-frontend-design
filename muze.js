@@ -25,9 +25,9 @@ function betonCanvas(taban,boy){boy=boy||256;const c=document.createElement('can
   for(let i=0;i<14;i++){x.beginPath();const r=(10+Math.random()*50)*(boy/256);x.fillStyle=`rgba(0,0,0,${.01+Math.random()*.02})`;x.arc(Math.random()*boy,Math.random()*boy,r,0,Math.PI*2);x.fill();}return c;}
 function dokudan(canvas,rx,ry){const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=maxAniso;return t;}
 function plakaDoku(d){const c=document.createElement('canvas');c.width=512;c.height=140;const x=c.getContext('2d');
-  x.fillStyle='#141417';x.fillRect(0,0,512,140);x.fillStyle='#c0263a';x.fillRect(0,0,512,4);
+  x.fillStyle='#141417';x.fillRect(0,0,512,140);x.fillStyle='rgba(233,227,213,.3)';x.fillRect(0,0,512,2);
   x.fillStyle='#e9e3d5';x.font='400 34px Fraunces, serif';x.textAlign='left';x.fillText(d.baslik[dil],26,62);
-  x.fillStyle='#b8b1a1';x.font='400 18px "Space Mono", monospace';x.fillText(d.sezon+'  ·  '+d.kumas[dil],26,100);return new THREE.CanvasTexture(c);}
+  x.fillStyle='#b8b1a1';x.font='500 17px Inter, sans-serif';x.fillText(d.sezon+'  ·  '+d.kumas[dil],26,100);return new THREE.CanvasTexture(c);}
 const plakalar=[];
 
 function yuklemeYaz(msg){const el=document.getElementById('yukleme');if(el)el.textContent=msg;}
@@ -44,7 +44,7 @@ function kabukKur(){
   const trim=new THREE.MeshStandardMaterial({color:'#08080a',roughness:.5,metalness:.3});
   const T=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),trim);m.position.set(x,y,z);scene.add(m);};
   T(.5,.25,42,-10,.12,-13);T(.5,.25,42,10,.12,-13);T(21,.25,.5,0,.12,-28);T(.5,.18,42,-10,5.7,-13);T(.5,.18,42,10,5.7,-13);T(21,.18,.5,0,5.7,-28);
-  const serit=new THREE.Mesh(new THREE.BoxGeometry(.42,.04,42),new THREE.MeshStandardMaterial({color:'#c0263a',emissive:'#c0263a',emissiveIntensity:.55,roughness:.4}));serit.position.set(-10,4.4,-13);scene.add(serit);const s2=serit.clone();s2.position.x=10;scene.add(s2);
+  const serit=new THREE.Mesh(new THREE.BoxGeometry(.42,.03,42),new THREE.MeshStandardMaterial({color:'#e9e3d5',emissive:'#e9e3d5',emissiveIntensity:.2,roughness:.4}));serit.position.set(-10,4.4,-13);scene.add(serit);const s2=serit.clone();s2.position.x=10;scene.add(s2);
   const led=new THREE.MeshStandardMaterial({color:'#fff4e6',emissive:'#fff4e6',emissiveIntensity:.85});
   [-6,-14,-22].forEach(z=>{const l=new THREE.Mesh(new THREE.BoxGeometry(5,.06,.5),led);l.position.set(0,5.95,z);scene.add(l);});
 
@@ -53,8 +53,8 @@ function kabukKur(){
   const dir=new THREE.DirectionalLight('#fff6ea',.55);dir.position.set(4,12,2);dir.castShadow=true;
   dir.shadow.mapSize.set(1024,1024);
   dir.shadow.camera.left=-14;dir.shadow.camera.right=14;dir.shadow.camera.top=8;dir.shadow.camera.bottom=-32;dir.shadow.camera.far=60;dir.shadow.bias=-.0004;scene.add(dir);
-  const kSpot=new THREE.SpotLight('#c0263a',7,16,.32,.5,1.2);kSpot.position.set(0,6,-26);kSpot.target.position.set(0,0,-26);scene.add(kSpot,kSpot.target);
-  const havuz=new THREE.Mesh(new THREE.CircleGeometry(1.4,32),new THREE.MeshBasicMaterial({color:'#c0263a',transparent:true,opacity:.18}));havuz.rotation.x=-Math.PI/2;havuz.position.set(0,.02,-26);scene.add(havuz);
+  const kSpot=new THREE.SpotLight('#fff4e6',5,18,.42,.6,1.2);kSpot.position.set(0,6,-26);kSpot.target.position.set(0,0,-26);scene.add(kSpot,kSpot.target);
+  const havuz=new THREE.Mesh(new THREE.CircleGeometry(1.6,32),new THREE.MeshBasicMaterial({color:'#fff4e6',transparent:true,opacity:.05}));havuz.rotation.x=-Math.PI/2;havuz.position.set(0,.02,-26);scene.add(havuz);
 }
 
 /* ====== AŞAMA 2: eserler (asenkron doku yükleme, raycast hedefleri) ====== */
@@ -174,7 +174,8 @@ function koltukEkle(){
   const sp=new THREE.SpotLight('#fff4e6',6,12,.7,.7,1.2);sp.position.set(0,5.8,z0);sp.target.position.set(0,.4,z0);scene.add(sp,sp.target);
   koltukHit=new THREE.Mesh(new THREE.BoxGeometry(3.6,2.4,3.6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));koltukHit.position.set(0,1,z0);koltukHit.userData={tip:'koltuk'};scene.add(koltukHit);
 }
-function mobilyaTopluEkle(){plinthEkle();atolyeEkle();mankenEkle();koltukEkle();}
+/* Proplar (manken, dikiş atölyesi, plinth, koltuk) kaldırıldı — hiçbiri bilgi taşımıyordu. */
+function mobilyaTopluEkle(){}
 
 function tozEkle(){tozGeo=new THREE.BufferGeometry();const n=isMobile?150:220,p=new Float32Array(n*3);
   for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*22;p[i*3+1]=Math.random()*6;p[i*3+2]=-Math.random()*30+2;}
@@ -203,7 +204,6 @@ function muzeKur(){try{
   // kalan her şey arka planda, kademeli olarak eklenir (UI hiçbir zaman bloklanmaz)
   setTimeout(()=>{try{eserleriEkle();}catch(e){}},30);
   setTimeout(()=>{try{mobilyaTopluEkle();}catch(e){}},120);
-  setTimeout(()=>{try{tozEkle();}catch(e){}},220);
 
   renderer.domElement.addEventListener('pointerdown',pDown);
   renderer.domElement.addEventListener('pointermove',pMove);
@@ -231,7 +231,6 @@ function pUp(e){if(pdown&&!pmoved&&!introModu)secim(e);pdown=false;}
 const ray=new THREE.Raycaster(),fare=new THREE.Vector2();
 function secim(e){fare.x=(e.clientX/innerWidth)*2-1;fare.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(fare,camera);
   let v=ray.intersectObjects(eserMeshler.filter(Boolean));if(v.length){eseraGit(v[0].object.userData.index);return;}
-  if(koltukHit){v=ray.intersectObject(koltukHit);if(v.length){koltugaGit();return;}}
   if(mod!=='genel')overview();}
 
 function eseraGit(i){
@@ -249,7 +248,6 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
     camYaw=trY0+(trY1-trY0)*e;camPitch=trPi0+(trPi1-trPi0)*e;targetYaw=camYaw;targetPitch=camPitch;}
   else{camYaw+=(targetYaw-camYaw)*.15;camPitch+=(targetPitch-camPitch)*.15;}
   const d=bakYonu();camera.lookAt(camera.position.x+d.x,camera.position.y+d.y,camera.position.z+d.z);
-  if(tozGeo&&!azHareket){const p=tozGeo.attributes.position.array;for(let i=1;i<p.length;i+=3){p[i]+=.0025;if(p[i]>6)p[i]=0;}tozGeo.attributes.position.needsUpdate=true;}
   renderer.render(scene,camera);}
 
 function tekerlek(e){if(introModu||document.querySelector('.sayfa.acik')||mod!=='eser')return;
