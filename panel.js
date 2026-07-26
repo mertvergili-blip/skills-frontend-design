@@ -242,7 +242,7 @@ async function turevlerUret(file){
   }
   const buyuk=_tuval(im,enler[enler.length-1]);
   const lqC=_tuval(im,20);
-  return {turevler:cikti,w:buyuk.width,h:buyuk.height,
+  return {turevler:cikti,w:buyuk.width,h:buyuk.height,wp:webpVar,
           lq:lqC.toDataURL('image/jpeg',.5),enBuyuk:enler[enler.length-1]};
 }
 /* Tüm türevleri aynı ada yükle; 1600'lük JPEG yolunu döndür */
@@ -277,7 +277,7 @@ async function kapakYukle(i,file){
     const paket=await turevlerUret(file);
     const path=await turevleriGonder(paket,"assets/projects/"+slug,"cover",m=>yukleDurum(durum,m));
     TASARIMLAR[i].kapak=path;
-    TASARIMLAR[i].kapakB={b:true,w:paket.w,h:paket.h,lq:paket.lq};
+    TASARIMLAR[i].kapakB={b:true,wp:paket.wp,w:paket.w,h:paket.h,lq:paket.lq};
     const ki=card&&card.querySelector('input[data-f="kapak"]');if(ki)ki.value=path;
     dz_kapakGuncelle(i);if(mod==="eser"&&aktifEser===i)doldurDetay(i);otomatikKaydet();
     yukleDurum(durum,"✓ Yüklendi — sitede ~1 dk içinde görünür","ok");
@@ -295,7 +295,7 @@ async function galeriYukle(i,files){
       const path=await turevleriGonder(paket,"assets/projects/"+slug,"img",
         m=>yukleDurum(durum,"("+(n+1)+"/"+list.length+") "+m));
       TASARIMLAR[i].galeri=TASARIMLAR[i].galeri||[];
-      TASARIMLAR[i].galeri.push({tip:"foto",src:path,b:true,w:paket.w,h:paket.h,lq:paket.lq,
+      TASARIMLAR[i].galeri.push({tip:"foto",src:path,b:true,wp:paket.wp,w:paket.w,h:paket.h,lq:paket.lq,
         cap:{tr:"",en:""},genis:false});ok++;
     }catch(err){yukleDurum(durum,"("+(n+1)+") hata: "+err.message,"err");}
   }
@@ -653,8 +653,9 @@ function st_resim(src,meta,o){
   if(!(meta.b&&kok))return `<img src="${st_esc(m)}"${ortak} />`;
   const ss=u=>[400,900,1600].map(w=>kok[1]+'-'+w+'.'+u+' '+w+'w').join(', ');
   const sizes=o.sizes||'(max-width:640px) 100vw, 800px';
-  return `<picture><source type="image/webp" srcset="${st_esc(ss('webp'))}" sizes="${st_esc(sizes)}" />`+
-         `<img src="${st_esc(m)}" srcset="${st_esc(ss('jpg'))}" sizes="${st_esc(sizes)}"${ortak} /></picture>`;
+  const img=`<img src="${st_esc(m)}" srcset="${st_esc(ss('jpg'))}" sizes="${st_esc(sizes)}"${ortak} />`;
+  if(!meta.wp)return img;   // .webp üretilmediyse <picture> kurma: 404'te <img>'e düşmez
+  return `<picture><source type="image/webp" srcset="${st_esc(ss('webp'))}" sizes="${st_esc(sizes)}" />${img}</picture>`;
 }
 
 /* Tüm statik sayfaların paylaştığı kabuk — tek yerde, tutarlı */
@@ -713,7 +714,7 @@ ${o.ld?`<script type="application/ld+json">${o.ld}<\/script>`:''}
  .akis figcaption{font-family:'Space Mono',monospace;font-size:11px;color:var(--bone-dim);margin-top:9px}
  .kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px 22px;margin-top:30px}
  .kart{text-decoration:none;display:block}
- .kart img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:5px;display:block;background:#000}
+ .kart img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:5px;display:block;background:#000}
  .kart:hover img{border-color:var(--crimson)}
  .kart .s{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--crimson);margin-top:13px;display:block}
  .kart .a{font-family:'Fraunces',serif;font-size:21px;margin-top:5px;display:block}
