@@ -85,7 +85,8 @@ const PANEL_HTML=`<section id="duzenle" class="sayfa" aria-label="Düzenleme pan
       <div class="dz-grid">
         <textarea class="dz-area" id="dz-bio-tr" placeholder="Biyografi (TR)"></textarea>
         <textarea class="dz-area" id="dz-bio-en" placeholder="Biyografi (EN)"></textarea>
-        <input class="dz-input" id="dz-skills" style="grid-column:1/-1" placeholder="Yetenekler (virgülle ayır: Patternmaking, Draping, ...)">
+        <input class="dz-input" id="dz-skills-tr" style="grid-column:1/-1" placeholder="Yetenekler TR (virgülle ayır: Patternmaking, Draping, ...)">
+        <input class="dz-input" id="dz-skills-en" style="grid-column:1/-1" placeholder="Skills EN (comma separated — sıra TR ile aynı olmalı)">
       </div>
       <p class="dz-not" style="margin-top:18px">CV ekle — ikisinden biri yeterli. Boş bırakırsan butonda <b>"CV YAKINDA"</b> görünür (pasif).</p>
       <input class="dz-input" id="dz-cv-url" style="margin-top:10px" placeholder="CV PDF linki (https://... — Drive/Dropbox vb.)">
@@ -139,6 +140,14 @@ const PANEL_HTML=`<section id="duzenle" class="sayfa" aria-label="Düzenleme pan
       </div>
     </div>
 
+    <div class="dz-altbaslik" id="dz-yedek-bolum" style="display:none">YEREL YEDEK</div>
+    <div class="dz-not" id="dz-yedek-not" style="display:none">
+      Bu cihazda, yayına alınmamış eski bir taslak bulundu. Yeni yayın onu geçersiz kıldı ama <b>silinmedi</b>.
+      <div class="dz-alt-aksiyon">
+        <button class="dz-ekle" type="button" id="dz-yedek-geri">Yedeği geri yükle</button>
+        <button class="dz-ekle" type="button" id="dz-yedek-sil">Yedeği sil</button>
+      </div>
+    </div>
     <button id="dz-yayinla">DEĞİŞİKLİKLERİ YAYINLA (GitHub'a kaydet)</button>
     <div class="dz-not" id="dz-yayin-durum" role="status" aria-live="polite"></div>
     <button id="dz-indir" class="dz-ikincil">Yedek: index.html indir</button>
@@ -463,7 +472,8 @@ function duzenlemePaneliDoldur(){
   document.getElementById('dz-ad').value=KISI.ad;document.getElementById('dz-soyad').value=KISI.soyad;
   document.getElementById('dz-rol-tr').value=KISI.rol.tr;document.getElementById('dz-rol-en').value=KISI.rol.en;
   document.getElementById('dz-bio-tr').value=CV.bio.tr;document.getElementById('dz-bio-en').value=CV.bio.en;
-  document.getElementById('dz-skills').value=CV.skills.join(', ');
+  document.getElementById('dz-skills-tr').value=CV.skills.map(x=>x.tr||'').join(', ');
+  document.getElementById('dz-skills-en').value=CV.skills.map(x=>x.en||'').join(', ');
   document.getElementById('dz-bildirim-email').value=CV.bildirimEmail||'';
   document.getElementById('dz-form-endpoint').value=CV.formEndpoint||'';
   document.getElementById('dz-sitekok').value=CV.siteKok||'';
@@ -480,7 +490,14 @@ document.getElementById('dz-rol-tr').addEventListener('input',e=>{KISI.rol.tr=e.
 document.getElementById('dz-rol-en').addEventListener('input',e=>{KISI.rol.en=e.target.value;cvDoldur();});
 document.getElementById('dz-bio-tr').addEventListener('input',e=>{CV.bio.tr=e.target.value;cvDoldur();});
 document.getElementById('dz-bio-en').addEventListener('input',e=>{CV.bio.en=e.target.value;cvDoldur();});
-document.getElementById('dz-skills').addEventListener('input',e=>{CV.skills=e.target.value.split(',').map(s=>s.trim()).filter(Boolean);cvDoldur();});
+function dz_skillsGuncelle(){
+  const tr=document.getElementById('dz-skills-tr').value.split(',').map(x=>x.trim()).filter(Boolean);
+  const en=document.getElementById('dz-skills-en').value.split(',').map(x=>x.trim());
+  CV.skills=tr.map((t,i)=>({tr:t,en:(en[i]&&en[i].trim())||t}));
+  cvDoldur();seoIcerikDoldur();
+}
+document.getElementById('dz-skills-tr').addEventListener('input',dz_skillsGuncelle);
+document.getElementById('dz-skills-en').addEventListener('input',dz_skillsGuncelle);
 document.getElementById('dz-bildirim-email').addEventListener('input',e=>CV.bildirimEmail=e.target.value);
 document.getElementById('dz-form-endpoint').addEventListener('input',e=>{CV.formEndpoint=e.target.value.trim();formNotGuncelle();});
 document.getElementById('dz-sitekok').addEventListener('input',e=>{CV.siteKok=e.target.value.trim();kanonikKur();otomatikKaydet();});
@@ -745,7 +762,7 @@ function st_worksSayfa(){
 function st_aboutSayfa(){
   let g=`<div class="sezon">${st_esc(KISI.rol.tr)}</div><h1>${st_esc(CV.ad.tr)}</h1>`+
         `<p class="ozet">${st_esc(CV.bio.tr)}</p>`;
-  g+='<h2>Yetenekler</h2><div class="rozet">'+CV.skills.map(x=>`<span>${st_esc(typeof x==='object'?(x.tr||x.en):x)}</span>`).join('')+'</div>';
+  g+='<h2>Yetenekler</h2><div class="rozet">'+CV.skills.map(x=>`<span>${st_esc(yetenekMetni(x))}</span>`).join('')+'</div>';
   g+='<h2>Deneyim &amp; Eğitim</h2>'+CV.deneyim.map(x=>{
     const y=(x.yil&&typeof x.yil==='object')?(x.yil.tr||''):(x.yil||'');
     return `<div class="satir"><div class="y">${st_esc(y)}</div><div><h3>${st_esc(x.tr.b)}</h3><p>${st_esc(x.tr.p)}</p></div></div>`;}).join('');
@@ -830,6 +847,22 @@ document.getElementById('dz-indir').addEventListener('click',dz_indir);
 document.getElementById('dz-yayinla').addEventListener('click',dz_yayinla);
 
 /* ===== Çekirdeğe açılan arayüz ===== */
+(function(){
+  const bol=document.getElementById('dz-yedek-bolum'),not=document.getElementById('dz-yedek-not');
+  let ham=null;try{ham=localStorage.getItem(KAYIT_YEDEK);}catch(e){}
+  if(!ham)return;
+  bol.style.display='';not.style.display='';
+  document.getElementById('dz-yedek-geri').addEventListener('click',()=>{
+    if(!confirm('Yedekteki taslak yüklensin mi? Şu anki panel içeriği bununla değişir.'))return;
+    try{localStorage.setItem(KAYIT_ANAHTAR,ham);location.reload();}
+    catch(e){alert('Geri yüklenemedi: '+e.message);}
+  });
+  document.getElementById('dz-yedek-sil').addEventListener('click',()=>{
+    if(!confirm('Yedek kalıcı olarak silinsin mi?'))return;
+    try{localStorage.removeItem(KAYIT_YEDEK);}catch(e){}
+    bol.style.display='none';not.style.display='none';
+  });
+})();
 window.PANEL={ac(){duzenlemePaneliDoldur();document.getElementById('duzenle').classList.add('acik');},
   onizle:st_tumDosyalar,yayinla:dz_yayinla};
 })();
