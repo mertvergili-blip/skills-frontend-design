@@ -194,6 +194,8 @@
   .sf-kapat:hover{background:var(--crimson);border-color:var(--crimson);color:#fff}
   .sf-ad{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(38px,7vw,72px);line-height:1}
   .sf-rol{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--crimson-metin);margin-top:14px}
+  #kol-not{margin-top:26px;font-size:16px;line-height:1.8;color:var(--bone-dim);max-width:640px}
+  #kol-not:empty{display:none}
   #hk-bio{margin-top:30px;font-size:17px;line-height:1.8;color:var(--bone-dim);font-weight:300;max-width:640px}
   .sf-bolum{margin-top:58px}
   .sf-bolum h3{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--bone-dim);padding-bottom:14px;border-bottom:1px solid var(--line)}
@@ -286,6 +288,21 @@
   .ix-hero .sf-rol{margin-top:12px}
   #ix-muze{margin-top:26px;background:none;border:1px solid var(--line);color:var(--bone);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:13px 22px;border-radius:30px;cursor:pointer;transition:background-color .3s,border-color .3s,color .3s}
   #ix-muze:hover{background:var(--crimson);border-color:var(--crimson);color:#fff}
+  .ix-filtre{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+  .ix-cip{background:none;border:1px solid var(--line);color:var(--bone-dim);font-family:'Space Mono',monospace;
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:9px 16px;border-radius:30px;cursor:pointer;
+    transition:background-color .3s,border-color .3s,color .3s}
+  .ix-cip:hover{border-color:var(--crimson);color:var(--bone)}
+  .ix-cip.aktif{background:var(--crimson);border-color:var(--crimson);color:#fff}
+  .ix-grup{margin-top:44px}
+  .ix-grup-bas{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .ix-grup-bas h3{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(24px,3.4vw,34px);line-height:1}
+  .ix-grup-bag{background:none;border:none;color:var(--bone-dim);cursor:pointer;font-family:'Space Mono',monospace;
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:4px 0}
+  .ix-grup-bag:hover{color:var(--crimson-metin)}
+  .ix-grup-not{margin-top:14px;font-size:15px;color:var(--bone-dim);max-width:620px}
+  .ix-grup .ix-grid{margin-top:22px}
   .ix-bolum-baslik{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--bone-dim);font-weight:400;padding-bottom:14px;border-top:1px solid var(--line);padding-top:26px}
   /* Kalıcı sayfa (editorial giriş): kapatma butonu ve saydamlık yok */
   .sayfa.kalici{opacity:1;pointer-events:auto;transition:none}
@@ -371,7 +388,17 @@
       <button id="ix-muze" type="button"><span data-i18n="muzeyeGir">MÜZEYE GİR</span> <span aria-hidden="true">↗</span></button>
     </div>
     <h2 class="ix-bolum-baslik" id="ix-baslik" data-i18n="indexBaslik">INDEX</h2>
-    <div class="ix-grid" id="ix-grid"></div>
+    <div class="ix-filtre" id="ix-filtre" role="group" aria-label="Koleksiyon filtresi"></div>
+    <div id="ix-govde"></div>
+  </div>
+</section>
+<section id="koleksiyon" class="sayfa" aria-label="Koleksiyon">
+  <button class="sf-kapat" data-kapat="koleksiyon" aria-label="Kapat">×</button>
+  <div class="sf-wrap">
+    <div class="sf-rol" data-i18n="koleksiyon">KOLEKSİYON</div>
+    <h1 class="sf-ad" id="kol-ad"></h1>
+    <p id="kol-not"></p>
+    <div class="ix-grid" id="kol-grid" style="margin-top:36px"></div>
   </div>
 </section>
 <section id="hakkimda" class="sayfa" aria-label="Hakkımda">
@@ -395,13 +422,20 @@
 /* ===================== ★ İÇERİK — SADECE BURAYI DÜZENLE ★ ===================== */
 const GIZLI_ANAHTAR="mert2026"; // Düzenleme paneline erişim kelimen — değiştirmek istersen sadece bu satırı düzenle
 let KISI={ad:"MERT",soyad:"VERGİLİ",rol:{tr:"FASHION DESIGNER · ISTANBUL",en:"FASHION DESIGNER · ISTANBUL"}};
+/* Koleksiyonlar: her tasarım bir koleksiyona bağlıdır (tasarim.koleksiyon = koleksiyon.id).
+   Boş bırakılırsa sezondan otomatik türetilir. */
+let KOLEKSIYONLAR=[
+  {id:"fw25",ad:{tr:"FW25",en:"FW25"},sezon:"FW25",not:{tr:"",en:""},kapak:"",kapakB:{}},
+  {id:"ss25",ad:{tr:"SS25",en:"SS25"},sezon:"SS25",not:{tr:"",en:""},kapak:"",kapakB:{}},
+  {id:"fw24",ad:{tr:"FW24",en:"FW24"},sezon:"FW24",not:{tr:"",en:""},kapak:"",kapakB:{}},
+];
 let TASARIMLAR=[
-  {sezon:"FW25",kumas:{tr:"Yün gabardin",en:"Wool gabardine"},baslik:{tr:"Kalıp No.1",en:"Pattern No.1"},konsept:{tr:"Yapısal omuz hattı ve dökümlü etek arasındaki gerilimi keşfeden bir parça.",en:"A piece exploring the tension between a structured shoulder and a draped skirt."},gorseller:[]},
-  {sezon:"FW25",kumas:{tr:"Ham keten",en:"Raw linen"},baslik:{tr:"Drape Çalışması",en:"Drape Study"},konsept:{tr:"Manken üzerinde dikişsiz drape tekniğiyle kurulan asimetrik bir siluet.",en:"An asymmetric silhouette built with seamless draping on the form."},gorseller:[]},
-  {sezon:"SS25",kumas:{tr:"İpek organze",en:"Silk organza"},baslik:{tr:"Şeffaf Katmanlar",en:"Sheer Layers"},konsept:{tr:"Işığı geçiren katmanların üst üste bindiği, hacmi ışıkla tanımlayan bir deney.",en:"An experiment defining volume through light and translucent layers."},gorseller:[]},
-  {sezon:"SS25",kumas:{tr:"Pamuk popline",en:"Cotton poplin"},baslik:{tr:"Beyaz Hacim",en:"White Volume"},konsept:{tr:"Minimal renk, maksimum form. Kalıp manipülasyonuyla mimari bir gövde.",en:"Minimal color, maximum form. An architectural body via pattern manipulation."},gorseller:[]},
-  {sezon:"FW24",kumas:{tr:"Deri & yün",en:"Leather & wool"},baslik:{tr:"Karşıt Dokular",en:"Opposing Textures"},konsept:{tr:"Sert ve yumuşak yüzeylerin aynı parçada buluştuğu malzeme araştırması.",en:"A material study where hard and soft surfaces meet in one garment."},gorseller:[]},
-  {sezon:"FW24",kumas:{tr:"Geri dönüşüm denim",en:"Recycled denim"},baslik:{tr:"Yeniden Kurgu",en:"Reconstruction"},konsept:{tr:"Sökülüp yeniden kurulan denim parçalarından doğan, görünür dikişli bir anlatı.",en:"A visibly stitched narrative from denim taken apart and rebuilt."},gorseller:[]},
+  {sezon:"FW25",koleksiyon:"fw25",kumas:{tr:"Yün gabardin",en:"Wool gabardine"},baslik:{tr:"Kalıp No.1",en:"Pattern No.1"},konsept:{tr:"Yapısal omuz hattı ve dökümlü etek arasındaki gerilimi keşfeden bir parça.",en:"A piece exploring the tension between a structured shoulder and a draped skirt."},gorseller:[]},
+  {sezon:"FW25",koleksiyon:"fw25",kumas:{tr:"Ham keten",en:"Raw linen"},baslik:{tr:"Drape Çalışması",en:"Drape Study"},konsept:{tr:"Manken üzerinde dikişsiz drape tekniğiyle kurulan asimetrik bir siluet.",en:"An asymmetric silhouette built with seamless draping on the form."},gorseller:[]},
+  {sezon:"SS25",koleksiyon:"ss25",kumas:{tr:"İpek organze",en:"Silk organza"},baslik:{tr:"Şeffaf Katmanlar",en:"Sheer Layers"},konsept:{tr:"Işığı geçiren katmanların üst üste bindiği, hacmi ışıkla tanımlayan bir deney.",en:"An experiment defining volume through light and translucent layers."},gorseller:[]},
+  {sezon:"SS25",koleksiyon:"ss25",kumas:{tr:"Pamuk popline",en:"Cotton poplin"},baslik:{tr:"Beyaz Hacim",en:"White Volume"},konsept:{tr:"Minimal renk, maksimum form. Kalıp manipülasyonuyla mimari bir gövde.",en:"Minimal color, maximum form. An architectural body via pattern manipulation."},gorseller:[]},
+  {sezon:"FW24",koleksiyon:"fw24",kumas:{tr:"Deri & yün",en:"Leather & wool"},baslik:{tr:"Karşıt Dokular",en:"Opposing Textures"},konsept:{tr:"Sert ve yumuşak yüzeylerin aynı parçada buluştuğu malzeme araştırması.",en:"A material study where hard and soft surfaces meet in one garment."},gorseller:[]},
+  {sezon:"FW24",koleksiyon:"fw24",kumas:{tr:"Geri dönüşüm denim",en:"Recycled denim"},baslik:{tr:"Yeniden Kurgu",en:"Reconstruction"},konsept:{tr:"Sökülüp yeniden kurulan denim parçalarından doğan, görünür dikişli bir anlatı.",en:"A visibly stitched narrative from denim taken apart and rebuilt."},gorseller:[]},
 ];
 let CV={
   ad:{tr:"Mert Vergili",en:"Mert Vergili"},
@@ -413,8 +447,8 @@ let CV={
   siteKok:"", analitik:{sistem:"goatcounter",kod:"mertvergili"}, // siteKok: domain aktifleşince "https://mertvergili.com" · analitik kod 'mertvergili' → https://mertvergili.goatcounter.com/count (panelden değiştirilebilir, boşsa yüklenmez)
 };
 const DIL={
-  tr:{muze:"MÜZE",index:"INDEX",hakkimda:"HAKKIMDA",iletisim:"İLETİŞİM",indexBaslik:"INDEX — TÜM TASARIMLAR",icerigeGec:"İçeriğe geç",galeriBaslik:"GALERİ",ipucu:"Tasarıma tıkla · sürükleyerek bak · ortadaki koltuğa otur",yetenekler:"YETENEKLER",deneyim:"DENEYİM & EĞİTİM",muzeyeDon:"MÜZEYE DÖN",muzeyeGir:"MÜZEYE GİR",ilAlt:"İŞBİRLİĞİ · STAJ · PROJE",sonrakiProje:"SONRAKİ TASARIM",lbIpucu:"Yakınlaştırmak için tıkla · kapatmak için Esc",kredi:"Kredi",linkKopya:"Linki kopyala",linkKopyalandi:"Link kopyalandı ✓",hikaye:"PROJE",teknik:"TEKNİK NOTLAR",gorsellerBaslik:"GÖRSELLER",pdf:"CV'Yİ İNDİR (PDF)",pdfYok:"CV YAKINDA",portfolyo:"PORTFOLYOYU İNDİR (PDF)",portfolyoYok:"PORTFOLYO YAKINDA",kumasLabel:"Kumaş",detayAc:"Detayları gör",cik:"‹ ÇIKIŞ",ilBaslik:"İletişim",formBaslik:"MESAJ GÖNDER",adPlace:"Adınız (opsiyonel)",epostaPlace:"E-posta (yanıt için)",mesajPlace:"Mesajınız",gonder:"GÖNDER",gonderMail:"E-POSTA İLE GÖNDER",gonderiliyor:"GÖNDERİLİYOR…",formOk:"Teşekkürler — mesajın bana ulaştı. En kısa sürede dönerim.",formMail:"E-posta uygulaman açılıyor…",formHata:"Lütfen mesaj alanını doldur.",formHataNet:"Gönderilemedi. Lütfen tekrar dene ya da doğrudan e-posta yaz.",formNotEndpoint:"Mesajın doğrudan bana iletilir.",formNotMail:"Statik site: Gönder'e basınca e-posta uygulaman açılır.",epostaGecersiz:"Geçerli bir e-posta gir ya da boş bırak."},
-  en:{muze:"MUSEUM",index:"WORKS",hakkimda:"ABOUT",iletisim:"CONTACT",indexBaslik:"WORKS — ALL DESIGNS",icerigeGec:"Skip to content",galeriBaslik:"GALLERY",ipucu:"Click a design · drag to look · sit on the center seat",yetenekler:"SKILLS",deneyim:"EXPERIENCE & EDUCATION",muzeyeDon:"BACK TO MUSEUM",muzeyeGir:"ENTER THE MUSEUM",ilAlt:"COLLABORATION · INTERNSHIP · PROJECTS",sonrakiProje:"NEXT WORK",lbIpucu:"Click to zoom · Esc to close",kredi:"Credits",linkKopya:"Copy link",linkKopyalandi:"Link copied ✓",hikaye:"PROJECT",teknik:"TECHNICAL NOTES",gorsellerBaslik:"IMAGES",pdf:"DOWNLOAD CV (PDF)",pdfYok:"CV COMING SOON",portfolyo:"DOWNLOAD PORTFOLIO (PDF)",portfolyoYok:"PORTFOLIO COMING SOON",kumasLabel:"Fabric",detayAc:"View details",cik:"‹ EXIT",ilBaslik:"Contact",formBaslik:"SEND A MESSAGE",adPlace:"Your name (optional)",epostaPlace:"Email (for a reply)",mesajPlace:"Your message",gonder:"SEND",gonderMail:"SEND VIA EMAIL",gonderiliyor:"SENDING…",formOk:"Thank you — your message reached me. I'll get back to you soon.",formMail:"Opening your email app…",formHata:"Please fill in the message field.",formHataNet:"Couldn't send. Please try again or email me directly.",formNotEndpoint:"Your message is delivered directly to me.",formNotMail:"Static site: pressing Send opens your email app.",epostaGecersiz:"Enter a valid email or leave it empty."}
+  tr:{muze:"MÜZE",index:"INDEX",hakkimda:"HAKKIMDA",iletisim:"İLETİŞİM",indexBaslik:"INDEX — TÜM TASARIMLAR",icerigeGec:"İçeriğe geç",galeriBaslik:"GALERİ",ipucu:"Tasarıma tıkla · sürükleyerek bak · ortadaki koltuğa otur",yetenekler:"YETENEKLER",deneyim:"DENEYİM & EĞİTİM",muzeyeDon:"MÜZEYE DÖN",muzeyeGir:"MÜZEYE GİR",hepsi:"HEPSİ",koleksiyonuAc:"Koleksiyonu aç",koleksiyon:"KOLEKSİYON",ilAlt:"İŞBİRLİĞİ · STAJ · PROJE",sonrakiProje:"SONRAKİ TASARIM",lbIpucu:"Yakınlaştırmak için tıkla · kapatmak için Esc",kredi:"Kredi",linkKopya:"Linki kopyala",linkKopyalandi:"Link kopyalandı ✓",hikaye:"PROJE",teknik:"TEKNİK NOTLAR",gorsellerBaslik:"GÖRSELLER",pdf:"CV'Yİ İNDİR (PDF)",pdfYok:"CV YAKINDA",portfolyo:"PORTFOLYOYU İNDİR (PDF)",portfolyoYok:"PORTFOLYO YAKINDA",kumasLabel:"Kumaş",detayAc:"Detayları gör",cik:"‹ ÇIKIŞ",ilBaslik:"İletişim",formBaslik:"MESAJ GÖNDER",adPlace:"Adınız (opsiyonel)",epostaPlace:"E-posta (yanıt için)",mesajPlace:"Mesajınız",gonder:"GÖNDER",gonderMail:"E-POSTA İLE GÖNDER",gonderiliyor:"GÖNDERİLİYOR…",formOk:"Teşekkürler — mesajın bana ulaştı. En kısa sürede dönerim.",formMail:"E-posta uygulaman açılıyor…",formHata:"Lütfen mesaj alanını doldur.",formHataNet:"Gönderilemedi. Lütfen tekrar dene ya da doğrudan e-posta yaz.",formNotEndpoint:"Mesajın doğrudan bana iletilir.",formNotMail:"Statik site: Gönder'e basınca e-posta uygulaman açılır.",epostaGecersiz:"Geçerli bir e-posta gir ya da boş bırak."},
+  en:{muze:"MUSEUM",index:"WORKS",hakkimda:"ABOUT",iletisim:"CONTACT",indexBaslik:"WORKS — ALL DESIGNS",icerigeGec:"Skip to content",galeriBaslik:"GALLERY",ipucu:"Click a design · drag to look · sit on the center seat",yetenekler:"SKILLS",deneyim:"EXPERIENCE & EDUCATION",muzeyeDon:"BACK TO MUSEUM",muzeyeGir:"ENTER THE MUSEUM",hepsi:"ALL",koleksiyonuAc:"Open collection",koleksiyon:"COLLECTION",ilAlt:"COLLABORATION · INTERNSHIP · PROJECTS",sonrakiProje:"NEXT WORK",lbIpucu:"Click to zoom · Esc to close",kredi:"Credits",linkKopya:"Copy link",linkKopyalandi:"Link copied ✓",hikaye:"PROJECT",teknik:"TECHNICAL NOTES",gorsellerBaslik:"IMAGES",pdf:"DOWNLOAD CV (PDF)",pdfYok:"CV COMING SOON",portfolyo:"DOWNLOAD PORTFOLIO (PDF)",portfolyoYok:"PORTFOLIO COMING SOON",kumasLabel:"Fabric",detayAc:"View details",cik:"‹ EXIT",ilBaslik:"Contact",formBaslik:"SEND A MESSAGE",adPlace:"Your name (optional)",epostaPlace:"Email (for a reply)",mesajPlace:"Your message",gonder:"SEND",gonderMail:"SEND VIA EMAIL",gonderiliyor:"SENDING…",formOk:"Thank you — your message reached me. I'll get back to you soon.",formMail:"Opening your email app…",formHata:"Please fill in the message field.",formHataNet:"Couldn't send. Please try again or email me directly.",formNotEndpoint:"Your message is delivered directly to me.",formNotMail:"Static site: pressing Send opens your email app.",epostaGecersiz:"Enter a valid email or leave it empty."}
 };
 let SITE_SURUM=1785074839706; // bu yayın damgası (≈2026-06-28). Eski tarayıcı test kayıtları bunu ezemez → gerçek iletişim/Formspree görünür. Sonraki panel düzenlemelerin yeni ts ile bunu geçer.
 /* ===================== ★ İÇERİK SONU ★ ===================== */
@@ -425,13 +459,13 @@ const KAYIT_YEDEK=KAYIT_ANAHTAR+"_yedek";
 let _yedekVar=false;
 function veriKaydet(){
   try{
-    localStorage.setItem(KAYIT_ANAHTAR,JSON.stringify({ts:Date.now(),KISI,TASARIMLAR,CV}));
+    localStorage.setItem(KAYIT_ANAHTAR,JSON.stringify({ts:Date.now(),KISI,TASARIMLAR,CV,KOLEKSIYONLAR}));
     return {ok:true};
   }catch(e){
     // localStorage doldu (biri data: URL gömmüş olabilir) — base64 görselleri at, path/metinleri koru
     try{
       const stripData=s=>(typeof s==='string'&&s.startsWith('data:'))?'':s;
-      const hafif={ts:Date.now(),KISI,CV,TASARIMLAR:TASARIMLAR.map(t=>({...t,gorseller:[],kapak:stripData(t.kapak),galeri:(t.galeri||[]).map(g=>g.tip==='foto'?{...g,src:stripData(g.src)}:g)}))};
+      const hafif={ts:Date.now(),KISI,CV,KOLEKSIYONLAR,TASARIMLAR:TASARIMLAR.map(t=>({...t,gorseller:[],kapak:stripData(t.kapak),galeri:(t.galeri||[]).map(g=>g.tip==='foto'?{...g,src:stripData(g.src)}:g)}))};
       localStorage.setItem(KAYIT_ANAHTAR,JSON.stringify(hafif));
       return {ok:false,sebep:"foto"};
     }catch(e2){return {ok:false,sebep:"dolu"};}
@@ -449,7 +483,9 @@ function veriYukle(){
     }
     if(d.KISI)Object.assign(KISI,d.KISI);
     if(d.CV)Object.assign(CV,d.CV);
+    if(Array.isArray(d.KOLEKSIYONLAR))KOLEKSIYONLAR=d.KOLEKSIYONLAR;
     if(Array.isArray(d.TASARIMLAR))d.TASARIMLAR.forEach((t,i)=>{if(TASARIMLAR[i])Object.assign(TASARIMLAR[i],t);else TASARIMLAR[i]=t;});
+    if(Array.isArray(d.TASARIMLAR)&&d.TASARIMLAR.length<TASARIMLAR.length)TASARIMLAR.length=d.TASARIMLAR.length;
   }catch(e){}
 }
 let _kayitTimer,_kayitToastSon=0;
@@ -474,6 +510,21 @@ function migrasyon(){ // eski kayıtları yeni modele uyarla (geriye dönük uyu
   if(typeof CV.siteKok!=='string')CV.siteKok='';
   if(typeof CV.analitik!=='object'||!CV.analitik)CV.analitik={sistem:'',kod:''};else{CV.analitik.sistem=CV.analitik.sistem||'';CV.analitik.kod=CV.analitik.kod||'';}
   if(Array.isArray(CV.deneyim))CV.deneyim.forEach(d=>{if(typeof d.yil!=='object'||d.yil===null){const s=d.yil||'';d.yil={tr:s,en:s};}else{d.yil.tr=d.yil.tr||'';d.yil.en=d.yil.en||'';}});
+  // Koleksiyonlar: eksikse sezonlardan türet, tasarımları bağla
+  if(!Array.isArray(KOLEKSIYONLAR))KOLEKSIYONLAR=[];
+  KOLEKSIYONLAR.forEach(k=>{k.id=k.id||slugYap(k.sezon||k.ad&&k.ad.tr||'koleksiyon');
+    k.ad=(k.ad&&typeof k.ad==='object')?k.ad:{tr:String(k.ad||k.sezon||''),en:String(k.ad||k.sezon||'')};
+    k.sezon=k.sezon||k.ad.tr||'';k.not=(k.not&&typeof k.not==='object')?k.not:{tr:'',en:''};
+    k.kapak=typeof k.kapak==='string'?k.kapak:'';k.kapakB=(k.kapakB&&typeof k.kapakB==='object')?k.kapakB:{};});
+  if(Array.isArray(TASARIMLAR))TASARIMLAR.forEach(t=>{
+    if(!t.koleksiyon||!KOLEKSIYONLAR.some(k=>k.id===t.koleksiyon)){
+      const kid=slugYap(t.sezon||'koleksiyon');
+      if(!KOLEKSIYONLAR.some(k=>k.id===kid))
+        KOLEKSIYONLAR.push({id:kid,ad:{tr:t.sezon||'',en:t.sezon||''},sezon:t.sezon||'',not:{tr:'',en:''},kapak:'',kapakB:{}});
+      t.koleksiyon=kid;
+    }});
+  // içinde tasarım kalmayan koleksiyonu düşür
+  KOLEKSIYONLAR=KOLEKSIYONLAR.filter(k=>TASARIMLAR.some(t=>t.koleksiyon===k.id));
   if(Array.isArray(TASARIMLAR))TASARIMLAR.forEach((t,i)=>{
     if(!Array.isArray(t.gorseller))t.gorseller=[];
     // kapak: yeni alan; yoksa eski gorseller[0]'dan al
@@ -527,6 +578,16 @@ function resimEtiketi(src,meta,o){
     `<img src="${esc(src)}" srcset="${esc(srcsetUret(src,'jpg'))}" sizes="${esc(sizes)}"${ortak}>`+
     `</picture>`;
 }
+/* ===== Koleksiyon yardımcıları ===== */
+function koleksiyon(id){return KOLEKSIYONLAR.find(k=>k.id===id)||null;}
+function koleksiyonAdi(id){const k=koleksiyon(id);return k?(k.ad[dil]||k.ad.tr||k.sezon||id):'';}
+function koleksiyonTasarimlari(id){return TASARIMLAR.map((t,i)=>({t,i})).filter(x=>x.t.koleksiyon===id);}
+function koleksiyonKapagi(k){
+  if(k.kapak&&k.kapak.trim())return {src:k.kapak.trim(),meta:k.kapakB};
+  const ilk=koleksiyonTasarimlari(k.id)[0];
+  return ilk?{src:kapakUrl(ilk.t,ilk.i),meta:ilk.t.kapakB}:{src:yerTutucu(0),meta:{}};
+}
+function koleksiyonUrl(id){return siteTabani()+'collections/'+encodeURIComponent(id)+'/';}
 function akisFotolari(d){return (d.galeri||[]).filter(g=>g.tip==='foto'&&g.src&&g.src.trim()).map(g=>g.src.trim());}
 veriYukle(); migrasyon(); // varsa kayıtlı içeriği baştan uygula + modele uyarla
 /* ============================================================================ */
@@ -883,6 +944,11 @@ async function formGonder(){if(formGonderiliyor)return;
   durum.textContent=DIL[dil].formMail;durum.classList.add('ok');toast(DIL[dil].formMail,'ok');}
 
 /* ===== Çekirdek navigasyon — 3B varsa müzeden, yoksa doğrudan editorial ===== */
+function salonEtiketi(){
+  const ip=document.getElementById('ipucu');if(!ip||!MUZE.hazir||!MUZE.aktifKoleksiyon)return;
+  const id=MUZE.aktifKoleksiyon();if(!id)return;
+  ip.innerHTML=`<b style="color:var(--crimson-metin);letter-spacing:3px">${esc(koleksiyonAdi(id))}</b> &nbsp;·&nbsp; ${esc(DIL[dil].ipucu)}`;
+}
 function tusGuncelle(){
   document.getElementById('cikis').classList.toggle('acik',MUZE.hazir&&mod!=='genel');
   document.getElementById('detay-ac').classList.toggle('acik',MUZE.hazir&&mod==='eser'&&!sheetAcik);
@@ -893,7 +959,7 @@ function tasarimAc(i){git({tip:'eser',i},'push');}
 function komsuEsere(yon){
   const n=TASARIMLAR.length;if(!n)return;
   const i=((aktifEser<0?(yon>0?-1:0):aktifEser)+yon+n)%n;
-  if(MUZE.hazir){mod='eser';aktifEser=i;MUZE.git(i);}else tasarimAc(i);
+  git({tip:'eser',i},'push');
 }
 /* MÜZE sekmesi: 3B yüklü değilse burada yükler (mobilde bilinçli giriş) */
 function muzeyeGec(){
@@ -980,11 +1046,14 @@ function tasarimUrlSlug(slug){return siteTabani()+'works/'+encodeURIComponent(sl
 function rotaCoz(){
   const p=new URLSearchParams(location.search);
   const eski=p.get('design'); if(eski)return {tip:'eser',slug:eski};
+  const kp=p.get('kol');      if(kp)return {tip:'koleksiyon',id:kp};
   const sp=p.get('sayfa');    if(sp&&document.getElementById(sp))return {tip:'sayfa',id:sp};
   let yol=location.pathname.replace(/\/+$/,'');
   const kok=new URL(siteTabani(),location.href).pathname.replace(/\/+$/,'');
   if(kok&&yol.startsWith(kok))yol=yol.slice(kok.length);
   const par=yol.split('/').filter(Boolean).filter(x=>!/\.html?$/i.test(x));
+  if(par[0]==='collections'&&par[1])return {tip:'koleksiyon',id:decodeURIComponent(par[1])};
+  if(par[0]==='collections')return {tip:'sayfa',id:'index'};
   if(par[0]==='works'&&par[1])return {tip:'eser',slug:decodeURIComponent(par[1])};
   if(par[0]==='works')return {tip:'sayfa',id:'index'};
   if(par[0]==='about')return {tip:'sayfa',id:'hakkimda'};
@@ -997,6 +1066,7 @@ function slugIndeksi(slug){
   return i;
 }
 function rotaUrl(h){
+  if(h.tip==='koleksiyon')return koleksiyonUrl(h.id);
   if(h.tip==='eser')return tasarimUrlSlug(h.slug!=null?h.slug:tasarimSlug(h.i));
   if(h.tip==='sayfa')return sayfaUrl(h.id);
   return siteTabani();
@@ -1007,6 +1077,7 @@ function git(h,gecmis){
   // 1) hedefi normalize et
   if(h.tip==='eser'){const i=(h.i!=null)?h.i:slugIndeksi(h.slug);if(i<0||i>=TASARIMLAR.length)h={tip:'kok'};else h={tip:'eser',i,slug:tasarimSlug(i)};}
   if(h.tip==='sayfa'&&!document.getElementById(h.id))h={tip:'kok'};
+  if(h.tip==='koleksiyon'&&!koleksiyon(h.id))h={tip:'kok'};
   // 2) mevcut durumu temizle
   clearTimeout(_sheetZaman);lbKapat();
   document.querySelectorAll('.sayfa.acik:not(.kalici)').forEach(el=>el.classList.remove('acik'));
@@ -1015,14 +1086,17 @@ function git(h,gecmis){
   // 3) hedefi uygula
   if(h.tip==='eser'){
     aktifEser=h.i;
-    if(MUZE.hazir){mod='eser';MUZE.git(h.i);_sheetZaman=setTimeout(acSheet,650);}
+    if(MUZE.hazir){mod='eser';MUZE.git(h.i);salonEtiketi();_sheetZaman=setTimeout(acSheet,650);}
     else{doldurDetay(h.i);acSheet();}
     menuAktif('nav-muze');
+  }else if(h.tip==='koleksiyon'){
+    koleksiyonDoldur(h.id);sayfaAc('koleksiyon');menuAktif('nav-index');
+    if(MUZE.hazir)MUZE.koleksiyon(h.id);
   }else if(h.tip==='sayfa'){
     sayfaAc(h.id);
   }else{
     menuAktif('nav-muze');
-    if(MUZE.hazir)MUZE.genel();else if(EDITORIAL_GIRIS){/* kalıcı editorial giriş zaten açık */}
+    if(MUZE.hazir){MUZE.genel();salonEtiketi();}else if(EDITORIAL_GIRIS){/* kalıcı editorial giriş zaten açık */}
   }
   katmanGuncelle();
   // 4) geçmiş
@@ -1045,18 +1119,50 @@ function menuAktif(btnId){document.querySelectorAll('#ana-menu button').forEach(
 function sayfaAc(id){cvDoldur();if(id==='index')indexDoldur();document.getElementById(id).classList.add('acik');
   menuAktif({index:'nav-index',hakkimda:'nav-hk',iletisim:'nav-il'}[id]||'');}
 /* F) Index / Works grid — erişilebilir, hızlı, mobil uyumlu */
-function indexDoldur(){const grid=document.getElementById('ix-grid');if(!grid)return;
+let ixSuzgec='hepsi';   // 'hepsi' | koleksiyon id
+function ixKartHTML(d,i){
+  return `<button class="ix-kart" data-i="${i}" aria-label="${esc(d.baslik[dil])} — ${esc(d.sezon)}, ${esc(d.kumas[dil])}">`+
+    resimEtiketi(kapakUrl(d,i),d.kapakB,{sinif:'ix-foto',alt:'',sizes:'(max-width:680px) 45vw, 260px'})+
+    `<span class="ix-sezon">${esc(d.sezon)}</span><span class="ix-ad">${esc(d.baslik[dil])}</span><span class="ix-kumas">${esc(d.kumas[dil])}</span></button>`;
+}
+function indexDoldur(){const govde=document.getElementById('ix-govde');if(!govde)return;
   document.getElementById('ix-ad').textContent=CV.ad[dil];
   document.getElementById('ix-rol').textContent=KISI.rol[dil];
-  grid.innerHTML=TASARIMLAR.map((d,i)=>`<button class="ix-kart" data-i="${i}" aria-label="${esc(d.baslik[dil])} — ${esc(d.sezon)}, ${esc(d.kumas[dil])}">`+
-    resimEtiketi(kapakUrl(d,i),d.kapakB,{sinif:'ix-foto',alt:'',sizes:'(max-width:680px) 45vw, 260px'})+
-    `<span class="ix-sezon">${esc(d.sezon)}</span><span class="ix-ad">${esc(d.baslik[dil])}</span><span class="ix-kumas">${esc(d.kumas[dil])}</span></button>`).join('');
-  grid.querySelectorAll('img.ix-foto').forEach(im=>{const ok=()=>im.classList.add('yuklendi');if(im.complete&&im.naturalWidth)ok();else{im.addEventListener('load',ok);im.addEventListener('error',()=>{im.src=bulunamadiURL();im.classList.add('yuklendi');});}});
-  grid.querySelectorAll('.ix-kart').forEach(k=>k.addEventListener('click',()=>{const i=+k.dataset.i;
-    document.getElementById('index').classList.remove('acik');galeriKapat();
-    tasarimAc(i);}));
+  // filtre çipleri
+  const fl=document.getElementById('ix-filtre');
+  fl.innerHTML=[{id:'hepsi',ad:DIL[dil].hepsi}].concat(KOLEKSIYONLAR.map(k=>({id:k.id,ad:koleksiyonAdi(k.id)})))
+    .map(o=>`<button type="button" class="ix-cip${o.id===ixSuzgec?' aktif':''}" data-k="${esc(o.id)}" aria-pressed="${o.id===ixSuzgec}">${esc(o.ad)}</button>`).join('');
+  fl.querySelectorAll('.ix-cip').forEach(b=>b.addEventListener('click',()=>{ixSuzgec=b.dataset.k;indexDoldur();}));
+  fl.style.display=KOLEKSIYONLAR.length>1?'':'none';
+  // koleksiyona göre gruplanmış gövde
+  const gruplar=(ixSuzgec==='hepsi'?KOLEKSIYONLAR:KOLEKSIYONLAR.filter(k=>k.id===ixSuzgec));
+  govde.innerHTML=gruplar.map(k=>{
+    const liste=koleksiyonTasarimlari(k.id);if(!liste.length)return '';
+    const not=(k.not&&k.not[dil]||'').trim();
+    return `<section class="ix-grup">`+
+      `<header class="ix-grup-bas"><h3>${esc(koleksiyonAdi(k.id))}</h3>`+
+      `<button type="button" class="ix-grup-bag" data-kol="${esc(k.id)}">${DIL[dil].koleksiyonuAc} →</button></header>`+
+      (not?`<p class="ix-grup-not">${esc(not)}</p>`:'')+
+      `<div class="ix-grid">${liste.map(x=>ixKartHTML(x.t,x.i)).join('')}</div></section>`;
+  }).join('');
+  govde.querySelectorAll('img.ix-foto').forEach(im=>{const ok=()=>im.classList.add('yuklendi');if(im.complete&&im.naturalWidth)ok();else{im.addEventListener('load',ok);im.addEventListener('error',()=>{im.src=bulunamadiURL();im.classList.add('yuklendi');});}});
+  govde.querySelectorAll('.ix-kart').forEach(k=>k.addEventListener('click',()=>tasarimAc(+k.dataset.i)));
+  govde.querySelectorAll('.ix-grup-bag').forEach(b=>b.addEventListener('click',()=>git({tip:'koleksiyon',id:b.dataset.kol},'push')));
 }
 function indexAc(){indexDoldur();sayfaAc('index');}
+let aktifKoleksiyon=null;
+function koleksiyonDoldur(id){
+  const k=koleksiyon(id);if(!k)return false;
+  aktifKoleksiyon=id;
+  document.getElementById('kol-ad').textContent=koleksiyonAdi(id);
+  document.getElementById('kol-not').textContent=(k.not&&k.not[dil]||'').trim();
+  const grid=document.getElementById('kol-grid');
+  grid.innerHTML=koleksiyonTasarimlari(id).map(x=>ixKartHTML(x.t,x.i)).join('');
+  grid.querySelectorAll('img.ix-foto').forEach(im=>{const ok=()=>im.classList.add('yuklendi');
+    if(im.complete&&im.naturalWidth)ok();else{im.addEventListener('load',ok);im.addEventListener('error',()=>{im.src=bulunamadiURL();im.classList.add('yuklendi');});}});
+  grid.querySelectorAll('.ix-kart').forEach(b=>b.addEventListener('click',()=>tasarimAc(+b.dataset.i)));
+  return true;
+}
 document.getElementById('ix-muze').addEventListener('click',muzeyeGec);
 document.getElementById('nav-index').addEventListener('click',()=>git({tip:'sayfa',id:'index'},'push'));
 document.getElementById('nav-hk').addEventListener('click',()=>git({tip:'sayfa',id:'hakkimda'},'push'));

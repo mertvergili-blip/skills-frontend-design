@@ -11,7 +11,12 @@
 let tozGeo,tozMat,koltukHit=null;
 let camGoal=new THREE.Vector3(0,8,30),camYaw=0,camPitch=-.12,targetYaw=0,targetPitch=-.12;
 let scene,camera,renderer,clock,maxAniso=1;
-const SLOTLAR=[{pos:[-9.8,2.1,-10],n:[1,0,0]},{pos:[-9.8,2.1,-21],n:[1,0,0]},{pos:[-5,2.1,-27.8],n:[0,0,1]},{pos:[5,2.1,-27.8],n:[0,0,1]},{pos:[9.8,2.1,-21],n:[-1,0,0]},{pos:[9.8,2.1,-10],n:[-1,0,0]}];
+const SLOTLAR=[{pos:[-9.8,2.1,-10],n:[1,0,0]},{pos:[-9.8,2.1,-21],n:[1,0,0]},{pos:[-5,2.1,-27.8],n:[0,0,1]},{pos:[5,2.1,-27.8],n:[0,0,1]},{pos:[9.8,2.1,-21],n:[-1,0,0]},{pos:[9.8,2.1,-10],n:[-1,0,0]},
+  {pos:[0,2.1,-27.8],n:[0,0,1]}];   // 6 = arka duvar ortası (tek/tek sayılı yerleşimlerde kullanılır)
+/* Salon her koleksiyonda dolu görünsün: eser sayısına göre simetrik yerleşim.
+   Aksi halde 2 eserlik bir koleksiyon iki resmi sol duvara sıkıştırıp sağı boş bırakıyordu. */
+const YERLESIM={1:[6],2:[2,3],3:[1,6,4],4:[1,2,3,4],5:[0,1,6,4,5],6:[0,1,2,3,4,5]};
+function yerlesimSec(n){return YERLESIM[n]||YERLESIM[6];}
 function fovHesapla(){return (innerWidth/innerHeight)<0.75?70:58;}
 
 function betonCanvas(taban,boy){boy=boy||256;const c=document.createElement('canvas');c.width=c.height=boy;const x=c.getContext('2d');
@@ -53,9 +58,40 @@ function kabukKur(){
 }
 
 /* ====== AŞAMA 2: eserler (asenkron doku yükleme, raycast hedefleri) ====== */
-function eserleriEkle(){
+/* Aktif koleksiyon: salon her seferinde tek koleksiyonu sergiler.
+   eserMeshler global tasarım indeksine göre seyrek doldurulur; slotIndeks
+   global indeksten duvar yuvasına eşler. */
+let aktifSalon=null;const eserGruplari=[];const slotIndeks={};
+function salonTemizle(){
+  eserGruplari.forEach(g=>{
+    g.traverse(o=>{
+      if(o.geometry)o.geometry.dispose();
+      if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];
+        m.forEach(x=>{if(x.map)x.map.dispose();x.dispose();});}
+    });
+    scene.remove(g);
+  });
+  eserGruplari.length=0;plakalar.length=0;eserMeshler.length=0;
+  Object.keys(slotIndeks).forEach(k=>delete slotIndeks[k]);
+}
+function salonYukle(kolId){
+  if(!scene)return;
+  const liste=koleksiyonTasarimlari(kolId);
+  if(!liste.length)return;
+  salonTemizle();
+  aktifSalon=kolId;
   const loader=new THREE.TextureLoader();loader.crossOrigin='anonymous';
-  TASARIMLAR.forEach((d,i)=>yerlestirEser(d,i,SLOTLAR[i]||SLOTLAR[i%SLOTLAR.length],loader));
+  const goster=liste.slice(0,6);
+  const duzen=yerlesimSec(goster.length);
+  goster.forEach((x,n)=>{
+    const sn=duzen[n];
+    slotIndeks[x.i]=sn;
+    yerlestirEser(x.t,x.i,SLOTLAR[sn],loader);
+  });
+}
+function eserleriEkle(){
+  const ilk=(KOLEKSIYONLAR[0]&&KOLEKSIYONLAR[0].id)||null;
+  if(ilk)salonYukle(ilk);
 }
 function yerlestirEser(d,i,slot,loader){
   const grup=new THREE.Group();const[px,py,pz]=slot.pos,n=slot.n;
@@ -66,9 +102,9 @@ function yerlestirEser(d,i,slot,loader){
   // resim ışıktan bağımsız (unlit) + tone mapping dışı: gerçek renkleriyle net görünür, spot/exposure resmi yakmaz
   const mat=new THREE.MeshBasicMaterial({color:'#fff',toneMapped:false});
   loader.load(url,t=>{t.anisotropy=maxAniso;mat.map=t;mat.needsUpdate=true;},undefined,()=>{loader.load(yerTutucu(i),t=>{mat.map=t;mat.needsUpdate=true;});});
-  const resim=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.2),mat);resim.position.z=.08;resim.userData={tip:'eser',index:i};eserMeshler.push(resim);
+  const resim=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.2),mat);resim.position.z=.08;resim.userData={tip:'eser',index:i};eserMeshler[i]=resim;
   const plaka=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.46),new THREE.MeshBasicMaterial({map:plakaDoku(d)}));plaka.position.set(0,-2.1,.09);plakalar.push({mesh:plaka,data:d});
-  grup.add(cerceve,ic,resim,plaka);grup.position.set(px,py,pz);grup.rotation.y=rotY;grup.translateZ(.06);scene.add(grup);
+  grup.add(cerceve,ic,resim,plaka);grup.position.set(px,py,pz);grup.rotation.y=rotY;grup.translateZ(.06);scene.add(grup);eserGruplari.push(grup);
   // Işık bütçesi: eser başına SpotLight yok (6 ışık tasarrufu). Resim zaten unlit;
   // çerçeve/paspartu emissive yıkama + tavan LED'leriyle okunuyor.
   const yikama=new THREE.Mesh(new THREE.PlaneGeometry(3.1,3.9),new THREE.MeshBasicMaterial({color:'#fff4e6',transparent:true,opacity:.045,depthWrite:false}));
@@ -194,11 +230,15 @@ function pMove(e){if(!pdown)return;const dx=e.clientX-plx,dy=e.clientY-ply;plx=e
 function pUp(e){if(pdown&&!pmoved&&!introModu)secim(e);pdown=false;}
 const ray=new THREE.Raycaster(),fare=new THREE.Vector2();
 function secim(e){fare.x=(e.clientX/innerWidth)*2-1;fare.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(fare,camera);
-  let v=ray.intersectObjects(eserMeshler);if(v.length){eseraGit(v[0].object.userData.index);return;}
+  let v=ray.intersectObjects(eserMeshler.filter(Boolean));if(v.length){eseraGit(v[0].object.userData.index);return;}
   if(koltukHit){v=ray.intersectObject(koltukHit);if(v.length){koltugaGit();return;}}
   if(mod!=='genel')overview();}
 
-function eseraGit(i){mod='eser';aktifEser=i;galeriIndex=0;const slot=SLOTLAR[i]||SLOTLAR[i%SLOTLAR.length];const[px,py,pz]=slot.pos,n=slot.n;
+function eseraGit(i){
+  const d=TASARIMLAR[i];if(!d)return;
+  if(d.koleksiyon&&d.koleksiyon!==aktifSalon)salonYukle(d.koleksiyon);   // başka koleksiyondaysa salonu değiştir
+  mod='eser';aktifEser=i;galeriIndex=0;
+  const slot=SLOTLAR[slotIndeks[i]!=null?slotIndeks[i]:0];const[px,py,pz]=slot.pos,n=slot.n;
   gecis(new THREE.Vector3(px+n[0]*5.5,1.75,pz+n[2]*5.5),new THREE.Vector3(px,2.0,pz),1.3);doldurDetay(i);tusGuncelle();}
 function koltugaGit(){mod='koltuk';aktifEser=-1;kapatSheet();gecis(new THREE.Vector3(0,1.3,-14),new THREE.Vector3(0,1.7,-22),1.4);tusGuncelle();}
 function overview(){mod='genel';aktifEser=-1;kapatSheet();gecis(new THREE.Vector3(0,2.4,4.6),new THREE.Vector3(0,2.62,-20),1.4);tusGuncelle();}
@@ -232,6 +272,8 @@ Object.assign(MUZE,{
   plakaYenile(){plakalar.forEach(p=>{p.mesh.material.map=plakaDoku(p.data);p.mesh.material.needsUpdate=true;});},
   eserDokusu(i,url){const m=eserMeshler[i];if(!m)return;
     new THREE.TextureLoader().load(url,t=>{t.anisotropy=maxAniso;m.material.map=t;m.material.needsUpdate=true;},undefined,()=>{});},
-  eserSayisi(){return eserMeshler.length;},
+  eserSayisi(){return eserMeshler.filter(Boolean).length;},
+  koleksiyon(id){if(id&&id!==aktifSalon){salonYukle(id);overview();}},
+  aktifKoleksiyon(){return aktifSalon;},
   boyutlandir(){if(!camera||!renderer)return;camera.fov=fovHesapla();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
 });

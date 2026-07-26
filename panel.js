@@ -79,6 +79,11 @@ const PANEL_HTML=`<section id="duzenle" class="sayfa" aria-label="Düzenleme pan
       </div>
     </div>
 
+    <div class="sf-bolum"><h3>KOLEKSİYONLAR</h3>
+      <span class="dz-not">Her tasarım bir koleksiyona bağlıdır. 3B salon aynı anda tek koleksiyonu sergiler; INDEX koleksiyona göre gruplanır ve her koleksiyon kendi /collections/&lt;id&gt;/ sayfasını alır.</span>
+      <div id="dz-koleksiyonlar"></div>
+      <button class="dz-ekle" id="dz-kol-ekle">+ Koleksiyon Ekle</button>
+    </div>
     <div class="sf-bolum"><h3>TASARIMLAR</h3><div id="dz-tasarimlar"></div></div>
 
     <div class="sf-bolum"><h3>HAKKIMDA</h3>
@@ -310,6 +315,7 @@ function dz_tasarimSatirHTML(d,i){
       <input class="dz-input" data-f="baslik-tr" value="${esc(d.baslik.tr)}" placeholder="Başlık (TR)">
       <input class="dz-input" data-f="baslik-en" value="${esc(d.baslik.en)}" placeholder="Başlık (EN)">
       <input class="dz-input" data-f="sezon" value="${esc(d.sezon)}" placeholder="Sezon (örn. FW25)">
+      <select class="dz-input" data-f="koleksiyon" aria-label="Koleksiyon">${KOLEKSIYONLAR.map(k=>`<option value="${esc(k.id)}"${k.id===d.koleksiyon?' selected':''}>${esc(k.ad.tr||k.id)}</option>`).join('')}</select>
       <input class="dz-input" data-f="slug" value="${esc(d.slug)}" placeholder="Paylaşım linki adı (örn. kalip-no1)">
       <input class="dz-input" data-f="kumas-tr" value="${esc(d.kumas.tr)}" placeholder="Malzeme/Kumaş (TR)">
       <input class="dz-input" data-f="kumas-en" value="${esc(d.kumas.en)}" placeholder="Material/Fabric (EN)">
@@ -427,6 +433,7 @@ function dz_tasarimGuncelle(e){
   const card=e.target.closest('.dz-card');const i=+card.dataset.i;const f=e.target.dataset.f;const v=e.target.value;
   if(f==='baslik-tr')TASARIMLAR[i].baslik.tr=v; else if(f==='baslik-en')TASARIMLAR[i].baslik.en=v;
   else if(f==='sezon')TASARIMLAR[i].sezon=v;
+  else if(f==='koleksiyon'){TASARIMLAR[i].koleksiyon=v;dz_koleksiyonDoldur();indexDoldur();}
   else if(f==='slug')TASARIMLAR[i].slug=slugYap(v);
   else if(f==='kumas-tr')TASARIMLAR[i].kumas.tr=v; else if(f==='kumas-en')TASARIMLAR[i].kumas.en=v;
   else if(f==='konsept-tr')TASARIMLAR[i].konsept.tr=v; else if(f==='konsept-en')TASARIMLAR[i].konsept.en=v;
@@ -437,6 +444,51 @@ function dz_tasarimGuncelle(e){
   if(MUZE.hazir)MUZE.plakaYenile();
   galeriListesi();if(mod==='eser'&&aktifEser===i)doldurDetay(i);seoIcerikDoldur();
 }
+function dz_koleksiyonDoldur(){
+  const wrap=document.getElementById('dz-koleksiyonlar');
+  wrap.innerHTML=KOLEKSIYONLAR.map((k,i)=>`
+    <div class="dz-card" data-ki="${i}">
+      <h4>KOLEKSİYON ${i+1} — ${esc(koleksiyonTasarimlari(k.id).length)} tasarım</h4>
+      <button class="dz-mini-sil" data-kolsil="${i}" title="Sil" aria-label="Koleksiyonu sil">×</button>
+      <div class="dz-grid">
+        <input class="dz-input" data-kf="ad-tr" value="${esc(k.ad.tr)}" placeholder="Koleksiyon adı (TR)">
+        <input class="dz-input" data-kf="ad-en" value="${esc(k.ad.en)}" placeholder="Collection name (EN)">
+        <input class="dz-input" data-kf="sezon" value="${esc(k.sezon)}" placeholder="Sezon (örn. FW25)">
+        <input class="dz-input" data-kf="id" value="${esc(k.id)}" placeholder="Link adı (örn. fw25)">
+        <textarea class="dz-area" data-kf="not-tr" placeholder="Koleksiyon notu (TR)">${esc(k.not.tr)}</textarea>
+        <textarea class="dz-area" data-kf="not-en" placeholder="Collection note (EN)">${esc(k.not.en)}</textarea>
+      </div>
+    </div>`).join('')||'<span class="dz-not">Koleksiyon yok. Tasarım eklendiğinde sezonundan otomatik oluşur.</span>';
+  wrap.querySelectorAll('.dz-input,.dz-area').forEach(el=>el.addEventListener('input',dz_koleksiyonGuncelle));
+  wrap.querySelectorAll('[data-kolsil]').forEach(b=>b.addEventListener('click',()=>dz_koleksiyonSil(+b.dataset.kolsil)));
+}
+function dz_koleksiyonGuncelle(e){
+  const i=+e.target.closest('.dz-card').dataset.ki,f=e.target.dataset.kf,v=e.target.value,k=KOLEKSIYONLAR[i];
+  if(!k)return;
+  if(f==='ad-tr')k.ad.tr=v; else if(f==='ad-en')k.ad.en=v;
+  else if(f==='sezon')k.sezon=v;
+  else if(f==='id'){const eskiId=k.id,yeni=slugYap(v)||eskiId;
+    if(yeni!==eskiId&&!KOLEKSIYONLAR.some(x=>x.id===yeni)){
+      TASARIMLAR.forEach(t=>{if(t.koleksiyon===eskiId)t.koleksiyon=yeni;});k.id=yeni;}}
+  else if(f==='not-tr')k.not.tr=v; else if(f==='not-en')k.not.en=v;
+  dz_tasarimlarDoldur();indexDoldur();seoIcerikDoldur();
+}
+function dz_koleksiyonSil(i){
+  const k=KOLEKSIYONLAR[i];if(!k)return;
+  const sayi=koleksiyonTasarimlari(k.id).length;
+  if(KOLEKSIYONLAR.length<2){alert('En az bir koleksiyon kalmalı.');return;}
+  if(sayi&&!confirm('Bu koleksiyondaki '+sayi+' tasarım ilk koleksiyona taşınacak. Devam?'))return;
+  const hedef=KOLEKSIYONLAR.find(x=>x.id!==k.id).id;
+  TASARIMLAR.forEach(t=>{if(t.koleksiyon===k.id)t.koleksiyon=hedef;});
+  KOLEKSIYONLAR.splice(i,1);
+  dz_koleksiyonDoldur();dz_tasarimlarDoldur();indexDoldur();otomatikKaydet();
+}
+document.getElementById('dz-kol-ekle').addEventListener('click',()=>{
+  let n=KOLEKSIYONLAR.length+1,id='koleksiyon-'+n;
+  while(KOLEKSIYONLAR.some(k=>k.id===id)){n++;id='koleksiyon-'+n;}
+  KOLEKSIYONLAR.push({id,ad:{tr:'Yeni Koleksiyon',en:'New Collection'},sezon:'',not:{tr:'',en:''},kapak:'',kapakB:{}});
+  dz_koleksiyonDoldur();dz_tasarimlarDoldur();indexDoldur();otomatikKaydet();
+});
 function dz_deneyimDoldur(){
   document.getElementById('dz-deneyim').innerHTML=CV.deneyim.map((d,i)=>`
     <div class="dz-card" data-i="${i}"><button class="dz-mini-sil" data-sil-deneyim="${i}">×</button>
@@ -469,6 +521,7 @@ function dz_iletisimDoldur(){
   document.querySelectorAll('[data-sil-il]').forEach(b=>b.addEventListener('click',e=>{CV.iletisim.splice(+e.target.dataset.silIl,1);dz_iletisimDoldur();cvDoldur();otomatikKaydet();}));
 }
 function duzenlemePaneliDoldur(){
+  dz_koleksiyonDoldur();
   document.getElementById('dz-ad').value=KISI.ad;document.getElementById('dz-soyad').value=KISI.soyad;
   document.getElementById('dz-rol-tr').value=KISI.rol.tr;document.getElementById('dz-rol-en').value=KISI.rol.en;
   document.getElementById('dz-bio-tr').value=CV.bio.tr;document.getElementById('dz-bio-en').value=CV.bio.en;
@@ -714,7 +767,10 @@ function st_eserSayfa(d,i){
   let g='';
   g+=`<div class="sezon">${st_esc(d.sezon)}</div>`;
   g+=`<h1>${st_esc(ad)}</h1>`;
-  g+=`<div class="meta">Kumaş: ${st_esc(d.kumas.tr||d.kumas.en||'')}${d.baslik.en&&d.baslik.en!==ad?' &nbsp;·&nbsp; '+st_esc(d.baslik.en):''}</div>`;
+  const kol=koleksiyon(d.koleksiyon);
+  g+=`<div class="meta">Kumaş: ${st_esc(d.kumas.tr||d.kumas.en||'')}`+
+     (kol?` &nbsp;·&nbsp; <a href="${st_kok()}collections/${encodeURIComponent(kol.id)}/">${st_esc(kol.ad.tr||kol.sezon)}</a>`:'')+
+     `${d.baslik.en&&d.baslik.en!==ad?' &nbsp;·&nbsp; '+st_esc(d.baslik.en):''}</div>`;
   if(ozet)g+=`<p class="ozet">${st_esc(ozet)}</p>`;
   if(kapak)g+=st_resim(d.kapak,Object.assign({},d.kapakB,{b:d.kapakB&&d.kapakB.b}),
     {sinif:'kapak',alt:ad+' — kapak görseli',oncelik:true,sizes:'(max-width:1080px) 100vw, 1080px'});
@@ -745,19 +801,44 @@ function st_eserSayfa(d,i){
 /* Tüm tasarımlar dizini */
 function st_worksSayfa(){
   let g='<div class="sezon">INDEX</div><h1>Tüm Tasarımlar</h1>'+
-    `<p class="ozet">${st_esc(CV.bio.tr)}</p><div class="kartlar">`;
-  TASARIMLAR.forEach((d,i)=>{
-    const sl=d.slug||('design-'+(i+1)),k=st_mutlak(d.kapak);
-    g+=`<a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
-       (k?st_resim(d.kapak,d.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):'<img alt="" />')+
-       `<span class="s">${st_esc(d.sezon)}</span><span class="a">${st_esc(d.baslik.tr)}</span><span class="k">${st_esc(d.kumas.tr)}</span></a>`;});
-  g+='</div>';
+    `<p class="ozet">${st_esc(CV.bio.tr)}</p>`;
+  KOLEKSIYONLAR.forEach(k=>{
+    const liste=koleksiyonTasarimlari(k.id);if(!liste.length)return;
+    g+=`<h2><a href="${st_kok()}collections/${encodeURIComponent(k.id)}/">${st_esc(k.ad.tr||k.sezon||k.id)}</a></h2><div class="kartlar">`;
+    liste.forEach(x=>{
+      const sl=x.t.slug||('design-'+(x.i+1)),kk=st_mutlak(x.t.kapak);
+      g+=`<a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
+         (kk?st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):'<img alt="" />')+
+         `<span class="s">${st_esc(x.t.sezon)}</span><span class="a">${st_esc(x.t.baslik.tr)}</span><span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;});
+    g+='</div>';});
   return {path:'works/index.html',content:st_kabuk({
     baslik:'Tasarımlar — '+CV.ad.tr+' · Fashion Designer, Istanbul',
     aciklama:'Mert Vergili — patternmaking ve drape odaklı tasarım arşivi. '+TASARIMLAR.length+' parça.',
     url:st_kok()+'works/',govde:g})};
 }
 
+/* Koleksiyon sayfası */
+function st_koleksiyonSayfa(k){
+  const liste=koleksiyonTasarimlari(k.id);
+  const ad=k.ad.tr||k.sezon||k.id;
+  const not=(k.not&&k.not.tr||'').trim();
+  const url=st_kok()+'collections/'+encodeURIComponent(k.id)+'/';
+  const kap=koleksiyonKapagi(k);
+  let g=`<div class="sezon">KOLEKSİYON${k.sezon?' · '+st_esc(k.sezon):''}</div><h1>${st_esc(ad)}</h1>`;
+  if(not)g+=`<p class="ozet">${st_esc(not)}</p>`;
+  g+='<div class="kartlar">'+liste.map(x=>{
+    const sl=x.t.slug||('design-'+(x.i+1)),kk=st_mutlak(x.t.kapak);
+    return `<a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
+      (kk?st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):'<img alt="" />')+
+      `<span class="s">${st_esc(x.t.sezon)}</span><span class="a">${st_esc(x.t.baslik.tr)}</span>`+
+      `<span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;}).join('')+'</div>';
+  const ld=JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage",name:ad,description:not||(ad+' — '+CV.ad.tr),url,
+    hasPart:liste.map(x=>({"@type":"CreativeWork",name:x.t.baslik.tr,url:st_kok()+'works/'+encodeURIComponent(x.t.slug||('design-'+(x.i+1)))+'/'}))});
+  return {path:'collections/'+k.id+'/index.html',content:st_kabuk({
+    baslik:ad+' — Koleksiyon · '+CV.ad.tr,
+    aciklama:not||(ad+' koleksiyonu — '+liste.length+' parça. '+CV.ad.tr+', fashion designer, Istanbul.'),
+    url,gorsel:st_mutlak(kap.src),ld,govde:g})};
+}
 /* Hakkımda */
 function st_aboutSayfa(){
   let g=`<div class="sezon">${st_esc(KISI.rol.tr)}</div><h1>${st_esc(CV.ad.tr)}</h1>`+
@@ -792,6 +873,7 @@ function st_sitemap(){
   const bugun=new Date().toISOString().slice(0,10);
   const gir=(u,p)=>`  <url>\n    <loc>${u}</loc>\n    <lastmod>${bugun}</lastmod>\n    <priority>${p}</priority>\n  </url>`;
   const satir=[gir(st_kok(),'1.0'),gir(st_kok()+'works/','0.9'),gir(st_kok()+'about/','0.7'),gir(st_kok()+'contact/','0.6')]
+    .concat(KOLEKSIYONLAR.map(k=>gir(st_kok()+'collections/'+encodeURIComponent(k.id)+'/','0.85')))
     .concat(TASARIMLAR.map((d,i)=>gir(st_kok()+'works/'+encodeURIComponent(d.slug||('design-'+(i+1)))+'/','0.8')));
   return {path:'sitemap.xml',content:'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+satir.join('\n')+'\n</urlset>\n'};
 }
@@ -800,6 +882,7 @@ function st_sitemap(){
 function st_tumDosyalar(indexHtml){
   return [{path:'index.html',content:indexHtml}]
     .concat(TASARIMLAR.map((d,i)=>st_eserSayfa(d,i)))
+    .concat(KOLEKSIYONLAR.map(k=>st_koleksiyonSayfa(k)))
     .concat([st_worksSayfa(),st_aboutSayfa(),st_contactSayfa(),st_sitemap()]);
 }
 

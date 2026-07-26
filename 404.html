@@ -24,6 +24,8 @@
   var yol=location.pathname.replace(/^\/+|\/+$/g,'').split('/').filter(Boolean);
   var hedef=null;
   if(yol[0]==='works'&&yol[1])hedef='/?design='+encodeURIComponent(decodeURIComponent(yol[1]));
+  else if(yol[0]==='collections'&&yol[1])hedef='/?kol='+encodeURIComponent(decodeURIComponent(yol[1]));
+  else if(yol[0]==='collections')hedef='/?sayfa=index';
   else if(yol[0]==='works')hedef='/?sayfa=index';
   else if(yol[0]==='about')hedef='/?sayfa=hakkimda';
   else if(yol[0]==='contact')hedef='/?sayfa=iletisim';
