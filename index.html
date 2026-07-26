@@ -13,7 +13,7 @@
 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Mert Vergili — Fashion Designer · Istanbul</title>
+<title>Mert Vergili — Patternmaking &amp; Draping · Fashion Designer, Istanbul</title>
 <meta name="description" content="Mert Vergili — İstanbul merkezli moda tasarımcısı. Patternmaking ve drape tekniklerini görsel sanat yönetimiyle birleştiren, sinematik 3B bir portfolyo müzesi." />
 <meta name="author" content="Mert Vergili" />
 <meta name="theme-color" content="#070709" />
@@ -21,17 +21,24 @@
 <!-- Paylaşım önizlemesi (Instagram/WhatsApp/LinkedIn). og-cover.jpg adında 1200x630 bir kapak görseli ekleyip aynı klasöre koy.
      Domain: og:url/canonical, panel "Site adresi" (siteKok) ile https://mertvergili.com'a geçer; boşken otomatik mevcut adresi kullanır. -->
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Mert Vergili — Fashion Designer · Istanbul" />
+<meta property="og:title" content="Mert Vergili — Patternmaking &amp; Draping · Fashion Designer, Istanbul" />
 <meta property="og:description" content="Sinematik 3B portfolyo müzesi. Tasarımları gez, koltuğa otur, detayları keşfet." />
-<meta property="og:image" content="og-cover.jpg" />
+<meta property="og:image" content="https://mertvergili.com/og-cover.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Mert Vergili — Fashion Designer, Istanbul" />
 <meta property="og:url" content="./" />
 <meta property="og:locale" content="tr_TR" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Mert Vergili — Fashion Designer · Istanbul" />
+<meta name="twitter:title" content="Mert Vergili — Patternmaking &amp; Draping · Fashion Designer, Istanbul" />
 <meta name="twitter:description" content="Sinematik 3B portfolyo müzesi." />
-<meta name="twitter:image" content="og-cover.jpg" />
+<meta name="twitter:image" content="https://mertvergili.com/og-cover.jpg" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20fill='%23070709'/%3E%3Ctext%20x='32'%20y='44'%20font-family='Georgia,serif'%20font-size='32'%20fill='%23c0263a'%20text-anchor='middle'%3EMV%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="manifest" href="site.webmanifest" />
+<link rel="alternate" hreflang="tr" href="https://mertvergili.com/" />
+<link rel="alternate" hreflang="en" href="https://mertvergili.com/?lang=en" />
+<link rel="alternate" hreflang="x-default" href="https://mertvergili.com/" />
 <link rel="canonical" href="./" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Mert Vergili","jobTitle":"Fashion Designer","address":{"@type":"PostalAddress","addressLocality":"Istanbul","addressCountry":"TR"}}
@@ -433,8 +440,13 @@ function migrasyon(){ // eski kayıtları yeni modele uyarla (geriye dönük uyu
 }
 function slugYap(s){return String(s||'').toLowerCase().replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||('design');}
 function siteKoku(){return (CV.siteKok&&CV.siteKok.trim())?CV.siteKok.trim().replace(/\/$/,''):location.origin;} // domain aktifse onu, değilse mevcut adresi kullan
-function siteTabani(){return (CV.siteKok&&CV.siteKok.trim())?(siteKoku()+'/'):(location.origin+location.pathname.replace(/index\.html$/,''));} // domain ayarlıysa kök; değilse mevcut alt-yol (github.io)
-function tasarimUrl(i){const s=TASARIMLAR[i].slug||('design-'+(i+1));return siteTabani()+'?design='+encodeURIComponent(s);}
+/* Site kökü SAYFA AÇILDIĞINDA bir kez donar. pushState ile adres değiştikçe
+   yeniden hesaplanırsa URL'ler iç içe geçer (/works/x/about/ gibi). */
+const _ILK_TABAN=location.origin+location.pathname.replace(/[^/]*$/,'');
+function siteTabani(){return (CV.siteKok&&CV.siteKok.trim())?(siteKoku()+'/'):_ILK_TABAN;}
+function tasarimSlug(i){return TASARIMLAR[i].slug||('design-'+(i+1));}
+function tasarimUrl(i){return siteTabani()+'works/'+encodeURIComponent(tasarimSlug(i))+'/';}
+function sayfaUrl(id){return siteTabani()+({index:'works/',hakkimda:'about/',iletisim:'contact/'}[id]||'');}
 function kapakUrl(d,i){return (d.kapak&&d.kapak.trim())?d.kapak.trim():((d.gorseller&&d.gorseller[0])||yerTutucu(i));}
 function akisFotolari(d){return (d.galeri||[]).filter(g=>g.tip==='foto'&&g.src&&g.src.trim()).map(g=>g.src.trim());}
 veriYukle(); migrasyon(); // varsa kayıtlı içeriği baştan uygula + modele uyarla
@@ -490,8 +502,7 @@ function galeriAc(){galeriListesi();document.getElementById('galeri').classList.
 function galeriKapat(){document.getElementById('galeri').classList.remove('acik');}
 
 function acSheet(){if(aktifEser<0)return;sheetAcik=true;document.getElementById('detay').classList.add('acik');document.getElementById('detay').scrollTop=0;tusGuncelle();if(aktifEser>=0&&TASARIMLAR[aktifEser])izleTasarim(TASARIMLAR[aktifEser].slug);}
-function kapatSheet(){sheetAcik=false;document.getElementById('detay').classList.remove('acik');lbKapat();
-  try{history.replaceState(null,'',location.origin+location.pathname);}catch(e){}
+function kapatSheet(){if(!sheetAcik)return;sheetAcik=false;document.getElementById('detay').classList.remove('acik');lbKapat();
   document.title=CV.ad[dil]+' — '+KISI.rol[dil];tusGuncelle();}
 function paylasLink(){if(aktifEser<0)return;const url=tasarimUrl(aktifEser);const btn=document.querySelector('#d-paylas span');
   const bitir=()=>{if(btn){btn.textContent=DIL[dil].linkKopyalandi;setTimeout(()=>btn.textContent=DIL[dil].linkKopya,1800);}toast(DIL[dil].linkKopyalandi,'ok');};
@@ -513,8 +524,6 @@ function doldurDetay(i){const d=TASARIMLAR[i];
   // B) scroll-reveal: metin bölümleri + akış öğeleri
   if(!azHareket){['d-bolum-hikaye','d-bolum-teknik'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.classList.contains('bos')){el.classList.add('d-reveal');el.classList.remove('gor');}});}
   revealKur();
-  // paylaşılabilir URL + sosyal başlık (tarayıcı için)
-  try{history.replaceState(null,'',tasarimUrl(i));}catch(e){}
   ogGuncelle(d,i);
 }
 function akisDoldur(i){const d=TASARIMLAR[i];const wrap=document.getElementById('d-akis');
@@ -541,7 +550,9 @@ function ogGuncelle(d,i){const t=d.baslik[dil]+' — '+KISI.rol[dil];document.ti
   ogSet('og:title',t,'property');ogSet('twitter:title',t,'name');
   ogSet('og:description',d.konsept[dil]||'','property');ogSet('twitter:description',d.konsept[dil]||'','name');
   ogSet('og:url',tasarimUrl(i),'property');
-  const k=kapakUrl(d,i);if(k&&!k.startsWith('data:')){const abs=k.startsWith('http')?k:(siteTabani()+k.replace(/^\.?\//,''));ogSet('og:image',abs,'property');ogSet('twitter:image',abs,'name');}}
+  const k=kapakUrl(d,i);
+  const abs=(k&&!k.startsWith('data:'))?(k.startsWith('http')?k:(siteTabani()+k.replace(/^\.?\//,''))):(siteTabani()+'og-cover.jpg');
+  ogSet('og:image',abs,'property');ogSet('twitter:image',abs,'name');}
 /* ===== 21st.dev uyarlamaları (cila) ===== */
 /* D) Premium toast — aria-live katmanı üzerinden duyurulur */
 function toast(msg,tip){try{const k=document.getElementById('toast-katman');if(!k)return;
@@ -681,12 +692,7 @@ function tusGuncelle(){
 }
 /* Bir tasarımı aç. 3B hazırsa önce duvarına uçar, sonra detayı açar;
    değilse (mobil / müzeye girilmemiş) doğrudan editorial detayı açar. */
-function tasarimAc(i){
-  if(i<0||i>=TASARIMLAR.length)return;
-  aktifEser=i;
-  if(MUZE.hazir){mod='eser';MUZE.git(i);setTimeout(()=>acSheet(),650);}
-  else{doldurDetay(i);acSheet();}
-}
+function tasarimAc(i){git({tip:'eser',i},'push');}
 function komsuEsere(yon){
   const n=TASARIMLAR.length;if(!n)return;
   const i=((aktifEser<0?(yon>0?-1:0):aktifEser)+yon+n)%n;
@@ -697,7 +703,7 @@ function muzeyeGec(){
   menuAktif('nav-muze');
   document.querySelectorAll('.sayfa').forEach(s=>s.classList.remove('acik'));
   galeriKapat();kapatSheet();
-  if(MUZE.hazir){MUZE.genel();return;}
+  if(MUZE.hazir){git({tip:'kok'},'push');return;}
   muzeYukle().then(()=>{
     const ix=document.getElementById('index');ix.classList.remove('kalici','acik');
     document.body.classList.remove('editorial-giris');
@@ -718,10 +724,8 @@ addEventListener('keydown',e=>{
   if(document.getElementById('lightbox').classList.contains('acik')){
     if(e.key==='Escape')lbKapat();else if(e.key==='ArrowLeft')lbKaydir(-1);else if(e.key==='ArrowRight')lbKaydir(1);return;}
   if(e.key==='Escape'){
-    const sayfa=document.querySelector('.sayfa.acik:not(.kalici)');
-    if(sayfa){sayfa.classList.remove('acik');return;}
-    if(sheetAcik){kapatSheet();return;}
-    if(MUZE.hazir&&mod!=='genel')MUZE.genel();return;}
+    if(document.querySelector('.sayfa.acik:not(.kalici)')||sheetAcik){history.back();return;}
+    if(MUZE.hazir&&mod!=='genel')git({tip:'kok'},'push');return;}
   // 3B müzede ok tuşlarıyla eserler arası gezinme (erişilebilirlik)
   if(MUZE.hazir&&!sheetAcik&&!document.querySelector('.sayfa.acik')&&!introModu){
     if(e.key==='ArrowRight'){e.preventDefault();komsuEsere(1);}
@@ -729,6 +733,65 @@ addEventListener('keydown',e=>{
     else if(e.key==='Enter'&&mod==='eser'){e.preventDefault();acSheet();}}
 });
 addEventListener('resize',()=>{if(MUZE.hazir)MUZE.boyutlandir();});
+
+/* ===== ROTA KATMANI — tek durum uygulayıcı, gerçek geçmiş, çalışan geri tuşu =====
+   Tüm gezinme buradan geçer: git(hedef, gecmis). UI fonksiyonları (acSheet,
+   sayfaAc, kapatSheet) geçmişe dokunmaz — yalnızca burası yazar. */
+function tasarimUrlSlug(slug){return siteTabani()+'works/'+encodeURIComponent(slug)+'/';}
+/* Adres çubuğundaki yolu hedefe çöz. /works/<slug>/, /works/, /about/, /contact/ ve eski ?design=. */
+function rotaCoz(){
+  const p=new URLSearchParams(location.search);
+  const eski=p.get('design'); if(eski)return {tip:'eser',slug:eski};
+  const sp=p.get('sayfa');    if(sp&&document.getElementById(sp))return {tip:'sayfa',id:sp};
+  let yol=location.pathname.replace(/\/+$/,'');
+  const kok=new URL(siteTabani(),location.href).pathname.replace(/\/+$/,'');
+  if(kok&&yol.startsWith(kok))yol=yol.slice(kok.length);
+  const par=yol.split('/').filter(Boolean).filter(x=>!/\.html?$/i.test(x));
+  if(par[0]==='works'&&par[1])return {tip:'eser',slug:decodeURIComponent(par[1])};
+  if(par[0]==='works')return {tip:'sayfa',id:'index'};
+  if(par[0]==='about')return {tip:'sayfa',id:'hakkimda'};
+  if(par[0]==='contact')return {tip:'sayfa',id:'iletisim'};
+  return {tip:'kok'};
+}
+function slugIndeksi(slug){
+  let i=TASARIMLAR.findIndex(t=>t.slug===slug);
+  if(i<0){const n=parseInt(String(slug).replace(/\D/g,''),10);if(n>=1&&n<=TASARIMLAR.length)i=n-1;}
+  return i;
+}
+function rotaUrl(h){
+  if(h.tip==='eser')return tasarimUrlSlug(h.slug!=null?h.slug:tasarimSlug(h.i));
+  if(h.tip==='sayfa')return sayfaUrl(h.id);
+  return siteTabani();
+}
+/* Hedefi ekrana uygula ve (istenirse) geçmişe yaz. gecmis: 'push' | 'replace' | 'yok' */
+let _sheetZaman=null;
+function git(h,gecmis){
+  // 1) hedefi normalize et
+  if(h.tip==='eser'){const i=(h.i!=null)?h.i:slugIndeksi(h.slug);if(i<0||i>=TASARIMLAR.length)h={tip:'kok'};else h={tip:'eser',i,slug:tasarimSlug(i)};}
+  if(h.tip==='sayfa'&&!document.getElementById(h.id))h={tip:'kok'};
+  // 2) mevcut durumu temizle
+  clearTimeout(_sheetZaman);lbKapat();
+  document.querySelectorAll('.sayfa.acik:not(.kalici)').forEach(el=>el.classList.remove('acik'));
+  if(h.tip!=='eser')kapatSheet();
+  galeriKapat();
+  // 3) hedefi uygula
+  if(h.tip==='eser'){
+    aktifEser=h.i;
+    if(MUZE.hazir){mod='eser';MUZE.git(h.i);_sheetZaman=setTimeout(acSheet,650);}
+    else{doldurDetay(h.i);acSheet();}
+    menuAktif('nav-muze');
+  }else if(h.tip==='sayfa'){
+    sayfaAc(h.id);
+  }else{
+    menuAktif('nav-muze');
+    if(MUZE.hazir)MUZE.genel();else if(EDITORIAL_GIRIS){/* kalıcı editorial giriş zaten açık */}
+  }
+  // 4) geçmiş
+  if(gecmis==='push'||gecmis==='replace'){
+    try{history[gecmis==='push'?'pushState':'replaceState']({r:h},'',rotaUrl(h));}catch(e){}
+  }
+}
+addEventListener('popstate',()=>git(rotaCoz(),'yok'));
 
 /* intro — otomatik geçiş (logo ~3 sn) */
 let girisYapildi=false;
@@ -740,7 +803,7 @@ document.getElementById('intro').addEventListener('click',girisYap);
 setTimeout(girisYap,3200);
 
 function menuAktif(btnId){document.querySelectorAll('#ana-menu button').forEach(b=>b.classList.toggle('aktif',b.id===btnId));}
-function sayfaAc(id){cvDoldur();document.getElementById(id).classList.add('acik');
+function sayfaAc(id){cvDoldur();if(id==='index')indexDoldur();document.getElementById(id).classList.add('acik');
   menuAktif({index:'nav-index',hakkimda:'nav-hk',iletisim:'nav-il'}[id]||'');}
 /* F) Index / Works grid — erişilebilir, hızlı, mobil uyumlu */
 function indexDoldur(){const grid=document.getElementById('ix-grid');if(!grid)return;
@@ -754,20 +817,20 @@ function indexDoldur(){const grid=document.getElementById('ix-grid');if(!grid)re
 }
 function indexAc(){indexDoldur();sayfaAc('index');}
 document.getElementById('ix-muze').addEventListener('click',muzeyeGec);
-document.getElementById('nav-index').addEventListener('click',indexAc);
-document.getElementById('nav-hk').addEventListener('click',()=>sayfaAc('hakkimda'));
-document.getElementById('nav-il').addEventListener('click',()=>sayfaAc('iletisim'));
-document.querySelectorAll('.sf-kapat').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.kapat).classList.remove('acik')));
+document.getElementById('nav-index').addEventListener('click',()=>git({tip:'sayfa',id:'index'},'push'));
+document.getElementById('nav-hk').addEventListener('click',()=>git({tip:'sayfa',id:'hakkimda'},'push'));
+document.getElementById('nav-il').addEventListener('click',()=>git({tip:'sayfa',id:'iletisim'},'push'));
+document.querySelectorAll('.sf-kapat').forEach(b=>b.addEventListener('click',()=>history.back()));
 document.getElementById('nav-muze').addEventListener('click',muzeyeGec);
 document.getElementById('logo').addEventListener('click',galeriAc);
-document.getElementById('cikis').addEventListener('click',()=>{if(MUZE.hazir)MUZE.genel();});
+document.getElementById('cikis').addEventListener('click',()=>git({tip:'kok'},'push'));
 document.getElementById('g-kapat').addEventListener('click',galeriKapat);
 document.querySelectorAll('#dil-sec button').forEach(b=>b.addEventListener('click',()=>{dil=b.dataset.dil;document.querySelectorAll('#dil-sec button').forEach(x=>x.classList.remove('aktif'));b.classList.add('aktif');dilUygula();}));
 document.getElementById('ok-ileri').addEventListener('click',()=>komsuEsere(1));
 document.getElementById('ok-geri').addEventListener('click',()=>komsuEsere(-1));
 document.getElementById('ok-overview').addEventListener('click',()=>{if(MUZE.hazir)MUZE.genel();});
 document.getElementById('detay-ac').addEventListener('click',acSheet);
-document.getElementById('ds-kapat').addEventListener('click',kapatSheet);
+document.getElementById('ds-kapat').addEventListener('click',()=>history.back());
 document.getElementById('d-paylas').addEventListener('click',paylasLink);
 document.getElementById('lb-kapat').addEventListener('click',lbKapat);
 document.getElementById('lb-onceki').addEventListener('click',()=>lbKaydir(-1));
@@ -797,15 +860,14 @@ document.getElementById('duzenle-btn').addEventListener('click',()=>{
   else _panelSoz.then(()=>window.PANEL&&PANEL.ac());
 });
 acilis();
-/* Paylaşılabilir tasarım linki: ?design=slug açılınca doğrudan o tasarımın detay sayfasını aç */
+/* Açılış rotası: /works/<slug>/, /about/, /contact/ ya da eski ?design= ile gelen ziyaretçi */
 (function(){try{
-  const p=new URLSearchParams(location.search);const slug=p.get('design');if(!slug)return;
-  let idx=TASARIMLAR.findIndex(t=>t.slug===slug);
-  if(idx<0){const n=parseInt(slug.replace(/\D/g,''),10);if(n>=1&&n<=TASARIMLAR.length)idx=n-1;}
-  if(idx<0)return;
-  girisYap(); // introyu atla
-  introModu=false;tasarimAc(idx);
-  izleGecikmeli(()=>izle('Paylaşılan link girişi','/event/design-link')); // analytics hazır olunca güvenle logla
+  const r=rotaCoz();
+  history.replaceState({r},'',rotaUrl(r));      // adres çubuğunu kanonik biçime çevir
+  if(r.tip==='kok')return;
+  girisYap();introModu=false;                   // introyu atla
+  git(r,'yok');
+  if(r.tip==='eser')izleGecikmeli(()=>izle('Paylaşılan link girişi','/event/design-link'));
 }catch(e){}})();
 </script>
 </body>

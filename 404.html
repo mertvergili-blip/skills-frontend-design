@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sayfa bulunamadı — Mert Vergili</title>
+<meta name="robots" content="noindex" />
+<style>
+  html,body{height:100%;margin:0;background:#070709;color:#e9e3d5;
+    font-family:'Space Mono',ui-monospace,monospace;display:flex;align-items:center;
+    justify-content:center;text-align:center;padding:24px}
+  .kutu{max-width:520px}
+  h1{font-weight:300;font-size:clamp(28px,7vw,52px);letter-spacing:.14em;margin:0 0 18px;color:#fff}
+  p{font-size:13px;letter-spacing:1px;line-height:1.9;color:#b8b1a1;margin:0 0 28px}
+  a{display:inline-block;color:#e9e3d5;text-decoration:none;border:1px solid rgba(233,227,213,.2);
+    padding:13px 24px;border-radius:30px;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+  a:hover{background:#c0263a;border-color:#c0263a;color:#fff}
+</style>
+<script>
+/* GitHub Pages, bilinmeyen yolları bu dosyayla 404 olarak sunar.
+   Uygulama rotalarını (/works/<slug>/, /about/, /contact/) kaybetmeden kök sayfaya taşı.
+   Yayınlanmış statik iş sayfaları varsa buraya hiç düşülmez. */
+(function(){
+  var yol=location.pathname.replace(/^\/+|\/+$/g,'').split('/').filter(Boolean);
+  var hedef=null;
+  if(yol[0]==='works'&&yol[1])hedef='/?design='+encodeURIComponent(decodeURIComponent(yol[1]));
+  else if(yol[0]==='works')hedef='/?sayfa=index';
+  else if(yol[0]==='about')hedef='/?sayfa=hakkimda';
+  else if(yol[0]==='contact')hedef='/?sayfa=iletisim';
+  if(hedef)location.replace(hedef);
+})();
+</script>
+</head>
+<body>
+<div class="kutu">
+  <h1>404</h1>
+  <p>Aradığın sayfa burada değil.<br>The page you're looking for isn't here.</p>
+  <a href="/">← MERTVERGILI STUDIO</a>
+</div>
+</body>
+</html>

@@ -486,27 +486,257 @@ async function dz_indir(){
     toast('index.html indirildi','ok');
   }catch(err){alert('Indirme sirasinda sorun: '+err.message);}
 }
-/* ---- Doğrudan GitHub'a yayınla (metin dahil) ---- */
+/* ============================================================================
+   STATİK SEO SAYFALARI
+   Yayınla'ya basınca her tasarım için gerçek bir /works/<slug>/index.html,
+   /works/, /about/, /contact/ ve sitemap.xml üretilir. Bunlar JS'siz de
+   okunabilen, 200 dönen, taranabilir sayfalardır — arama motoru ve paylaşım
+   botları için asıl içerik buradadır.
+   ============================================================================ */
+function st_kok(){return siteKoku()+'/';}
+function st_mutlak(u){
+  if(!u||!u.trim())return '';
+  u=u.trim();
+  if(/^https?:\/\//.test(u)||u.startsWith('data:'))return u;
+  return st_kok()+u.replace(/^\.?\//,'');
+}
+const st_esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* Tüm statik sayfaların paylaştığı kabuk — tek yerde, tutarlı */
+function st_kabuk(o){
+  const kapak=o.gorsel||(st_kok()+'og-cover.jpg');
+  return `<!DOCTYPE html>
+<html lang="${o.dil||'tr'}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>${st_esc(o.baslik)}</title>
+<meta name="description" content="${st_esc(o.aciklama)}" />
+<meta name="theme-color" content="#070709" />
+<link rel="canonical" href="${st_esc(o.url)}" />
+<link rel="icon" href="${st_kok()}assets/icon.svg" />
+<link rel="apple-touch-icon" href="${st_kok()}apple-touch-icon.png" />
+<meta property="og:type" content="${o.ogTip||'website'}" />
+<meta property="og:title" content="${st_esc(o.baslik)}" />
+<meta property="og:description" content="${st_esc(o.aciklama)}" />
+<meta property="og:url" content="${st_esc(o.url)}" />
+<meta property="og:image" content="${st_esc(kapak)}" />
+<meta property="og:locale" content="tr_TR" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${st_esc(o.baslik)}" />
+<meta name="twitter:description" content="${st_esc(o.aciklama)}" />
+<meta name="twitter:image" content="${st_esc(kapak)}" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@300;400;500&family=Space+Mono:wght@400&display=swap" rel="stylesheet">
+${o.ld?`<script type="application/ld+json">${o.ld}<\/script>`:''}
+<style>
+ :root{--bone:#e9e3d5;--bone-dim:#b8b1a1;--ink:#0c0c0e;--line:rgba(233,227,213,.14);--crimson:#c0263a}
+ *{box-sizing:border-box;margin:0;padding:0}
+ html{color-scheme:dark}
+ body{background:var(--ink);color:var(--bone);font-family:'Inter',system-ui,sans-serif;font-weight:300;line-height:1.7;-webkit-font-smoothing:antialiased}
+ a{color:inherit}
+ .ust{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;
+   padding:18px max(22px,env(safe-area-inset-left));background:rgba(8,8,10,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+ .ust a{text-decoration:none}
+ .marka{font-size:13px;letter-spacing:3px;font-weight:300}.marka b{font-weight:500}
+ .geri{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--bone-dim);
+   border:1px solid var(--line);padding:9px 16px;border-radius:30px;white-space:nowrap}
+ .geri:hover{background:var(--crimson);border-color:var(--crimson);color:#fff}
+ main{max-width:1080px;margin:0 auto;padding:52px max(22px,env(safe-area-inset-left)) 90px}
+ .sezon{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:3px;color:var(--crimson);text-transform:uppercase}
+ h1{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(34px,6vw,64px);line-height:1.04;margin-top:12px}
+ .meta{margin-top:16px;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:1px;color:var(--bone-dim)}
+ .ozet{margin-top:22px;font-size:clamp(16px,2vw,19px);color:var(--bone-dim);max-width:660px}
+ .kapak{margin-top:40px;width:100%;border:1px solid var(--line);border-radius:5px;display:block;background:#000}
+ h2{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--bone-dim);
+   font-weight:400;margin-top:58px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+ h2+p{margin-top:20px;color:var(--bone-dim);max-width:720px;white-space:pre-line}
+ .akis{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-top:26px}
+ .akis figure{margin:0}
+ .akis img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;background:#000}
+ .akis figcaption{font-family:'Space Mono',monospace;font-size:11px;color:var(--bone-dim);margin-top:9px}
+ .kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px 22px;margin-top:30px}
+ .kart{text-decoration:none;display:block}
+ .kart img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line);border-radius:5px;display:block;background:#000}
+ .kart:hover img{border-color:var(--crimson)}
+ .kart .s{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--crimson);margin-top:13px;display:block}
+ .kart .a{font-family:'Fraunces',serif;font-size:21px;margin-top:5px;display:block}
+ .kart .k{font-family:'Space Mono',monospace;font-size:11px;color:var(--bone-dim);margin-top:3px;display:block}
+ .satir{display:grid;grid-template-columns:150px 1fr;gap:6px 24px;margin-top:24px}
+ .satir .y{font-family:'Space Mono',monospace;font-size:13px;color:var(--crimson)}
+ .satir h3{font-family:'Fraunces',serif;font-weight:400;font-size:19px}
+ .satir p{font-size:14px;color:var(--bone-dim)}
+ .rozet{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+ .rozet span{border:1px solid var(--line);padding:8px 15px;border-radius:30px;font-size:13px}
+ .baglar{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+ .baglar a{font-size:15px;width:fit-content}
+ .alt{border-top:1px solid var(--line);margin-top:70px;padding-top:26px;font-family:'Space Mono',monospace;
+   font-size:11px;letter-spacing:1px;color:var(--bone-dim);display:flex;flex-wrap:wrap;gap:8px 20px}
+ @media(max-width:640px){.satir{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<header class="ust">
+  <a class="marka" href="${st_kok()}">MERT<b>VERGILI</b></a>
+  <a class="geri" href="${o.geriUrl||st_kok()}">${st_esc(o.geriMetin||'3B MÜZEYE GİT')} ↗</a>
+</header>
+<main>
+${o.govde}
+<div class="alt">
+  <span>© ${new Date().getFullYear()} ${st_esc(CV.ad.tr)}</span>
+  <a href="${st_kok()}works/">Tüm tasarımlar</a>
+  <a href="${st_kok()}about/">Hakkımda</a>
+  <a href="${st_kok()}contact/">İletişim</a>
+</div>
+</main>
+</body>
+</html>`;
+}
+
+/* Tek tasarım sayfası */
+function st_eserSayfa(d,i){
+  const ad=d.baslik.tr||d.baslik.en||('Tasarım '+(i+1));
+  const slug=d.slug||('design-'+(i+1));
+  const url=st_kok()+'works/'+encodeURIComponent(slug)+'/';
+  const kapak=st_mutlak(d.kapak)||'';
+  const ozet=(d.konsept.tr||d.konsept.en||'').trim();
+  const foto=(d.galeri||[]).filter(g=>g.tip==='foto'&&g.src&&g.src.trim());
+  const ld=JSON.stringify({"@context":"https://schema.org","@type":"CreativeWork",
+    name:ad,headline:ad+' — '+d.sezon,description:ozet.slice(0,300),genre:'Fashion design',
+    inLanguage:'tr',material:d.kumas.tr||'',image:kapak||(st_kok()+'og-cover.jpg'),url,
+    creator:{"@type":"Person",name:CV.ad.tr,jobTitle:'Fashion Designer',url:st_kok()}});
+  let g='';
+  g+=`<div class="sezon">${st_esc(d.sezon)}</div>`;
+  g+=`<h1>${st_esc(ad)}</h1>`;
+  g+=`<div class="meta">Kumaş: ${st_esc(d.kumas.tr||d.kumas.en||'')}${d.baslik.en&&d.baslik.en!==ad?' &nbsp;·&nbsp; '+st_esc(d.baslik.en):''}</div>`;
+  if(ozet)g+=`<p class="ozet">${st_esc(ozet)}</p>`;
+  if(kapak)g+=`<img class="kapak" src="${st_esc(kapak)}" alt="${st_esc(ad)} — kapak görseli" width="1600" height="2133" />`;
+  const uzun=(d.konseptUzun&&d.konseptUzun.tr||'').trim();
+  if(uzun)g+=`<h2>Proje</h2><p>${st_esc(uzun)}</p>`;
+  const tek=(d.teknik&&d.teknik.tr||'').trim();
+  if(tek)g+=`<h2>Teknik notlar</h2><p>${st_esc(tek)}</p>`;
+  if(foto.length){
+    g+=`<h2>Görseller</h2><div class="akis">`;
+    foto.forEach(f=>{const c=(f.cap&&f.cap.tr)||'';
+      g+=`<figure><img loading="lazy" decoding="async" src="${st_esc(st_mutlak(f.src))}" alt="${st_esc(c||ad)}" />${c?`<figcaption>${st_esc(c)}</figcaption>`:''}</figure>`;});
+    g+=`</div>`;
+  }
+  const s=TASARIMLAR[(i+1)%TASARIMLAR.length],sl=s.slug||('design-'+(((i+1)%TASARIMLAR.length)+1));
+  if(TASARIMLAR.length>1)g+=`<h2>Sonraki tasarım</h2><div class="kartlar"><a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
+    (st_mutlak(s.kapak)?`<img loading="lazy" src="${st_esc(st_mutlak(s.kapak))}" alt="" />`:'')+
+    `<span class="s">${st_esc(s.sezon)}</span><span class="a">${st_esc(s.baslik.tr)}</span><span class="k">${st_esc(s.kumas.tr)}</span></a></div>`;
+  return {path:'works/'+slug+'/index.html',content:st_kabuk({
+    baslik:ad+' — '+d.sezon+' · '+CV.ad.tr,
+    aciklama:ozet||(ad+' — '+d.sezon+', '+(d.kumas.tr||'')+'. '+CV.ad.tr+', fashion designer, Istanbul.'),
+    url,gorsel:kapak,ogTip:'article',ld,govde:g})};
+}
+
+/* Tüm tasarımlar dizini */
+function st_worksSayfa(){
+  let g='<div class="sezon">INDEX</div><h1>Tüm Tasarımlar</h1>'+
+    `<p class="ozet">${st_esc(CV.bio.tr)}</p><div class="kartlar">`;
+  TASARIMLAR.forEach((d,i)=>{
+    const sl=d.slug||('design-'+(i+1)),k=st_mutlak(d.kapak);
+    g+=`<a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
+       (k?`<img loading="lazy" src="${st_esc(k)}" alt="" />`:'<img alt="" />')+
+       `<span class="s">${st_esc(d.sezon)}</span><span class="a">${st_esc(d.baslik.tr)}</span><span class="k">${st_esc(d.kumas.tr)}</span></a>`;});
+  g+='</div>';
+  return {path:'works/index.html',content:st_kabuk({
+    baslik:'Tasarımlar — '+CV.ad.tr+' · Fashion Designer, Istanbul',
+    aciklama:'Mert Vergili — patternmaking ve drape odaklı tasarım arşivi. '+TASARIMLAR.length+' parça.',
+    url:st_kok()+'works/',govde:g})};
+}
+
+/* Hakkımda */
+function st_aboutSayfa(){
+  let g=`<div class="sezon">${st_esc(KISI.rol.tr)}</div><h1>${st_esc(CV.ad.tr)}</h1>`+
+        `<p class="ozet">${st_esc(CV.bio.tr)}</p>`;
+  g+='<h2>Yetenekler</h2><div class="rozet">'+CV.skills.map(x=>`<span>${st_esc(typeof x==='object'?(x.tr||x.en):x)}</span>`).join('')+'</div>';
+  g+='<h2>Deneyim &amp; Eğitim</h2>'+CV.deneyim.map(x=>{
+    const y=(x.yil&&typeof x.yil==='object')?(x.yil.tr||''):(x.yil||'');
+    return `<div class="satir"><div class="y">${st_esc(y)}</div><div><h3>${st_esc(x.tr.b)}</h3><p>${st_esc(x.tr.p)}</p></div></div>`;}).join('');
+  const ld=JSON.stringify({"@context":"https://schema.org","@type":"Person",name:CV.ad.tr,
+    jobTitle:'Fashion Designer',description:CV.bio.tr,url:st_kok()+'about/',
+    address:{"@type":"PostalAddress",addressLocality:'Istanbul',addressCountry:'TR'},
+    knowsAbout:CV.skills.map(x=>typeof x==='object'?(x.en||x.tr):x),
+    sameAs:CV.iletisim.filter(c=>/^https?:/.test(c.link)).map(c=>c.link)});
+  return {path:'about/index.html',content:st_kabuk({
+    baslik:'Hakkımda — '+CV.ad.tr+' · Fashion Designer, Istanbul',
+    aciklama:CV.bio.tr.slice(0,300),url:st_kok()+'about/',ld,govde:g})};
+}
+
+/* İletişim */
+function st_contactSayfa(){
+  let g='<div class="sezon">İLETİŞİM</div><h1>İletişim</h1>'+
+    '<p class="ozet">İşbirliği, staj ve proje talepleri için doğrudan yazabilirsin.</p><div class="baglar">'+
+    CV.iletisim.map(c=>`<a href="${st_esc(c.link)}"${/^https?:/.test(c.link)?' target="_blank" rel="noopener"':''}>${st_esc(c.etiket)} — ${st_esc(c.deger)}</a>`).join('')+
+    '</div>';
+  return {path:'contact/index.html',content:st_kabuk({
+    baslik:'İletişim — '+CV.ad.tr+' · Fashion Designer, Istanbul',
+    aciklama:'Mert Vergili ile iletişime geç — işbirliği, staj ve proje talepleri.',
+    url:st_kok()+'contact/',govde:g})};
+}
+
+function st_sitemap(){
+  const bugun=new Date().toISOString().slice(0,10);
+  const gir=(u,p)=>`  <url>\n    <loc>${u}</loc>\n    <lastmod>${bugun}</lastmod>\n    <priority>${p}</priority>\n  </url>`;
+  const satir=[gir(st_kok(),'1.0'),gir(st_kok()+'works/','0.9'),gir(st_kok()+'about/','0.7'),gir(st_kok()+'contact/','0.6')]
+    .concat(TASARIMLAR.map((d,i)=>gir(st_kok()+'works/'+encodeURIComponent(d.slug||('design-'+(i+1)))+'/','0.8')));
+  return {path:'sitemap.xml',content:'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+satir.join('\n')+'\n</urlset>\n'};
+}
+
+/* Yayınlanacak tüm dosyalar */
+function st_tumDosyalar(indexHtml){
+  return [{path:'index.html',content:indexHtml}]
+    .concat(TASARIMLAR.map((d,i)=>st_eserSayfa(d,i)))
+    .concat([st_worksSayfa(),st_aboutSayfa(),st_contactSayfa(),st_sitemap()]);
+}
+
+/* ---- Git Data API: hepsini TEK atomik commit'te gönder ---- */
+function st_b64(s){return btoa(unescape(encodeURIComponent(s)));}
+async function st_commit(dosyalar,mesaj,ilerle){
+  const R='/repos/'+GH_OWNER+'/'+GH_REPO;
+  ilerle&&ilerle('Dal okunuyor…');
+  const ref=await ghApi(R+'/git/ref/heads/'+GH_BRANCH);
+  const son=await ghApi(R+'/git/commits/'+ref.object.sha);
+  const agac=[];
+  for(let i=0;i<dosyalar.length;i++){
+    ilerle&&ilerle('Dosya '+(i+1)+'/'+dosyalar.length+' hazırlanıyor…');
+    const blob=await ghApi(R+'/git/blobs',{method:'POST',
+      body:JSON.stringify({content:st_b64(dosyalar[i].content),encoding:'base64'})});
+    agac.push({path:dosyalar[i].path,mode:'100644',type:'blob',sha:blob.sha});
+  }
+  ilerle&&ilerle('Commit oluşturuluyor…');
+  const tree=await ghApi(R+'/git/trees',{method:'POST',
+    body:JSON.stringify({base_tree:son.tree.sha,tree:agac})});
+  const commit=await ghApi(R+'/git/commits',{method:'POST',
+    body:JSON.stringify({message:mesaj,tree:tree.sha,parents:[ref.object.sha]})});
+  await ghApi(R+'/git/refs/heads/'+GH_BRANCH,{method:'PATCH',
+    body:JSON.stringify({sha:commit.sha})});
+  return commit.sha;
+}
+
+/* ---- Doğrudan GitHub'a yayınla: uygulama + statik SEO sayfaları + sitemap ---- */
 async function dz_yayinla(){
   const btn=document.getElementById('dz-yayinla'),durum=document.getElementById('dz-yayin-durum');
-  if(!ghVar()){durum.textContent='Once GitHub anahtarini gir ve "Baglan / Test et" ile dogrula.';durum.className='dz-not err';return;}
-  btn.disabled=true;const eski=btn.textContent;btn.textContent='YAYINLANIYOR...';
-  durum.textContent='index.html hazirlaniyor...';durum.className='dz-not';
+  if(!ghVar()){durum.textContent='Önce GitHub anahtarını gir ve "Bağlan / Test et" ile doğrula.';durum.className='dz-not err';return;}
+  btn.disabled=true;const eskiMetin=btn.textContent;btn.textContent='YAYINLANIYOR…';
+  const bildir=m=>{durum.textContent=m;durum.className='dz-not';};
+  bildir('index.html hazırlanıyor…');
   try{
-    const yeni=dz_veriGom(await dz_kaynakHtml());
-    durum.textContent='GitHub\'a gonderiliyor...';
-    const mevcut=await ghApi('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/index.html?ref='+GH_BRANCH);
-    const b64=btoa(unescape(encodeURIComponent(yeni)));
-    await ghApi('/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/index.html',{method:'PUT',body:JSON.stringify({
-      message:'Panel: icerik guncellendi',content:b64,sha:mevcut.sha,branch:GH_BRANCH})});
-    durum.textContent='\u2713 Yayinlandi. GitHub Pages 1-2 dakika icinde guncellenir.';durum.className='dz-not ok';
-    toast('Yayinlandi','ok');
-  }catch(err){durum.textContent='Yayinlanamadi \u2014 '+err.message;durum.className='dz-not err';toast('Yayinlanamadi','hata');}
-  finally{btn.disabled=false;btn.textContent=eski;}
+    const indexHtml=dz_veriGom(await dz_kaynakHtml());
+    const dosyalar=st_tumDosyalar(indexHtml);
+    const sha=await st_commit(dosyalar,'Panel: içerik + statik sayfalar güncellendi',bildir);
+    durum.textContent='✓ Yayınlandı ('+dosyalar.length+' dosya, '+sha.slice(0,7)+'). GitHub Pages 1-2 dakika içinde güncellenir.';
+    durum.className='dz-not ok';toast('Yayınlandı','ok');
+  }catch(err){durum.textContent='Yayınlanamadı — '+err.message;durum.className='dz-not err';toast('Yayınlanamadı','hata');}
+  finally{btn.disabled=false;btn.textContent=eskiMetin;}
 }
 document.getElementById('dz-indir').addEventListener('click',dz_indir);
 document.getElementById('dz-yayinla').addEventListener('click',dz_yayinla);
 
 /* ===== Çekirdeğe açılan arayüz ===== */
-window.PANEL={ac(){duzenlemePaneliDoldur();document.getElementById('duzenle').classList.add('acik');}};
+window.PANEL={ac(){duzenlemePaneliDoldur();document.getElementById('duzenle').classList.add('acik');},
+  onizle:st_tumDosyalar,yayinla:dz_yayinla};
 })();
