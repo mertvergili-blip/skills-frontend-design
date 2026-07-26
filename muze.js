@@ -230,6 +230,8 @@ Object.assign(MUZE,{
   tus:tusGuncelle,
   giris(){gecis(new THREE.Vector3(0,2.4,4.6),new THREE.Vector3(0,2.62,-20),2.6);},
   plakaYenile(){plakalar.forEach(p=>{p.mesh.material.map=plakaDoku(p.data);p.mesh.material.needsUpdate=true;});},
+  eserDokusu(i,url){const m=eserMeshler[i];if(!m)return;
+    new THREE.TextureLoader().load(url,t=>{t.anisotropy=maxAniso;m.material.map=t;m.material.needsUpdate=true;},undefined,()=>{});},
   eserSayisi(){return eserMeshler.length;},
   boyutlandir(){if(!camera||!renderer)return;camera.fov=fovHesapla();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
 });
