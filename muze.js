@@ -43,12 +43,36 @@ function plakaDoku(d){const c=document.createElement('canvas');c.width=512;c.hei
   x.fillStyle='#b8b1a1';x.font='400 18px "Space Mono", monospace';x.fillText(d.sezon+'  ·  '+d.kumas[dil],26,100);return new THREE.CanvasTexture(c);}
 const plakalar=[];
 
+/* ===== ATMOSFER =====
+   1) Yansımalı zemin: her eser zemine aynalanır, dikey alfa geçişiyle söner.
+   2) Görünür ışık huzmeleri: eserlerin önüne additive koniler.
+   3) Kırmızı mimari: tavan kovası + arka duvar dibinde kırmızı yıkama.        */
+let _yansimaAlpha=null;
+function yansimaAlphaDoku(){
+  if(_yansimaAlpha)return _yansimaAlpha;
+  const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,256);      // üst = zemine değen kenar = en güçlü
+  g.addColorStop(0,'#ffffff');g.addColorStop(.22,'#8a8a8a');g.addColorStop(.62,'#242424');g.addColorStop(1,'#000000');
+  x.fillStyle=g;x.fillRect(0,0,4,256);
+  const t=new THREE.CanvasTexture(c);t.needsUpdate=true;return _yansimaAlpha=t;
+}
+let _huzmeAlpha=null;
+function huzmeAlphaDoku(){
+  if(_huzmeAlpha)return _huzmeAlpha;
+  const c=document.createElement('canvas');c.width=4;c.height=128;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,128);      // tavanda yoğun, zemine doğru söner
+  g.addColorStop(0,'#dddddd');g.addColorStop(.55,'#4c4c4c');g.addColorStop(1,'#000000');
+  x.fillStyle=g;x.fillRect(0,0,4,128);
+  const t=new THREE.CanvasTexture(c);t.needsUpdate=true;return _huzmeAlpha=t;
+}
 function yuklemeYaz(msg){const el=document.getElementById('yukleme');if(el)el.textContent=msg;}
 
 /* ====== AŞAMA 1: hızlı kabuk — kamera+zemin+duvar+ışık, hemen render edilip yükleme ekranı kapanır ====== */
 function kabukKur(){
   const cz=betonCanvas('#101013',isMobile?256:384),cd=betonCanvas('#17171b',isMobile?256:384);
-  const zeminMat=new THREE.MeshStandardMaterial({map:dokudan(cz,5,6),roughness:.5,metalness:.18,color:'#2b2b34'});
+  // Cilalı beton: opak ama çok parlak. Yansımalar additive düzlemlerle üstüne çizilir
+  // (saydam zemin denendi, ışıklandırmayla kavga edip karanlık lekeler bırakıyordu).
+  const zeminMat=new THREE.MeshStandardMaterial({map:dokudan(cz,5,6),roughness:.2,metalness:.7,color:'#1b1b22'});
   const duvarMat=new THREE.MeshStandardMaterial({map:dokudan(cd,3,2),roughness:.92,color:'#262630'});
   const zemin=new THREE.Mesh(new THREE.BoxGeometry(24,.4,42),zeminMat);zemin.position.set(0,-.2,-13);zemin.receiveShadow=true;scene.add(zemin);
   const tavan=new THREE.Mesh(new THREE.BoxGeometry(24,.4,42),new THREE.MeshStandardMaterial({color:'#0a0a0c',roughness:1}));tavan.position.set(0,6.2,-13);scene.add(tavan);
@@ -57,24 +81,45 @@ function kabukKur(){
   const trim=new THREE.MeshStandardMaterial({color:'#08080a',roughness:.5,metalness:.3});
   const T=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),trim);m.position.set(x,y,z);scene.add(m);};
   T(.5,.25,42,-10,.12,-13);T(.5,.25,42,10,.12,-13);T(21,.25,.5,0,.12,-28);T(.5,.18,42,-10,5.7,-13);T(.5,.18,42,10,5.7,-13);T(21,.18,.5,0,5.7,-28);
-  const serit=new THREE.Mesh(new THREE.BoxGeometry(.42,.04,42),new THREE.MeshStandardMaterial({color:'#c0263a',emissive:'#c0263a',emissiveIntensity:.55,roughness:.4}));serit.position.set(-10,4.4,-13);scene.add(serit);const s2=serit.clone();s2.position.x=10;scene.add(s2);
+  // Kırmızı artık süs şeridi değil, mimari: tavan kovası + üst duvara yıkama
+  const seritMat=new THREE.MeshBasicMaterial({color:'#e0344c',toneMapped:false});
+  const serit=new THREE.Mesh(new THREE.BoxGeometry(.30,.10,42),seritMat);serit.position.set(-9.92,4.62,-13);scene.add(serit);
+  const s2=serit.clone();s2.position.x=9.92;scene.add(s2);
+  // kovadan yukarı duvara vuran yumuşak kırmızı yıkama
+  const yikamaMat=new THREE.MeshBasicMaterial({color:'#c0263a',transparent:true,opacity:.11,
+    alphaMap:huzmeAlphaDoku(),depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+  [[-9.86,Math.PI/2],[9.86,-Math.PI/2]].forEach(([x,ry])=>{
+    const w=new THREE.Mesh(new THREE.PlaneGeometry(42,1.5),yikamaMat);
+    w.position.set(x,5.35,-13);w.rotation.y=ry;w.rotation.z=Math.PI;scene.add(w);});
+  // arka duvarın dibinde kırmızı bir yarık — zemine yansıyıp odaya derinlik verir
+  const yarik=new THREE.Mesh(new THREE.BoxGeometry(21,.16,.2),new THREE.MeshBasicMaterial({color:'#e0344c',toneMapped:false}));
+  yarik.position.set(0,.3,-27.95);scene.add(yarik);
+  // yarıktan arka duvara tırmanan kızıl yıkama — duvar düz bir levha gibi durmasın
+  const arkaYikama=new THREE.Mesh(new THREE.PlaneGeometry(21,5.4),new THREE.MeshBasicMaterial({color:'#c0263a',
+    transparent:true,opacity:.22,alphaMap:huzmeAlphaDoku(),depthWrite:false,blending:THREE.AdditiveBlending}));
+  arkaYikama.position.set(0,3.1,-27.9);arkaYikama.rotation.z=Math.PI;arkaYikama.renderOrder=3;scene.add(arkaYikama);
+  const kizilHavuz=new THREE.Mesh(new THREE.PlaneGeometry(20,7),new THREE.MeshBasicMaterial({color:'#c0263a',
+    transparent:true,opacity:.34,alphaMap:huzmeAlphaDoku(),depthWrite:false,blending:THREE.AdditiveBlending}));
+  kizilHavuz.rotation.x=-Math.PI/2;kizilHavuz.rotation.z=Math.PI;kizilHavuz.position.set(0,.04,-24.4);
+  kizilHavuz.renderOrder=5;scene.add(kizilHavuz);
   const led=new THREE.MeshStandardMaterial({color:'#fff4e6',emissive:'#fff4e6',emissiveIntensity:.85});
-  [-6,-14,-22].forEach(z=>{const l=new THREE.Mesh(new THREE.BoxGeometry(5,.06,.5),led);l.position.set(0,5.95,z);scene.add(l);});
+  [-6,-14,-22].forEach(z=>{const l=new THREE.Mesh(new THREE.BoxGeometry(5,.06,.5),led);l.position.set(0,5.95,z);scene.add(l);
+    const h=new THREE.Mesh(new THREE.PlaneGeometry(5.4,5.6),new THREE.MeshBasicMaterial({color:'#fff4e6',
+      transparent:true,opacity:.04,alphaMap:huzmeAlphaDoku(),depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+    h.position.set(0,3.1,z);h.renderOrder=4;scene.add(h);});
 
   scene.add(new THREE.HemisphereLight('#4e4e5c','#070708',.72));
   scene.add(new THREE.AmbientLight('#25252f',1.05));
   const dir=new THREE.DirectionalLight('#fff6ea',.55);dir.position.set(4,12,2);dir.castShadow=true;
   dir.shadow.mapSize.set(1024,1024);
   dir.shadow.camera.left=-14;dir.shadow.camera.right=14;dir.shadow.camera.top=8;dir.shadow.camera.bottom=-32;dir.shadow.camera.far=60;dir.shadow.bias=-.0004;scene.add(dir);
-  const kSpot=new THREE.SpotLight('#c0263a',7,16,.32,.5,1.2);kSpot.position.set(0,6,-26);kSpot.target.position.set(0,0,-26);scene.add(kSpot,kSpot.target);
-  const havuz=new THREE.Mesh(new THREE.CircleGeometry(1.4,32),new THREE.MeshBasicMaterial({color:'#c0263a',transparent:true,opacity:.18}));havuz.rotation.x=-Math.PI/2;havuz.position.set(0,.02,-26);scene.add(havuz);
 }
 
 /* ====== AŞAMA 2: eserler (asenkron doku yükleme, raycast hedefleri) ====== */
 /* Aktif koleksiyon: salon her seferinde tek koleksiyonu sergiler.
    eserMeshler global tasarım indeksine göre seyrek doldurulur; slotIndeks
    global indeksten duvar yuvasına eşler. */
-let aktifSalon=null;const eserGruplari=[];const slotIndeks={};
+let aktifSalon=null;const eserGruplari=[];const slotIndeks={};const aynaMatlar=[];
 function salonTemizle(){
   eserGruplari.forEach(g=>{
     g.traverse(o=>{
@@ -84,7 +129,7 @@ function salonTemizle(){
     });
     scene.remove(g);
   });
-  eserGruplari.length=0;plakalar.length=0;eserMeshler.length=0;
+  eserGruplari.length=0;plakalar.length=0;eserMeshler.length=0;aynaMatlar.length=0;
   Object.keys(slotIndeks).forEach(k=>delete slotIndeks[k]);
 }
 /* Salon TÜM tasarımları sergiler — koleksiyon yalnızca INDEX gruplaması,
@@ -114,14 +159,40 @@ function yerlestirEser(d,i,slot,loader){
   const url=kapakUrl(d,i);
   // resim ışıktan bağımsız (unlit) + tone mapping dışı: gerçek renkleriyle net görünür, spot/exposure resmi yakmaz
   const mat=new THREE.MeshBasicMaterial({color:'#fff',toneMapped:false});
-  loader.load(url,t=>{t.anisotropy=maxAniso;mat.map=t;mat.needsUpdate=true;},undefined,()=>{loader.load(yerTutucu(i),t=>{mat.map=t;mat.needsUpdate=true;});});
+  const dokuUygula=t=>{t.anisotropy=maxAniso;mat.map=t;mat.needsUpdate=true;
+    const a=aynaMatlar.find(z=>z.kaynak===mat);if(a){a.ayna.map=t;a.ayna.needsUpdate=true;}};
+  loader.load(url,dokuUygula,undefined,()=>{loader.load(yerTutucu(i),dokuUygula);});
   const resim=new THREE.Mesh(new THREE.PlaneGeometry(2.96,3.96),mat);resim.position.z=.08;resim.userData={tip:'eser',index:i};eserMeshler[i]=resim;
   const plaka=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.5),new THREE.MeshBasicMaterial({map:plakaDoku(d),transparent:true}));plaka.position.set(0,-2.55,.09);plakalar.push({mesh:plaka,data:d});
   grup.add(cerceve,ic,resim,plaka);grup.position.set(px,py,pz);grup.rotation.y=rotY;grup.translateZ(.06);scene.add(grup);eserGruplari.push(grup);
-  // Işık bütçesi: eser başına SpotLight yok (6 ışık tasarrufu). Resim zaten unlit;
+  // Işık bütçesi: eser başına SpotLight yok. Resim zaten unlit;
   // çerçeve/paspartu emissive yıkama + tavan LED'leriyle okunuyor.
   const yikama=new THREE.Mesh(new THREE.PlaneGeometry(3.8,4.8),new THREE.MeshBasicMaterial({color:'#fff4e6',transparent:true,opacity:.045,depthWrite:false}));
   yikama.position.set(px+n[0]*.09,py,pz+n[2]*.09);yikama.rotation.y=rotY;scene.add(yikama);
+
+  // --- 1) Zemin yansıması: eserin zemine yatan izi ---
+  // Zemin opak olduğu için gerçek ayna (y<0) görünmez; bunun yerine eserin
+  // yassılmış kopyası zeminin hemen üstüne, duvardan uzaklaştıkça sönerek serilir.
+  const aynaMat=new THREE.MeshBasicMaterial({color:'#fff',toneMapped:false,transparent:true,opacity:.58,
+    alphaMap:yansimaAlphaDoku(),depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+  aynaMatlar.push({ayna:aynaMat,kaynak:mat});
+  const ayna=new THREE.Mesh(new THREE.PlaneGeometry(2.96,4.4),aynaMat);
+  ayna.rotation.x=-Math.PI/2;ayna.position.set(0,.03,2.3);
+  const aynaGrup=new THREE.Group();
+  aynaGrup.add(ayna);aynaGrup.position.set(px,0,pz);aynaGrup.rotation.y=rotY;
+  aynaGrup.renderOrder=6;scene.add(aynaGrup);eserGruplari.push(aynaGrup);
+
+  // --- 2) Görünür ışık huzmesi: eserin önüne inen additive koni ---
+  const huzme=new THREE.Mesh(new THREE.CylinderGeometry(.3,1.85,5.6,28,1,true),new THREE.MeshBasicMaterial({
+    color:'#fff4e6',transparent:true,opacity:.055,alphaMap:huzmeAlphaDoku(),
+    depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+  huzme.position.set(px+n[0]*1.45,3.05,pz+n[2]*1.45);
+  huzme.renderOrder=4;scene.add(huzme);eserGruplari.push(huzme);
+  // huzmenin zeminde bıraktığı ışık havuzu
+  const havuz=new THREE.Mesh(new THREE.CircleGeometry(1.9,28),new THREE.MeshBasicMaterial({
+    color:'#fff4e6',transparent:true,opacity:.06,depthWrite:false,blending:THREE.AdditiveBlending}));
+  havuz.rotation.x=-Math.PI/2;havuz.position.set(px+n[0]*1.45,.04,pz+n[2]*1.45);
+  havuz.renderOrder=3;scene.add(havuz);eserGruplari.push(havuz);
 }
 
 /* ====== AŞAMA 3: mobilyalar — eser/koltuk görüş eksenlerinin DIŞINDA, yan duvar boşluklarında (z=-15.5) ====== */
@@ -149,8 +220,8 @@ function atolyeEkle(){
   const mpin=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.18,8),metal);mpin.position.set(.2,1.72,0);g.add(mpin);
   const mak=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.12,14),new THREE.MeshStandardMaterial({color:'#c0263a',roughness:.6}));mak.position.set(.2,1.69,0);g.add(mak);
   // YENİ KONUM: sol duvarın "ölü bölgesi" — slot0(z=-10) ile slot1(z=-21) arasında, hiçbir eserin görüş ekseni burayı kesmiyor
-  g.position.set(-8.5,0,-6.6);g.rotation.y=Math.PI/2;scene.add(g);
-  const sp=new THREE.SpotLight('#fff4e6',8,10,.6,.7,1.3);sp.position.set(-8.5,5.4,-6.6);sp.target.position.set(-8.5,1.3,-6.6);scene.add(sp,sp.target);
+  g.position.set(-8.7,0,-4.4);g.rotation.y=Math.PI/2;scene.add(g);
+  const sp=new THREE.SpotLight('#fff4e6',8,10,.6,.7,1.3);sp.position.set(-8.7,5.4,-4.4);sp.target.position.set(-8.7,1.3,-4.4);scene.add(sp,sp.target);
 }
 function mankenEkle(){
   const profil=[[.02,0],[.34,.05],[.36,.22],[.3,.45],[.26,.62],[.34,.82],[.3,1.0],[.16,1.18],[.09,1.32]].map(p=>new THREE.Vector2(p[0],p[1]));
@@ -162,8 +233,8 @@ function mankenEkle(){
   const tape=new THREE.Mesh(new THREE.TorusGeometry(.33,.02,8,30),new THREE.MeshStandardMaterial({color:'#e3c34a',roughness:.5}));tape.position.y=1.82;tape.rotation.x=Math.PI/2-.3;tape.rotation.y=.3;
   const g=new THREE.Group();g.add(govde,tepe,direk,ayaklar,tape);
   // YENİ KONUM: sağ duvarın simetrik "ölü bölgesi" — hiçbir eserin önünde değil
-  g.position.set(8.5,0,-6.6);g.rotation.y=-.7;scene.add(g);
-  const sp=new THREE.SpotLight('#fff4e6',8,10,.55,.7,1.3);sp.position.set(8.5,5.4,-6.6);sp.target.position.set(8.5,1.6,-6.6);scene.add(sp,sp.target);
+  g.position.set(8.9,0,-4.4);g.rotation.y=-.7;scene.add(g);
+  const sp=new THREE.SpotLight('#fff4e6',8,10,.55,.7,1.3);sp.position.set(8.9,5.4,-4.4);sp.target.position.set(8.9,1.6,-4.4);scene.add(sp,sp.target);
 }
 function koltukEkle(){
   const z0=-14;const g=new THREE.Group();
