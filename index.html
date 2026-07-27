@@ -123,13 +123,22 @@
   #detay.acik{transform:translateY(0)}
   .d-geri{position:fixed;top:18px;left:24px;z-index:55;background:var(--bar);border:1px solid var(--line);color:var(--bone);backdrop-filter:blur(10px);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:11px 18px;border-radius:30px;cursor:pointer;transition:background-color .3s,border-color .3s,color .3s,opacity .3s,transform .3s}
   .d-geri:hover{background:var(--crimson);border-color:var(--crimson);color:#fff}
-  .d-icerik{max-width:1180px;margin:0 auto;padding:0 0 100px}
+  .d-icerik{max-width:none;margin:0;padding:0 0 100px}
+  .d-govde{max-width:1180px;margin:0 auto}
   .d-hero{position:relative}
-  .d-hero-foto{width:100%;min-height:44vh;max-height:62vh;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--line)}
-  .d-hero-foto img{width:100%;height:100%;max-height:62vh;object-fit:contain}
-  .d-hero-bilgi{padding:40px 40px 0;max-width:820px}
+  /* Tam kanama hero: görsel ekranı doldurur, başlık üstünde durur */
+  .d-hero-foto{position:relative;width:100%;height:clamp(380px,68vh,860px);background:#000;overflow:hidden;border-bottom:1px solid var(--line)}
+  .d-hero-foto img{width:100%;height:100%;object-fit:cover;display:block}
+  .d-hero-foto::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(8,8,10,.45) 0%,rgba(8,8,10,0) 26%,rgba(8,8,10,0) 38%,rgba(8,8,10,.55) 74%,rgba(12,12,14,.95) 100%)}
+  .d-hero-ust{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;gap:clamp(16px,3vw,34px);
+    max-width:1180px;margin:0 auto;padding:0 40px 34px}
+  .d-hero-yazi{min-width:0}
+  .d-no{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(60px,10vw,150px);line-height:.76;
+    color:var(--crimson);flex:none;letter-spacing:-.02em}
+  .d-hero-bilgi{padding:38px 40px 0;max-width:820px}
   #d-sezon{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:3px;color:var(--crimson-metin);text-transform:uppercase}
-  #d-baslik{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(34px,6vw,68px);margin-top:12px;line-height:1.02}
+  #d-baslik{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(32px,5.4vw,72px);margin-top:8px;line-height:1;color:#fff;text-wrap:balance}
   #d-meta{margin-top:18px;font-size:14px;color:var(--bone-dim);letter-spacing:.5px}#d-meta span{color:var(--bone)}
   #d-konsept{margin-top:20px;font-size:clamp(16px,2vw,19px);line-height:1.8;color:var(--bone-dim);font-weight:300;max-width:640px}
   .d-paylas{margin-top:24px;background:none;border:1px solid var(--line);color:var(--bone-dim);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:9px 16px;border-radius:30px;cursor:pointer;transition:background-color .3s,border-color .3s,color .3s,opacity .3s,transform .3s}
@@ -194,6 +203,28 @@
   .sf-kapat:hover{background:var(--crimson);border-color:var(--crimson);color:#fff}
   .sf-ad{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(38px,7vw,72px);line-height:1}
   .sf-rol{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--crimson-metin);margin-top:14px}
+  /* Tek açık sayfa: tüm site koyuyken HAKKIMDA ters çevrilir — ritim yaratır */
+  #hakkimda{background:var(--bone);color:var(--ink)}
+  #hakkimda .sf-ad{color:var(--ink)}
+  #hakkimda .sf-rol{color:var(--crimson)}
+  #hakkimda #hk-bio{color:#42423e}
+  #hakkimda .sf-bolum h3{color:#6d6d66;border-bottom-color:rgba(12,12,14,.16)}
+  #hakkimda .hk-skills span{border-color:rgba(12,12,14,.2);color:var(--ink)}
+  #hakkimda .hk-skills span:hover{border-color:var(--crimson)}
+  #hakkimda .hk-satir .yil{color:var(--crimson)}
+  #hakkimda .hk-satir .ic h4{color:var(--ink)}
+  #hakkimda .hk-satir .ic p{color:#5a5a54}
+  #hakkimda #hk-pdf,#hakkimda #hk-portfolio{color:var(--ink);border-color:rgba(12,12,14,.24)}
+  #hakkimda #hk-pdf:hover:not(:disabled),#hakkimda #hk-portfolio:hover:not(:disabled){background:var(--crimson);border-color:var(--crimson);color:#fff}
+  #hakkimda .sf-kapat{background:rgba(12,12,14,.06);border-color:rgba(12,12,14,.2);color:var(--ink)}
+  #hakkimda .sf-kapat:hover{background:var(--crimson);border-color:var(--crimson);color:#fff}
+  body.acik-sayfa #ust-bar{background:linear-gradient(180deg,rgba(233,227,213,.92),rgba(233,227,213,0))}
+  body.acik-sayfa #logo,body.acik-sayfa .menu button.aktif{color:var(--ink)}
+  body.acik-sayfa .menu button,body.acik-sayfa #dil-sec button{color:#6d6d66}
+  body.acik-sayfa .menu button:hover,body.acik-sayfa #dil-sec button.aktif{color:var(--crimson)}
+  body.acik-sayfa #duzenle-btn{color:#6d6d66;border-color:rgba(12,12,14,.24)}
+  #hakkimda{scrollbar-color:rgba(12,12,14,.28) transparent}
+  #hakkimda::-webkit-scrollbar-thumb{background:rgba(12,12,14,.22)}
   #kol-not{margin-top:26px;font-size:16px;line-height:1.8;color:var(--bone-dim);max-width:640px}
   #kol-not:empty{display:none}
   #hk-bio{margin-top:30px;font-size:17px;line-height:1.8;color:var(--bone-dim);font-weight:300;max-width:640px}
@@ -239,8 +270,18 @@
     .hk-satir .yil{font-size:12px}
     /* Editorial detay — mobil tek kolon */
     .d-hero-bilgi{padding:28px 20px 0}.d-bolum{padding:38px 20px 0}
-    .d-akis{grid-template-columns:1fr;gap:16px;padding:40px 20px 0}
-    .d-hero-foto{min-height:38vh;max-height:52vh}.d-hero-foto img{max-height:52vh}
+    /* Mobilde lookbook şeridi: dikey grid yerine parmakla kaydırılan yatay akış */
+    .d-akis{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;padding:34px 0 0;overflow-x:auto;
+      scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scroll-padding-left:20px}
+    .d-akis::-webkit-scrollbar{display:none}
+    .d-akis{scrollbar-width:none}
+    .d-akis .d-figur{flex:0 0 78vw;scroll-snap-align:center;margin-top:0!important;min-height:0}
+    .d-akis .d-figur:first-of-type{margin-left:20px}
+    .d-akis .d-figur:last-of-type{margin-right:20px}
+    .d-akis .d-figur.genis{flex-basis:92vw}
+    .d-akis .d-akis-baslik{flex:0 0 100%;order:-1;margin:0 20px 4px}
+    .d-hero-foto{height:clamp(320px,54vh,520px)}
+    .d-hero-ust{padding:0 20px 22px;gap:14px}
     .d-geri{top:12px;left:12px;padding:9px 14px;font-size:10px}
     #lb-onceki{left:8px}#lb-sonraki{right:8px}#lb-onceki,#lb-sonraki{width:42px;height:42px}
   }
@@ -279,6 +320,8 @@
   .ix-foto{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:var(--ink-2) center/cover no-repeat;border:1px solid var(--line);border-radius:5px;display:block;transition:border-color .35s,opacity .5s;opacity:0}
   .ix-foto.yuklendi{opacity:1}
   .ix-kart:hover .ix-foto,.ix-kart:focus-visible .ix-foto{border-color:var(--crimson)}
+  .ix-kart{position:relative}
+  .ix-no{position:absolute;top:10px;left:12px;z-index:2;font-family:'Fraunces',serif;font-weight:300;font-size:26px;line-height:1;color:var(--crimson);text-shadow:0 2px 14px rgba(0,0,0,.7)}
   .ix-sezon{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--crimson-metin);text-transform:uppercase;margin-top:14px}
   .ix-ad{font-family:'Fraunces',serif;font-weight:400;font-size:22px;line-height:1.15;margin-top:6px}
   .ix-kumas{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--bone-dim);margin-top:4px}
@@ -355,20 +398,29 @@
   <button class="d-geri" id="ds-kapat">‹ <span data-i18n="muzeyeDon">MÜZEYE DÖN</span></button>
   <article class="d-icerik">
     <header class="d-hero">
-      <div class="d-hero-foto"><img id="d-hero-img" alt="Tasarım kapak görseli" fetchpriority="high" decoding="async" /></div>
+      <div class="d-hero-foto">
+        <img id="d-hero-img" alt="Tasarım kapak görseli" fetchpriority="high" decoding="async" />
+        <div class="d-hero-ust">
+          <span class="d-no" id="d-no" aria-hidden="true"></span>
+          <div class="d-hero-yazi">
+            <div id="d-sezon"></div>
+            <h1 id="d-baslik"></h1>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="d-govde">
       <div class="d-hero-bilgi">
-        <div id="d-sezon"></div>
-        <h1 id="d-baslik"></h1>
         <div id="d-meta"></div>
         <p id="d-konsept"></p>
         <div class="d-kredi" id="d-kredi"></div>
         <button class="d-paylas" id="d-paylas">⧉ <span data-i18n="linkKopya">Linki kopyala</span></button>
       </div>
-    </header>
-    <section class="d-bolum" id="d-bolum-hikaye"><h3 data-i18n="hikaye">PROJE</h3><p id="d-konsept-uzun"></p></section>
-    <section class="d-bolum" id="d-bolum-teknik"><h3 data-i18n="teknik">TEKNİK NOTLAR</h3><p id="d-teknik"></p></section>
-    <div id="d-akis" class="d-akis"></div>
-    <section id="d-sonraki" aria-label="Sonraki tasarım"><div class="etiket" data-i18n="sonrakiProje">SONRAKİ TASARIM</div><div id="d-sonraki-ic"></div></section>
+      <section class="d-bolum" id="d-bolum-hikaye"><h3 data-i18n="hikaye">PROJE</h3><p id="d-konsept-uzun"></p></section>
+      <section class="d-bolum" id="d-bolum-teknik"><h3 data-i18n="teknik">TEKNİK NOTLAR</h3><p id="d-teknik"></p></section>
+      <div id="d-akis" class="d-akis"></div>
+      <section id="d-sonraki" aria-label="Sonraki tasarım"><div class="etiket" data-i18n="sonrakiProje">SONRAKİ TASARIM</div><div id="d-sonraki-ic"></div></section>
+    </div>
   </article>
 </div>
 <div id="d-ilerleme" aria-hidden="true"></div>
@@ -550,6 +602,7 @@ function siteKoku(){return (CV.siteKok&&CV.siteKok.trim())?CV.siteKok.trim().rep
    yeniden hesaplanırsa URL'ler iç içe geçer (/works/x/about/ gibi). */
 const _ILK_TABAN=location.origin+location.pathname.replace(/[^/]*$/,'');
 function siteTabani(){return (CV.siteKok&&CV.siteKok.trim())?(siteKoku()+'/'):_ILK_TABAN;}
+function tasarimNo(i){return String(i+1).padStart(2,'0');}
 function tasarimSlug(i){return TASARIMLAR[i].slug||('design-'+(i+1));}
 function tasarimUrl(i){return siteTabani()+'works/'+encodeURIComponent(tasarimSlug(i))+'/';}
 function sayfaUrl(id){return siteTabani()+({index:'works/',hakkimda:'about/',iletisim:'contact/'}[id]||'');}
@@ -607,6 +660,9 @@ let dil=dilBelirle(),mod="genel";
    Çekirdek three.js'e bağımlı değil. Müzeye girilene kadar tek bayt inmez. */
 const MUZE={hazir:false,yukleniyor:false};
 const MUZE_URL='muze.js', THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+/* Bloom (ışık taşması): three.js post-processing modülleri tek dosyada, repoda.
+   Üçüncü taraf CDN'e bağımlı değil; inmezse sahne bloom'suz çalışmaya devam eder. */
+const BLOOM_URL='bloom.js';
 function betikYukle(src){return new Promise((ok,hata)=>{
   const s=document.createElement('script');s.src=src;s.async=false;
   s.onload=ok;s.onerror=()=>hata(new Error(src+' yüklenemedi'));document.head.appendChild(s);});}
@@ -617,6 +673,7 @@ function muzeYukle(){
   if(_muzeSoz)return _muzeSoz;
   yuklemeAc(dil==='tr'?'MÜZE YÜKLENİYOR…':'LOADING MUSEUM…');
   _muzeSoz=(typeof THREE!=='undefined'?Promise.resolve():betikYukle(THREE_URL))
+    .then(()=>betikYukle(BLOOM_URL).catch(()=>{}))   // bloom isteğe bağlı
     .then(()=>betikYukle(MUZE_URL))
     .then(()=>{
       MUZE.kur();document.body.classList.add('muze-var');galeriListesi();
@@ -668,6 +725,7 @@ function doldurDetay(i){const d=TASARIMLAR[i];
   document.getElementById('d-hero-img').alt=(d.baslik[dil]||'')+' — '+DIL[dil].kumasLabel+' '+(d.kumas[dil]||'');
   document.getElementById('d-sezon').textContent=d.sezon+' · '+(d.kumas[dil]||'');
   document.getElementById('d-baslik').textContent=d.baslik[dil];
+  document.getElementById('d-no').textContent=tasarimNo(i);
   document.getElementById('d-meta').innerHTML=`${DIL[dil].kumasLabel}: <span>${esc(d.kumas[dil])}</span>`;
   document.getElementById('d-konsept').textContent=d.konsept[dil];
   // B. Proje & teknik metinler (boşsa bölümü gizle)
@@ -700,7 +758,7 @@ function sonrakiDoldur(i){
   const j=(i+1)%TASARIMLAR.length,d=TASARIMLAR[j];
   ic.innerHTML=`<button class="d-sonraki-kart" type="button" aria-label="${esc(d.baslik[dil])}">`+
     `<img src="${esc(kapakUrl(d,j))}" alt="" loading="lazy" decoding="async">`+
-    `<span><span class="s">${esc(d.sezon)}</span><span class="a">${esc(d.baslik[dil])}</span>`+
+    `<span><span class="s">${tasarimNo(j)} &nbsp;·&nbsp; ${esc(d.sezon)}</span><span class="a">${esc(d.baslik[dil])}</span>`+
     `<span class="k">${esc(d.kumas[dil])}</span></span></button>`;
   const im=ic.querySelector('img');im.addEventListener('error',()=>{im.src=yerTutucu(j);});
   ic.querySelector('.d-sonraki-kart').addEventListener('click',()=>{
@@ -1089,6 +1147,7 @@ function git(h,gecmis){
   // 2) mevcut durumu temizle
   clearTimeout(_sheetZaman);lbKapat();
   document.querySelectorAll('.sayfa.acik:not(.kalici)').forEach(el=>el.classList.remove('acik'));
+  document.body.classList.remove('acik-sayfa');
   if(h.tip!=='eser')kapatSheet();
   galeriKapat();
   // 3) hedefi uygula
@@ -1125,11 +1184,13 @@ setTimeout(girisYap,3200);
 
 function menuAktif(btnId){document.querySelectorAll('#ana-menu button').forEach(b=>b.classList.toggle('aktif',b.id===btnId));}
 function sayfaAc(id){cvDoldur();if(id==='index')indexDoldur();document.getElementById(id).classList.add('acik');
+  document.body.classList.toggle('acik-sayfa',id==='hakkimda');
   menuAktif({index:'nav-index',hakkimda:'nav-hk',iletisim:'nav-il'}[id]||'');}
 /* F) Index / Works grid — erişilebilir, hızlı, mobil uyumlu */
 let ixSuzgec='hepsi';   // 'hepsi' | koleksiyon id
 function ixKartHTML(d,i){
   return `<button class="ix-kart" data-i="${i}" aria-label="${esc(d.baslik[dil])} — ${esc(d.sezon)}, ${esc(d.kumas[dil])}">`+
+    `<span class="ix-no" aria-hidden="true">${tasarimNo(i)}</span>`+
     resimEtiketi(kapakUrl(d,i),d.kapakB,{sinif:'ix-foto',alt:'',sizes:'(max-width:680px) 45vw, 260px'})+
     `<span class="ix-sezon">${esc(d.sezon)}</span><span class="ix-ad">${esc(d.baslik[dil])}</span><span class="ix-kumas">${esc(d.kumas[dil])}</span></button>`;
 }
