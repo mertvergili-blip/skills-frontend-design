@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#070709"/>
-  <rect x="40" y="40" width="432" height="432" rx="26" fill="none" stroke="#c0263a" stroke-width="6" opacity="0.7"/>
-  <text x="256" y="320" font-family="Georgia, 'Times New Roman', serif" font-size="220" font-weight="400" fill="#e9e3d5" text-anchor="middle">MV</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#D3203B"/><path d="M12 15Q19 14 21 9L43 9Q45 14 52 15L46 32L50 55L14 55L18 32Z" fill="#E9EDEB"/><path d="M32 19V47M28 23l4-4 4 4M28 43l4 4 4-4" fill="none" stroke="#D3203B" stroke-width="2.6"/></svg>

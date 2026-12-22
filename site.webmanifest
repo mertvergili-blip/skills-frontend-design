@@ -1,13 +1,13 @@
 {
   "name": "Mert Vergili — Fashion Designer",
-  "short_name": "MERTVERGILI",
-  "description": "Sinematik 3B portfolyo müzesi — Mert Vergili, fashion designer, Istanbul.",
+  "short_name": "Mert Vergili",
+  "description": "Mert Vergili, moda tasarımcısı. Kalıp ve drape üzerine kurulu portfolyo.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#070709",
-  "theme_color": "#070709",
+  "background_color": "#E9EDEB",
+  "theme_color": "#E9EDEB",
   "icons": [
     {
       "src": "assets/icon.svg",
