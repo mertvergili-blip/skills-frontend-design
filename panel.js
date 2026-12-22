@@ -5,14 +5,14 @@
    ============================================================================ */
 (function(){
 const PANEL_CSS=`
-  #duzenle{--bone:#F1F4F2;--bone-dim:#B7C0BD;--ink:#14161A;--ink-2:#1F2328;--line:rgba(233,237,235,.24);--crimson:#D3203B;--alan:rgba(233,237,235,.07);
+  #duzenle{--bone:#F1F4F2;--bone-dim:#B7C0BD;--ink:#14161A;--ink-2:#1F2328;--line:rgba(233,237,235,.24);--crimson:#6a6a68;--alan:rgba(233,237,235,.07);
     position:fixed;inset:0;z-index:60;background:var(--ink);color:var(--bone);color-scheme:dark;overflow-y:auto;overscroll-behavior:contain;display:none}
   #duzenle.acik{display:block}
   #duzenle .sf-wrap{max-width:920px;margin:0 auto;padding:40px 24px 100px}
   #duzenle .sf-ad{font-size:clamp(2rem,5vw,3.4rem);font-weight:600;letter-spacing:-.03em;line-height:1.05}
   #duzenle .sf-rol{color:var(--bone-dim);margin-top:8px}
   #duzenle .sf-bolum{margin-top:56px}
-  #duzenle .sf-bolum h3{font-size:1.25rem;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  #duzenle .sf-bolum h3{font-family:inherit;font-weight:600;font-size:1.25rem;padding-bottom:12px;border-bottom:1px solid var(--line)}
   #duzenle .sf-kapat{position:fixed;top:16px;right:20px;z-index:5;width:46px;height:46px;background:var(--bone);color:var(--ink);font-size:22px}
   .dz-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
   .dz-input,.dz-area{width:100%;background:var(--alan);border:1px solid var(--line);color:var(--bone);padding:12px 14px;border-radius:4px;font-family:inherit;font-size:14px;outline:none;transition:border-color .3s}
@@ -20,7 +20,7 @@ const PANEL_CSS=`
   .dz-input:focus,.dz-area:focus{border-color:var(--crimson)}
   .dz-area{min-height:70px;resize:vertical;grid-column:1/-1}
   .dz-card{border:1px solid var(--line);border-radius:8px;padding:18px;margin-top:16px;position:relative}
-  .dz-card h4{font-family:inherit;font-size:14px;letter-spacing:0;color:#ff8a99;margin-bottom:12px;text-transform:none}
+  .dz-card h4{font-family:inherit;font-size:14px;letter-spacing:0;color:#e8b4b4;margin-bottom:12px;text-transform:none}
   .dz-altbaslik{font-family:inherit;font-size:14px;letter-spacing:0;color:var(--bone-dim);text-transform:none;margin:18px 0 8px}
   .dz-gitem2{border:1px solid var(--line);border-radius:6px;padding:12px;margin-top:10px;background:rgba(233,227,213,.02)}
   .dz-gitem2 .ust{display:flex;gap:8px;align-items:center;margin-bottom:8px}
@@ -29,7 +29,7 @@ const PANEL_CSS=`
   .dz-gitem2 .ust button:hover{border-color:var(--crimson);color:var(--bone)}
   .dz-gitem2 .ust .sil:hover{border-color:var(--crimson);color:var(--crimson)}
   .dz-mini-thumb{width:40px;height:52px;object-fit:cover;border-radius:3px;border:1px solid var(--line);background:var(--ink-2)}
-  .dz-oto{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;padding:14px;border:1px solid var(--line);border-radius:8px;background:rgba(211,32,59,.05)}
+  .dz-oto{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;padding:14px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.05)}
   .dz-onay{display:flex;align-items:center;gap:7px;font-family:inherit;font-size:14px;color:var(--bone-dim);margin-top:8px;cursor:pointer}
   .dz-onay input{accent-color:var(--crimson);width:15px;height:15px}
   .dz-foto{display:flex;gap:14px;align-items:center;margin-top:12px}
@@ -46,12 +46,12 @@ const PANEL_CSS=`
   .dz-gitem .dz-gmov.sol{left:3px}.dz-gitem .dz-gmov.sag{right:3px}
   .dz-gitem .dz-gmov:hover{background:var(--crimson);color:#fff}
   /* Görsel yükleme (sürükle-bırak) */
-  .dz-drop{margin-top:10px;padding:14px;border:1.5px dashed var(--line);border-radius:10px;background:rgba(211,32,59,.04);text-align:center;transition:border-color .25s,background-color .25s}
-  .dz-drop.uzerinde{border-color:var(--crimson);background:rgba(211,32,59,.13)}
+  .dz-drop{margin-top:10px;padding:14px;border:1.5px dashed var(--line);border-radius:10px;background:rgba(255,255,255,.04);text-align:center;transition:border-color .25s,background-color .25s}
+  .dz-drop.uzerinde{border-color:var(--crimson);background:rgba(255,255,255,.13)}
   .dz-drop p{margin:0 0 8px;font-family:inherit;font-size:14px;color:var(--bone-dim);line-height:1.55}
   .dz-yukle-durum{font-family:inherit;font-size:14px;color:var(--bone-dim);margin-top:8px;min-height:1em}
   .dz-not.ok,.dz-yukle-durum.ok{color:#3fb950}
-  .dz-not.err,.dz-yukle-durum.err{color:#ff8a99}
+  .dz-not.err,.dz-yukle-durum.err{color:#e8b4b4}
   .dz-gitem .dz-kapak{position:absolute;top:3px;left:3px;background:var(--crimson);color:#fff;font-family:inherit;font-size:8px;letter-spacing:0;padding:2px 5px;border-radius:3px}
   .dz-mini-sil{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--bone-dim);cursor:pointer;font-size:18px}
   .dz-mini-sil:hover{color:var(--crimson)}
@@ -467,8 +467,12 @@ function dz_koleksiyonDoldur(){
         <textarea class="dz-area" data-kf="not-tr" placeholder="Koleksiyon notu (TR)">${esc(k.not.tr)}</textarea>
         <textarea class="dz-area" data-kf="not-en" placeholder="Collection note (EN)">${esc(k.not.en)}</textarea>
       </div>
+      <label class="dz-not" style="display:block;margin-top:12px">${i===0?'<b>Sitenin açılış fotoğrafı</b> (tam ekran, güçlü tek kare)':'Koleksiyon kapak fotoğrafı'}
+      <input class="dz-input" data-kf="kapak" value="${esc(k.kapak||'')}" placeholder="Fotoğraf yolu veya https://..." style="margin-top:6px"></label>
+      <button class="dz-ekle" type="button" data-kol-yukle="${i}">⬆ Fotoğraf yükle</button><div class="dz-yukle-durum" data-kol-durum="${i}"></div>
     </div>`).join('')||'<span class="dz-not">Koleksiyon yok. Tasarım eklendiğinde sezonundan otomatik oluşur.</span>';
   wrap.querySelectorAll('.dz-input,.dz-area').forEach(el=>el.addEventListener('input',dz_koleksiyonGuncelle));
+  wrap.querySelectorAll('[data-kol-yukle]').forEach(b=>b.addEventListener('click',()=>dosyaSec(false,f=>dz_koleksiyonKapak(+b.dataset.kolYukle,f[0]))));
   wrap.querySelectorAll('[data-kolsil]').forEach(b=>b.addEventListener('click',()=>dz_koleksiyonSil(+b.dataset.kolsil)));
 }
 function dz_koleksiyonGuncelle(e){
@@ -479,8 +483,21 @@ function dz_koleksiyonGuncelle(e){
   else if(f==='id'){const eskiId=k.id,yeni=slugYap(v)||eskiId;
     if(yeni!==eskiId&&!KOLEKSIYONLAR.some(x=>x.id===yeni)){
       TASARIMLAR.forEach(t=>{if(t.koleksiyon===eskiId)t.koleksiyon=yeni;});k.id=yeni;}}
+  else if(f==='kapak'){k.kapak=v.trim();k.kapakB={};kapakDoldur();return;}
   else if(f==='not-tr')k.not.tr=v; else if(f==='not-en')k.not.en=v;
   dz_tasarimlarDoldur();indexDoldur();seoIcerikDoldur();
+}
+async function dz_koleksiyonKapak(i,file){
+  if(!ghVar()){alert('Önce panelin "GÖRSEL YÜKLEME (OTOMATİK)" bölümünden GitHub anahtarını girip "Bağlan"a bas.');return;}
+  const k=KOLEKSIYONLAR[i],durum=document.querySelector('[data-kol-durum="'+i+'"]');
+  try{
+    yukleDurum(durum,'Boyutlar üretiliyor…');
+    const paket=await turevlerUret(file);
+    k.kapak=await turevleriGonder(paket,'assets/projects/koleksiyon-'+slugYap(k.id),'cover',m=>yukleDurum(durum,m));
+    k.kapakB={b:true,wp:paket.wp,w:paket.w,h:paket.h,lq:paket.lq};
+    document.querySelector('.dz-card[data-ki="'+i+'"] [data-kf="kapak"]').value=k.kapak;
+    kapakDoldur();otomatikKaydet();yukleDurum(durum,'✓ Yüklendi','ok');
+  }catch(err){yukleDurum(durum,'Hata: '+err.message,'err');}
 }
 function dz_koleksiyonSil(i){
   const k=KOLEKSIYONLAR[i];if(!k)return;
@@ -647,6 +664,8 @@ async function dz_indir(){
    botları için asıl içerik buradadır.
    ============================================================================ */
 function st_kok(){return siteKoku()+'/';}
+const st_kumasUrl=i=>st_kok()+yerTutucu(i).slice(yerTutucu(i).indexOf('assets/'));
+const st_kumas=i=>`<img loading="lazy" src="${st_esc(st_kumasUrl(i))}" width="1200" height="1500" alt="" />`;
 function st_mutlak(u){
   if(!u||!u.trim())return '';
   u=u.trim();
@@ -679,7 +698,7 @@ function st_kabuk(o){
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>${st_esc(o.baslik)}</title>
 <meta name="description" content="${st_esc(o.aciklama)}" />
-<meta name="theme-color" content="#E9EDEB" />
+<meta name="theme-color" content="#F3F3F2" />
 <link rel="canonical" href="${st_esc(o.url)}" />
 <link rel="icon" href="${st_kok()}assets/icon.svg" />
 <link rel="apple-touch-icon" href="${st_kok()}apple-touch-icon.png" />
@@ -702,6 +721,7 @@ ${o.ld?`<script type="application/ld+json">${String(o.ld).split('<').join(String
  h2+p{margin-top:16px;max-width:64ch;white-space:pre-line}
  .sezon,.meta,.kredi,.kart .k,.kart .s,.akis figcaption,.satir .y{color:var(--soluk)}
  .meta,.kredi{margin-top:16px}.kredi{display:flex;flex-wrap:wrap;gap:4px 22px}
+ .kart img{filter:none}
  .ozet{margin-top:24px;font-size:clamp(1.15rem,1.8vw,1.5rem);line-height:1.4;max-width:46ch}
  .kapak{margin-top:40px;width:100%;max-width:900px;height:auto}
  .akis,.kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px;margin-top:28px}
@@ -717,7 +737,7 @@ ${o.ld?`<script type="application/ld+json">${String(o.ld).split('<').join(String
 <body>
 <header id="ust">
   <a id="logo" href="${st_kok()}">${st_esc(CV.ad.tr)}</a>
-  <nav id="ana-menu" aria-label="Ana menü"><a href="${st_kok()}?sayfa=index">İşler</a><a href="${st_kok()}?sayfa=hakkimda">Hakkımda</a><a href="${st_kok()}?sayfa=iletisim">İletişim</a><a href="${st_kok()}?sayfa=muze">3B müze</a></nav>
+  <nav id="ana-menu" aria-label="Ana menü"><a href="${st_kok()}?sayfa=index">İşler</a><a href="${st_kok()}?sayfa=hakkimda">Hakkımda</a><a href="${st_kok()}?sayfa=iletisim">İletişim</a></nav>
 </header>
 <main>
 ${o.govde}
@@ -754,7 +774,7 @@ function st_eserSayfa(d,i){
   if(ozet)g+=`<p class="ozet">${st_esc(ozet)}</p>`;
   if(kapak)g+=st_resim(d.kapak,Object.assign({},d.kapakB,{b:d.kapakB&&d.kapakB.b}),
     {sinif:'kapak',alt:ad+' — kapak görseli',oncelik:true,sizes:'(max-width:900px) 100vw, 900px'});
-  else g+=`<div class="kapak">${kalipPoster(i,0)}</div><p class="meta">Temsili kalıp çizimi</p>`;
+  else g+=`<img class="kapak" src="${st_esc(st_kumasUrl(i))}" width="1200" height="1500" alt="" /><p class="meta">Kumaş görseli</p>`;
   const kr=d.kredi||{};
   const krEt={foto:'Fotoğraf',model:'Model',stil:'Stil',diger:'Ekip'};
   const krPar=Object.keys(krEt).filter(a=>kr[a]&&kr[a].trim()).map(a=>`<span>${krEt[a]}: <b>${st_esc(kr[a].trim())}</b></span>`);
@@ -771,7 +791,7 @@ function st_eserSayfa(d,i){
   }
   const s=TASARIMLAR[(i+1)%TASARIMLAR.length],sl=s.slug||('design-'+(((i+1)%TASARIMLAR.length)+1));
   if(TASARIMLAR.length>1)g+=`<h2>Sonraki tasarım</h2><div class="kartlar"><a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
-    (st_mutlak(s.kapak)?`<img loading="lazy" src="${st_esc(st_mutlak(s.kapak))}" alt="" />`:kalipPoster((i+1)%TASARIMLAR.length,0))+
+    (st_mutlak(s.kapak)?`<img loading="lazy" src="${st_esc(st_mutlak(s.kapak))}" alt="" />`:st_kumas((i+1)%TASARIMLAR.length))+
     `<span class="s">${st_esc(s.sezon)}</span><span class="a">${st_esc(s.baslik.tr)}</span><span class="k">${st_esc(s.kumas.tr)}</span></a></div>`;
   return {path:'works/'+slug+'/index.html',content:st_kabuk({
     baslik:ad+' — '+d.sezon+' · '+CV.ad.tr,
@@ -789,7 +809,7 @@ function st_worksSayfa(){
     liste.forEach(x=>{
       const sl=x.t.slug||('design-'+(x.i+1)),kk=st_mutlak(x.t.kapak);
       g+=`<a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
-         (kk?st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):kalipPoster(x.i,0))+
+         (kk?st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):st_kumas(x.i))+
          `<span class="s">${st_esc(x.t.sezon)}</span><span class="a">${st_esc(x.t.baslik.tr)}</span><span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;});
     g+='</div>';});
   return {path:'works/index.html',content:st_kabuk({
@@ -810,7 +830,7 @@ function st_koleksiyonSayfa(k){
   g+='<div class="kartlar">'+liste.map(x=>{
     const sl=x.t.slug||('design-'+(x.i+1)),kk=st_mutlak(x.t.kapak);
     return `<a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
-      (kk?st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):kalipPoster(x.i,0))+
+      (kk?st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):st_kumas(x.i))+
       `<span class="s">${st_esc(x.t.sezon)}</span><span class="a">${st_esc(x.t.baslik.tr)}</span>`+
       `<span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;}).join('')+'</div>';
   const ld=JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage",name:ad,description:not||(ad+' — '+CV.ad.tr),url,
@@ -818,7 +838,7 @@ function st_koleksiyonSayfa(k){
   return {path:'collections/'+k.id+'/index.html',content:st_kabuk({
     baslik:ad+' — Koleksiyon · '+CV.ad.tr,
     aciklama:not||(ad+' koleksiyonu — '+liste.length+' parça. '+CV.ad.tr+', fashion designer, Istanbul.'),
-    url,gorsel:kap.src.startsWith('data:')?'':st_mutlak(kap.src),ld,govde:g})};
+    url,gorsel:st_mutlak(kap.src),ld,govde:g})};
 }
 /* Hakkımda */
 function st_aboutSayfa(){

@@ -19,33 +19,33 @@ const kutu=(w,h,d,m,x,y,z)=>{const k=new THREE.Mesh(new THREE.BoxGeometry(w,h,d)
 const ciz=()=>{kirli=true;};
 const fov=()=>innerWidth/innerHeight<.75?74:56;
 
-function noktaDoku(){ // zemin: kalıp kâğıdı gibi noktalı-artılı
+function noktaDoku(){ // zemin: düz beton
   const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
-  x.fillStyle='#c3ccc8';x.fillRect(0,0,256,256);x.strokeStyle=x.fillStyle='#8e9a96';x.lineWidth=3;
+  x.fillStyle='#c9c9c7';x.fillRect(0,0,256,256);x.strokeStyle=x.fillStyle='#c9c9c7';x.lineWidth=3;
   x.beginPath();x.moveTo(54,64);x.lineTo(74,64);x.moveTo(64,54);x.lineTo(64,74);x.moveTo(182,192);x.lineTo(202,192);x.moveTo(192,182);x.lineTo(192,202);x.stroke();
   [[192,64],[64,192]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,4,0,7);x.fill();});
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(14,26);t.anisotropy=8;return t;
 }
 function oda(){
-  const duvar=mat('#eef2f0');
+  const duvar=mat('#f0f0ee');
   kutu(24,.4,44,mat('#ffffff',{map:noktaDoku(),roughness:.75}),0,-.2,-12);
-  kutu(24,.4,44,new THREE.MeshBasicMaterial({color:'#eef1f0'}),0,6.6,-12);
+  kutu(24,.4,44,new THREE.MeshBasicMaterial({color:'#efefed'}),0,6.6,-12);
   kutu(.4,6.6,44,duvar,-10.2,3.2,-12);kutu(.4,6.6,44,duvar,10.2,3.2,-12);
-  kutu(21,6.6,.4,mat('#2340C8'),0,3.2,-28.2);kutu(21,6.6,.4,duvar,0,3.2,9.6);
+  kutu(21,6.6,.4,mat('#1c1c1c'),0,3.2,-28.2);kutu(21,6.6,.4,duvar,0,3.2,9.6);
   const isik=new THREE.MeshBasicMaterial({color:'#ffffff'});
   [-4,-12,-20].forEach(z=>kutu(12,.05,1.1,isik,0,6.37,z));
-  const sup=mat('#14161A');kutu(.06,.16,44,sup,-9.97,.08,-12);kutu(.06,.16,44,sup,9.97,.08,-12);
-  scene.add(new THREE.HemisphereLight('#ffffff','#d5dcd9',.8));
-  const d=new THREE.DirectionalLight('#fffaf0',.42);d.position.set(5,14,4);d.target.position.set(-1,0,-12);
+  const sup=mat('#111111');kutu(.06,.16,44,sup,-9.97,.08,-12);kutu(.06,.16,44,sup,9.97,.08,-12);
+  scene.add(new THREE.HemisphereLight('#ffffff','#d9d9d7',.8));
+  const d=new THREE.DirectionalLight('#ffffff',.42);d.position.set(5,14,4);d.target.position.set(-1,0,-12);
   d.castShadow=true;d.shadow.mapSize.set(2048,2048);Object.assign(d.shadow.camera,{left:-20,right:20,top:20,bottom:-22,far:50});d.shadow.bias=-.0006;d.shadow.radius=5;
   scene.add(d,d.target);
 }
 function atolyeEkle(){
   const g=new THREE.Group();
-  const ahsap=new THREE.MeshStandardMaterial({color:'#5a3f28',roughness:.58});
-  const krem=new THREE.MeshStandardMaterial({color:'#2340C8',roughness:.4,metalness:.2});
+  const ahsap=new THREE.MeshStandardMaterial({color:'#3b3b3a',roughness:.58});
+  const krem=new THREE.MeshStandardMaterial({color:'#1c1c1c',roughness:.4,metalness:.2});
   const metal=new THREE.MeshStandardMaterial({color:'#1d1d20',roughness:.32,metalness:.75});
-  const beton=new THREE.MeshStandardMaterial({color:'#dfe4e2',roughness:.85});
+  const beton=new THREE.MeshStandardMaterial({color:'#e2e2e0',roughness:.85});
   const kaide=new THREE.Mesh(new THREE.BoxGeometry(2.9,.5,1.4),beton);kaide.position.y=.25;kaide.castShadow=true;kaide.receiveShadow=true;g.add(kaide);
   const ust=new THREE.Mesh(new THREE.BoxGeometry(2.5,.1,1.1),ahsap);ust.position.y=.95;ust.castShadow=true;g.add(ust);
   const taban=new THREE.Mesh(new THREE.BoxGeometry(1.1,.16,.42),krem);taban.position.set(-.1,1.08,0);taban.castShadow=true;g.add(taban);
@@ -55,26 +55,26 @@ function atolyeEkle(){
   const igne=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.18,8),metal);igne.position.set(-.5,1.3,0);g.add(igne);
   const carki=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.05,20),metal);carki.rotation.z=Math.PI/2;carki.position.set(.45,1.48,0);g.add(carki);
   const mpin=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.18,8),metal);mpin.position.set(.2,1.72,0);g.add(mpin);
-  const mak=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.12,14),new THREE.MeshStandardMaterial({color:'#D3203B',roughness:.6}));mak.position.set(.2,1.69,0);g.add(mak);
+  const mak=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.12,14),new THREE.MeshStandardMaterial({color:'#1a1a1a',roughness:.6}));mak.position.set(.2,1.69,0);g.add(mak);
   
   g.position.set(-8.7,0,-4.4);g.rotation.y=Math.PI/2;scene.add(g);
 }
 function mankenEkle(){
   const profil=[[.02,0],[.34,.05],[.36,.22],[.3,.45],[.26,.62],[.34,.82],[.3,1.0],[.16,1.18],[.09,1.32]].map(p=>new THREE.Vector2(p[0],p[1]));
-  const govde=new THREE.Mesh(new THREE.LatheGeometry(profil,40),new THREE.MeshStandardMaterial({color:'#efe9dc',roughness:.58,metalness:.05}));govde.castShadow=true;govde.position.y=1.0;
-  const tepe=new THREE.Mesh(new THREE.SphereGeometry(.09,18,14),new THREE.MeshStandardMaterial({color:'#e4dccb',roughness:.5}));tepe.position.y=2.33;
+  const govde=new THREE.Mesh(new THREE.LatheGeometry(profil,40),new THREE.MeshStandardMaterial({color:'#e9e9e7',roughness:.58,metalness:.05}));govde.castShadow=true;govde.position.y=1.0;
+  const tepe=new THREE.Mesh(new THREE.SphereGeometry(.09,18,14),new THREE.MeshStandardMaterial({color:'#dededc',roughness:.5}));tepe.position.y=2.33;
   const metal=new THREE.MeshStandardMaterial({color:'#15151a',roughness:.32,metalness:.7});
   const direk=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.0,12),metal);direk.position.y=.5;
   const ayaklar=new THREE.Group();for(let i=0;i<3;i++){const a=i/3*Math.PI*2;const ay=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.5,8),metal);ay.position.set(Math.cos(a)*.22,.04,Math.sin(a)*.22);ay.rotation.z=Math.cos(a)*.5;ay.rotation.x=-Math.sin(a)*.5;ayaklar.add(ay);}
-  const tape=new THREE.Mesh(new THREE.TorusGeometry(.33,.02,8,30),new THREE.MeshStandardMaterial({color:'#D3203B',roughness:.5}));tape.position.y=1.82;tape.rotation.x=Math.PI/2-.3;tape.rotation.y=.3;
+  const tape=new THREE.Mesh(new THREE.TorusGeometry(.33,.02,8,30),new THREE.MeshStandardMaterial({color:'#1a1a1a',roughness:.5}));tape.position.y=1.82;tape.rotation.x=Math.PI/2-.3;tape.rotation.y=.3;
   const g=new THREE.Group();g.add(govde,tepe,direk,ayaklar,tape);
   // YENİ KONUM: sağ duvarın simetrik "ölü bölgesi" — hiçbir eserin önünde değil
   g.position.set(8.9,0,-4.4);g.rotation.y=-.7;scene.add(g);
 }
 function koltukEkle(){
-  const g=new THREE.Group(),k=mat('#D3203B',{roughness:.7});
+  const g=new THREE.Group(),k=mat('#1a1a1a',{roughness:.7});
   const o=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.44,56),k);o.position.y=.3;o.castShadow=true;
-  const t=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,.08,56),mat('#14161A'));t.position.y=.04;
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,.08,56),mat('#111111'));t.position.y=.04;
   const s=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.62,48),k);s.position.y=.8;s.castShadow=true;
   g.add(o,t,s);g.position.set(0,0,-14.5);scene.add(g);
 }
@@ -82,8 +82,8 @@ function koltukEkle(){
 function sigdir(t){const im=t.image,o=im.width/im.height,h=EN/BOY;if(!o)return;
   if(o>h){t.repeat.set(h/o,1);t.offset.set((1-h/o)/2,0);}else{t.repeat.set(1,o/h);t.offset.set(0,(1-o/h)/2);}}
 function kunyeDoku(d){const c=document.createElement('canvas');c.width=640;c.height=150;const x=c.getContext('2d');
-  x.fillStyle='#ffffff';x.fillRect(0,0,640,150);x.fillStyle='#14161A';x.font='600 46px Archivo, Arial';x.fillText(cev(d.baslik),26,64,590);
-  x.fillStyle='#525A5C';x.font='400 32px Archivo, Arial';x.fillText(cev(d.kumas)+', '+d.sezon,26,114,590);return new THREE.CanvasTexture(c);}
+  x.fillStyle='#ffffff';x.fillRect(0,0,640,150);x.fillStyle='#111111';x.font='400 50px "Bodoni Moda", serif';x.fillText(cev(d.baslik),26,64,590);
+  x.fillStyle='#5F5F5D';x.font='400 32px Figtree, Arial';x.fillText(cev(d.kumas)+', '+d.sezon,26,114,590);return new THREE.CanvasTexture(c);}
 function eserKur(){
   eserler.forEach(e=>{scene.remove(e.g);e.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose();}});});
   eserler.length=0;
@@ -151,7 +151,7 @@ Object.assign(MUZE,{
   kur(){
     renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-    scene=new THREE.Scene();scene.background=new THREE.Color('#e3e8e6');
+    scene=new THREE.Scene();scene.background=new THREE.Color('#efefed');
     camera=new THREE.PerspectiveCamera(fov(),1,.1,80);boyut();
     oda();atolyeEkle();mankenEkle();koltukEkle();eserKur();
     document.getElementById('muze').prepend(renderer.domElement);girdi(renderer.domElement);addEventListener('resize',boyut);

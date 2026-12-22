@@ -154,11 +154,14 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const T=k=>DIL[dil][k];
 const cev=o=>(o&&(o[dil]||o.tr||o.en))||'';
-function yerTutucu(i){return 'data:image/svg+xml,'+encodeURIComponent(kalipPoster(i,dil==='en'?1:0));}
-function bulunamadiURL(){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#DCE3E0"/><path d="M160 210l80 80m0-80l-80 80" stroke="#525A5C" stroke-width="3"/></svg>');}
+/* Fotoğraf yüklenene kadar: tasarımın kendi kumaşı (render, kıyafet fotoğrafı değildir) */
+const KUMAS={'pattern-no-1':'yun','drape-study':'keten','sheer-layers':'organze','white-volume':'poplin','opposing-textures':'deri','reconstruction':'denim'};
+const KUMAS_SIRA=['yun','keten','organze','poplin','deri','denim'];
+function yerTutucu(i){const d=TASARIMLAR[i]||{};return new URL('assets/kumas/'+(KUMAS[d.slug]||KUMAS_SIRA[i%6])+'.jpg',document.baseURI).href;}
+function bulunamadiURL(){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#E2E2E0"/><path d="M160 210l80 80m0-80l-80 80" stroke="#5F5F5D" stroke-width="3"/></svg>');}
 function kapakVar(d){return !!((d.kapak&&d.kapak.trim())||(d.gorseller&&d.gorseller[0]));}
-/* Fotoğraf varsa fotoğraf, yoksa kalıp posteri */
-function kapakHTML(d,i,o){return kapakVar(d)?resimEtiketi(kapakUrl(d,i),d.kapakB,Object.assign({veri:` data-yedek="${i}"`},o)):kalipPoster(i,dil==='en'?1:0);}
+function kapakHTML(d,i,o){return resimEtiketi(kapakUrl(d,i),kapakVar(d)?d.kapakB:{w:1200,h:1500},Object.assign({veri:` data-yedek="${i}"`},o));}
+const gorNot=d=>kapakVar(d)?'':`<span class="gor-not">${T('temsili')}</span>`;
 document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||im.dataset.bitti)return;
   if(im.dataset.yedek===undefined&&im.dataset.lb===undefined)return;
   im.dataset.bitti=1;im.closest('picture')?.querySelectorAll('source').forEach(s=>s.remove());im.removeAttribute('srcset');
@@ -167,33 +170,21 @@ document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||i
 /* ===== Ev sayfası ===== */
 function bagla(kok){kok.querySelectorAll('[data-eser]').forEach(a=>a.addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();git({tip:'eser',i:+a.dataset.eser},'push');}));}
 const yeniSekme=e=>e.metaKey||e.ctrlKey||e.shiftKey||e.button>0;
-function paftaSec(i){
-  $('pafta-ciz').classList.toggle('secim',i>=0);
-  document.querySelectorAll('#pafta-ciz .pf').forEach(g=>g.classList.toggle('secili',+g.dataset.i===i));
-  document.querySelectorAll('#lejant a').forEach(a=>a.classList.toggle('secili',+a.dataset.eser===i));
-}
-let _paftaSecili=0;
-function paftaDoldur(){
-  const n=Math.min(6,TASARIMLAR.length);
-  if($('pafta-ciz').dataset.n!==String(n)){
-    $('pafta-ciz').dataset.n=n;$('pafta-ciz').innerHTML=paftaSvg(n);
-    document.querySelectorAll('#pafta-ciz .pf').forEach((g,i)=>{g.style.setProperty('--n',i);
-      g.style.setProperty('--gx',(i%2?1:-1)*(60+i*22)+'px');g.style.setProperty('--gy',(i%3-1)*70+'px');});
-  }
-  $('lejant').innerHTML=TASARIMLAR.slice(0,n).map((d,i)=>`<li><a href="${esc(tasarimUrl(i))}" data-eser="${i}" style="--pf:${kalipSec(i).cizgi}"><svg aria-hidden="true"><line x1="0" y1="3" x2="52" y2="3" stroke-dasharray="${CIZGI_TIP[i]}"/></svg>${esc(cev(d.baslik))}<small>${esc(d.sezon)}</small></a></li>`).join('');
-  document.querySelectorAll('#lejant a').forEach(a=>{const s=()=>{_paftaSecili=+a.dataset.eser;paftaSec(_paftaSecili);};
-    a.addEventListener('pointerenter',s);a.addEventListener('focus',s);});
-  bagla($('lejant'));paftaSec(_paftaSecili);
+/* Kapak: ilk koleksiyonun kapak fotoğrafı, yoksa siyah saten */
+function kapakDoldur(){
+  const k=KOLEKSIYONLAR[0],v=k&&k.kapak&&k.kapak.trim();
+  const im=resimEtiketi(v||new URL('assets/kumas/kapak.jpg',document.baseURI).href,v?k.kapakB:{},{oncelik:true,sizes:'100vw'});
+  if($('kapak-gorsel').dataset.k!==im){$('kapak-gorsel').dataset.k=im;$('kapak-gorsel').innerHTML=im;}
 }
 function indexDoldur(){
-  $('ix-govde').innerHTML=KOLEKSIYONLAR.map((k,ki)=>{
+  let n=0;
+  $('index').innerHTML=KOLEKSIYONLAR.map(k=>{
     const l=koleksiyonTasarimlari(k.id);if(!l.length)return '';
-    const not=cev(k.not).trim();
-    return `<section class="kol" id="kol-${esc(k.id)}"><header class="kol-bas"><h3>${esc(koleksiyonAdi(k.id))}</h3>${not?`<p>${esc(not)}</p>`:''}</header>`+
-      l.map((x,n)=>{const r=Math.floor(n/2)+ki,b=(n%2===0)===(r%2===0)||(l.length%2&&n===l.length-1);
-        return `<a class="is${b?' buyuk':''}" href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}"><div class="is-gorsel">${kapakHTML(x.t,x.i,{sizes:'(max-width:820px) 100vw, 58vw'})}</div><span class="is-ad">${esc(cev(x.t.baslik))}</span><span class="is-alt">${esc(cev(x.t.kumas))}</span></a>`;}).join('')+`</section>`;
+    const ad=koleksiyonAdi(k.id);
+    return `<div id="kol-${esc(k.id)}">`+l.map(x=>`<a class="sayfa-is ${'abc'[n++%3]}" href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}"><div class="si-gorsel">${kapakHTML(x.t,x.i,{sizes:'(max-width:820px) 100vw, 60vw'})}${gorNot(x.t)}</div>`+
+      `<div class="si-yazi"><h3>${esc(cev(x.t.baslik))}</h3><p>${esc(cev(x.t.konsept))}</p><p class="kunye">${esc([cev(x.t.kumas),ad].filter(Boolean).join(', '))}</p><span class="bag">${T('iseGit')}</span></div></a>`).join('')+'</div>';
   }).join('');
-  bagla($('ix-govde'));
+  bagla($('index'));
 }
 const doldurulmamis=s=>/buraya yaz|^write your/i.test(String(s||''));   // doldurulmamış örnek satırlar yayına çıkmaz
 function cvDoldur(){
@@ -206,16 +197,8 @@ function cvDoldur(){
 }
 function cvButonGuncelle(){[['hk-pdf',CV.pdfLink],['hk-portfolio',CV.portfolioLink]].forEach(([id,l])=>{
   l=(l||'').trim();const u=l.startsWith('data:application/pdf')?l:guvenliBag(l);$(id).hidden=!u;if(u)$(id).href=u;});}
-let _beden=2;
-function bedenDoldur(){
-  $('beden-sec').setAttribute('aria-label',T('seriSec'));
-  $('beden-sec').innerHTML=BEDENLER.map((b,i)=>`<label><input type="radio" name="beden" value="${i}"${i===_beden?' checked':''}><span>${b[0]}</span></label>`).join('');
-  $('beden-sec').querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>{_beden=+r.value;bedenCiz();}));bedenCiz();
-}
-function bedenCiz(){const b=BEDENLER[_beden];$('beden-ciz').innerHTML=bedenSvg(_beden);
-  $('beden-olcu').textContent=`${T('gogus')} ${b[1]} cm, ${T('bel').toLowerCase()} ${b[2]} cm`;}
 /* Panelin çağırdığı tazeleyiciler */
-function galeriListesi(){paftaDoldur();indexDoldur();}
+function galeriListesi(){kapakDoldur();indexDoldur();}
 function seoIcerikDoldur(){ldYapilandirilmisVeri();}
 
 /* ===== Tasarım sayfası ===== */
@@ -229,13 +212,13 @@ function doldurDetay(i){
     if(!g.src||!g.src.trim())return '';
     const n=fi++,cap=cev(g.cap).trim();
     return `<figure class="${g.genis?'genis':''}"><button type="button" data-ac="${n}">${resimEtiketi(g.src.trim(),g,{alt:cap||cev(d.baslik)+' '+(n+1),veri:` data-lb="${n}"`,sizes:g.genis?'100vw':'(max-width:560px) 100vw, 50vw'})}</button>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;}).join('');
-  $('detay').innerHTML=`<div class="d-ust"><figure class="d-kapak">${kapakHTML(d,i,{oncelik:true,alt:cev(d.baslik),sizes:'(max-width:820px) 100vw, 58vw'})}${kapakVar(d)?'':`<figcaption>${T('temsili')}</figcaption>`}</figure>`+
-    `<div class="d-bilgi"><a class="d-geri" href="${esc(sayfaUrl('index'))}">${T('tumIsler')}</a><h1 id="d-baslik">${esc(cev(d.baslik))}</h1><p id="d-konsept">${esc(cev(d.konsept))}</p>`+
+  $('detay').innerHTML=`<div class="d-ust"><figure class="d-kapak">${kapakHTML(d,i,{oncelik:true,alt:cev(d.baslik),sizes:'(max-width:820px) 100vw, 50vw'})}${gorNot(d)}</figure>`+
+    `<div class="d-bilgi"><a class="d-geri bag" href="${esc(sayfaUrl('index'))}">${T('tumIsler')}</a><h1 id="d-baslik">${esc(cev(d.baslik))}</h1><p id="d-konsept">${esc(cev(d.konsept))}</p>`+
     `<dl class="d-kunye">${kunye.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl><button type="button" class="dugme ikincil" id="d-paylas">${T('linkKopya')}</button></div></div>`+
     (ku?`<section class="d-metin"><h2>${T('hikaye')}</h2><p>${esc(ku)}</p></section>`:'')+
     (tk?`<section class="d-metin"><h2>${T('teknik')}</h2><p>${esc(tk)}</p></section>`:'')+
     (akis?`<div class="d-akis">${akis}</div>`:'')+
-    (TASARIMLAR.length>1?`<a id="d-sonraki" class="is" href="${esc(tasarimUrl(j))}" data-eser="${j}"><span>${T('sonrakiProje')}<b>${esc(cev(s.baslik))}</b></span><div class="is-gorsel">${kapakHTML(s,j,{sizes:'320px'})}</div></a>`:'');
+    (TASARIMLAR.length>1?`<a id="d-sonraki" href="${esc(tasarimUrl(j))}" data-eser="${j}"><span>${T('sonrakiProje')}<b>${esc(cev(s.baslik))}</b></span><div class="si-gorsel">${kapakHTML(s,j,{sizes:'50vw'})}</div></a>`:'');
   bagla($('detay'));
   $('detay').querySelector('.d-geri').addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();git({tip:'sayfa',id:'index',geri:true},'push');});
   $('d-paylas').addEventListener('click',()=>paylasLink(i));
@@ -407,7 +390,7 @@ function muzeAc(){
   mod='muze';$('muze').hidden=false;document.documentElement.style.overflow='hidden';katmanGuncelle();$('muze').focus({preventScroll:true});muzeKunye(-1);
   if(MUZE.hazir){MUZE.ac();return;}
   $('yukleme').style.display='flex';$('yukleme').textContent=T('muzeYukle');
-  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=1')).then(()=>MUZE.kur());
+  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=2')).then(()=>MUZE.kur());
   _muzeSoz.then(()=>{$('yukleme').style.display='none';if(mod==='muze')MUZE.ac();})
     .catch(()=>{_muzeSoz=null;$('yukleme').textContent=dil==='tr'?'3B salon bu cihazda açılamadı. Tüm işler ana sayfada.':'The 3D room could not open on this device. All work is on the main page.';});
 }
@@ -465,10 +448,10 @@ function git(h,gecmis,kaydir){
   $('ev').hidden=!evde;$('detay').hidden=evde;
   document.documentElement.classList.toggle('yumusak',evde&&onceki==='ev'&&gecmis==='push');
   if(!evde){
-    mod='eser';aktifEser=h.i;doldurDetay(h.i);scrollTo(0,kaydir||0);menuAktif('index');
+    mod='eser';aktifEser=h.i;doldurDetay(h.i);ustGuncelle();scrollTo(0,kaydir||0);menuAktif('index');
     if(gecmis==='push')$('detay').focus({preventScroll:true});izleTasarim(tasarimSlug(h.i));return;
   }
-  mod='ev';aktifEser=-1;baslikVarsayilan();
+  mod='ev';aktifEser=-1;baslikVarsayilan();ustGuncelle();
   menuAktif(h.tip==='sayfa'?h.id:h.tip==='koleksiyon'?'index':'');
   if(kaydir!=null)scrollTo(0,kaydir);
   else if(h.geri&&_evKaydir)scrollTo(0,_evKaydir);
@@ -482,7 +465,10 @@ document.querySelectorAll('[data-git]').forEach(a=>a.addEventListener('click',e=
   const g=a.dataset.git;git(g==='kok'||g==='muze'?{tip:g}:{tip:'sayfa',id:g},'push');}));
 /* kaydırdıkça menüde bulunulan bölümü göster */
 const _gozcu=new IntersectionObserver(es=>{if(mod!=='ev')return;es.forEach(e=>{if(e.isIntersecting)menuAktif(['index','hakkimda','iletisim'].includes(e.target.id)?e.target.id:'');});},{rootMargin:'-45% 0px -50% 0px'});
-['pafta','index','seri','muze-tanit','hakkimda','iletisim'].forEach(id=>_gozcu.observe($(id)));
+['kapak','index','hakkimda','iletisim'].forEach(id=>_gozcu.observe($(id)));
+/* üst çubuk kapağın üstünde saydam */
+function ustGuncelle(){document.body.classList.toggle('kapakta',mod!=='eser'&&scrollY<$('kapak').offsetHeight-80);}
+addEventListener('scroll',ustGuncelle,{passive:true});addEventListener('resize',ustGuncelle);
 
 document.querySelector('.atla').addEventListener('click',e=>{e.preventDefault();$('icerik').focus();});
 $('muze-cik').addEventListener('click',()=>git({tip:'kok'},'push'));
@@ -513,7 +499,7 @@ function dilUygula(){
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=T(el.dataset.i18n)||el.textContent;});
   document.querySelectorAll('[data-al]').forEach(el=>el.setAttribute('aria-label',T(el.dataset.al)));
   document.querySelectorAll('#dil-sec button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dil===dil));
-  galeriListesi();cvDoldur();bedenDoldur();formNotGuncelle();ldYapilandirilmisVeri();
+  galeriListesi();cvDoldur();formNotGuncelle();ldYapilandirilmisVeri();
   if(mod==='eser')doldurDetay(aktifEser);else baslikVarsayilan();
 }
 document.querySelectorAll('#dil-sec button').forEach(b=>b.addEventListener('click',()=>{
@@ -526,10 +512,10 @@ document.querySelectorAll('#dil-sec button').forEach(b=>b.addEventListener('clic
 }catch(e){}})();
 let _panelSoz=null;
 $('duzenle-btn').addEventListener('click',()=>{
-  if(!_panelSoz)_panelSoz=betikYukle('panel.js?v=2');
+  if(!_panelSoz)_panelSoz=betikYukle('panel.js?v=3');
   _panelSoz.then(()=>PANEL.ac()).catch(()=>{_panelSoz=null;toast('Panel yüklenemedi','hata');});});
 
-dilUygula();kanonikKur();analitikYukle();
+dilUygula();ustGuncelle();kanonikKur();analitikYukle();
 (function(){const r=rotaCoz();
   if(r.tip==='kok')return;
   git(r,'yok');

@@ -1,0 +1,3 @@
+Kumaş görselleri bu proje için Blender ile üretildi.
+Dokular: Poly Haven (polyhaven.com), CC0 / kamu malı.
+Bunlar kıyafet fotoğrafı değildir; panelden kapak yüklenince yerlerini gerçek fotoğraflar alır.

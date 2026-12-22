@@ -5,7 +5,7 @@
   MERT VERGİLİ — PORTFOLYO
   İçerik aşağıdaki "İÇERİK" bölümünde. Düzenlemek için siteyi bir kez
   ?duzenle=mert2026 ile aç: üst çubukta ✎ çıkar ve o cihazda kalır.
-  stil.css: görünüm · kalip.js: kalıp çizimleri · site.js: uygulama
+  stil.css: görünüm · site.js: uygulama · assets/kumas: fotoğraf gelene kadar kumaş görselleri
   muze.js: 3B salon (girilince iner) · panel.js: düzenleme paneli (✎ ile iner)
 -->
 <meta charset="utf-8" />
@@ -17,7 +17,7 @@
 <title>Mert Vergili — Moda tasarımcısı, kalıp ve drape</title>
 <meta name="description" content="İstanbul merkezli moda tasarımcısı Mert Vergili’nin portfolyosu: kalıp ve drape üzerine kurulu tasarımlar." />
 <meta name="author" content="Mert Vergili" />
-<meta name="theme-color" content="#E9EDEB" />
+<meta name="theme-color" content="#111111" />
 <meta name="robots" content="index, follow" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Mert Vergili — Moda tasarımcısı, kalıp ve drape" />
@@ -25,7 +25,7 @@
 <meta property="og:image" content="https://mertvergili.com/og-cover.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Üst üste basılmış renkli kalıp çizimleri ve Mert Vergili adı" />
+<meta property="og:image:alt" content="Siyah dökümlü kumaş üzerinde Mert Vergili adı" />
 <meta property="og:url" content="https://mertvergili.com/" />
 <meta property="og:locale" content="tr_TR" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -43,8 +43,8 @@
 {"@context":"https://schema.org","@type":"Person","name":"Mert Vergili","jobTitle":"Fashion Designer","address":{"@type":"PostalAddress","addressLocality":"Istanbul","addressCountry":"TR"}}
 </script>
 <script type="application/ld+json" id="ld-works"></script>
-<link rel="preload" href="assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="stil.css?v=1" />
+<link rel="preload" href="assets/fonts/bodoni-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="stil.css?v=2" />
 </head>
 <body>
 <a class="atla" href="#icerik" data-i18n="icerigeGec">İçeriğe geç</a>
@@ -54,7 +54,6 @@
     <a href="works/" data-git="index" data-i18n="isler">İşler</a>
     <a href="about/" data-git="hakkimda" data-i18n="hakkimda">Hakkımda</a>
     <a href="contact/" data-git="iletisim" data-i18n="iletisim">İletişim</a>
-    <a href="museum/" data-git="muze" data-i18n="muze">3B müze</a>
   </nav>
   <div id="dil-sec" role="group" aria-label="Dil"><button type="button" data-dil="tr" lang="tr">TR</button><button type="button" data-dil="en" lang="en">EN</button></div>
   <button id="duzenle-btn" type="button" aria-label="İçeriği düzenle">✎</button>
@@ -62,48 +61,22 @@
 
 <main id="icerik" tabindex="-1" style="outline:none">
 <div id="ev">
-  <section id="pafta">
-    <div id="pafta-ciz" class="giris"></div>
-    <div id="pafta-yazi">
-      <p id="pafta-alt" data-i18n="altSatir">Kalıp ve drape disiplinini görsel yönetimle birleştiren moda tasarımcısı. İstanbul.</p>
-      <h1>Mert Vergili</h1>
-    </div>
-    <ul id="lejant"></ul>
+  <section id="kapak">
+    <div id="kapak-gorsel"></div>
+    <div id="kapak-yazi"><h1>Mert Vergili</h1><p data-i18n="altSatir">Moda tasarımcısı, İstanbul. Kalıp, drape ve görsel yönetim.</p></div>
   </section>
 
-  <section id="index" class="bolum">
-    <h2 data-i18n="isler">İşler</h2>
-    <div id="ix-govde"></div>
-  </section>
+  <section id="index" aria-label="İşler"></section>
 
-  <section id="seri" class="bolum">
-    <div>
-      <h2 data-i18n="seriBaslik">Aynı kalıp, altı beden</h2>
-      <p data-i18n="seriMetin"></p>
-      <div id="beden-sec" role="radiogroup"></div>
-      <p id="beden-olcu" aria-live="polite"></p>
-    </div>
-    <div id="beden-ciz"></div>
-  </section>
-
-  <section id="muze-tanit">
-    <div>
-      <h2 data-i18n="muzeBaslik">Salonda gez</h2>
-      <p data-i18n="muzeMetin"></p>
-      <a class="dugme" href="museum/" data-git="muze" data-i18n="muzeyeGir">Müzeye gir</a>
-    </div>
-    <img src="assets/muze.jpg" width="1400" height="900" alt="" loading="lazy" decoding="async" />
-  </section>
-
-  <section id="hakkimda" class="bolum">
+  <section id="hakkimda">
     <h2 data-i18n="hakkimda">Hakkımda</h2>
     <p id="hk-bio"></p>
-    <div class="hk-kolon"><h3 data-i18n="yetenekler">Yetenekler</h3><ul id="hk-skills"></ul></div>
-    <div class="hk-kolon"><h3 data-i18n="deneyim">Deneyim ve eğitim</h3><div id="hk-deneyim"></div>
-      <div id="hk-belgeler"><a class="dugme ikincil" id="hk-pdf" target="_blank" rel="noopener" data-i18n="pdf">CV'yi indir</a><a class="dugme ikincil" id="hk-portfolio" target="_blank" rel="noopener" data-i18n="portfolyo">Portfolyoyu indir</a></div></div>
+    <div class="hk-iki"><div><h3 data-i18n="yetenekler">Yetenekler</h3><ul id="hk-skills"></ul></div>
+    <div><h3 data-i18n="deneyim">Deneyim ve eğitim</h3><div id="hk-deneyim"></div>
+      <div id="hk-belgeler"><a class="dugme ikincil" id="hk-pdf" target="_blank" rel="noopener" data-i18n="pdf">CV'yi indir</a><a class="dugme ikincil" id="hk-portfolio" target="_blank" rel="noopener" data-i18n="portfolyo">Portfolyoyu indir</a></div></div></div>
   </section>
 
-  <section id="iletisim" class="bolum">
+  <section id="iletisim">
     <div><h2 data-i18n="iletisim">İletişim</h2><div id="il-liste"></div></div>
     <form id="form" novalidate>
       <label><span data-i18n="mesajPlace">Mesajın</span><textarea id="f-mesaj" name="message" required aria-describedby="form-durum"></textarea></label>
@@ -116,7 +89,7 @@
 </div>
 <article id="detay" tabindex="-1" hidden></article>
 </main>
-<footer id="alt"><span id="alt-ad">© Mert Vergili</span><span>İstanbul</span></footer>
+<footer id="alt"><span id="alt-ad">© Mert Vergili</span><a href="museum/" data-git="muze" data-i18n="muze">3B müze</a></footer>
 
 <div id="muze" role="dialog" aria-modal="true" aria-label="3B müze" tabindex="-1" hidden>
   <div id="yukleme"></div>
@@ -164,20 +137,18 @@ let CV={
 };
 const DIL={
   tr:{icerigeGec:"İçeriğe geç",isler:"İşler",hakkimda:"Hakkımda",iletisim:"İletişim",muze:"3B müze",
-    altSatir:"Kalıp ve drape disiplinini görsel yönetimle birleştiren moda tasarımcısı. İstanbul.",
-    seriBaslik:"Aynı kalıp, altı beden",seriMetin:"Bir kalıp tek bir beden için çizilmez. Beden seç; omuz, kol evi ve yan dikişin nasıl kaydığını gör.",seriSec:"Beden",gogus:"Göğüs",bel:"Bel",
-    muzeBaslik:"Salonda gez",muzeMetin:"Tasarımlar üç boyutlu bir sergi salonunda asılı. Sürükleyerek etrafa bak, birine tıklayıp yaklaş.",muzeyeGir:"Müzeye gir",muzeYukle:"Salon hazırlanıyor…",muzeCik:"Müzeden çık",muzeIpucu:"Sürükleyerek bak, bir işe tıkla",iseGit:"Tasarımı incele",
+    altSatir:"Moda tasarımcısı, İstanbul. Kalıp, drape ve görsel yönetim.",
+    muzeYukle:"Salon hazırlanıyor…",muzeCik:"Müzeden çık",muzeIpucu:"Sürükleyerek bak, bir işe tıkla",iseGit:"Tasarımı incele",
     yetenekler:"Yetenekler",deneyim:"Deneyim ve eğitim",pdf:"CV'yi indir",portfolyo:"Portfolyoyu indir",
-    tumIsler:"Tüm işler",koleksiyon:"Koleksiyon",kumasLabel:"Kumaş",sezon:"Sezon",hikaye:"Proje",teknik:"Teknik notlar",temsili:"Temsili kalıp çizimi",sonrakiProje:"Sonraki tasarım",linkKopya:"Linki kopyala",linkKopyalandi:"Link kopyalandı",
+    tumIsler:"Tüm işler",koleksiyon:"Koleksiyon",kumasLabel:"Kumaş",sezon:"Sezon",hikaye:"Proje",teknik:"Teknik notlar",temsili:"Kumaş görseli",sonrakiProje:"Sonraki tasarım",linkKopya:"Linki kopyala",linkKopyalandi:"Link kopyalandı",
     foto:"Fotoğraf",model:"Model",stil:"Stil",diger:"Ekip",
     adPlace:"Adın (isteğe bağlı)",epostaPlace:"E-postan (yanıt için)",mesajPlace:"Mesajın",gonder:"Mesajı gönder",gonderMail:"E-posta ile gönder",gonderiliyor:"Gönderiliyor…",formOk:"Mesajın ulaştı. En kısa sürede dönerim.",formMail:"E-posta uygulaman açılıyor…",formHata:"Göndermek için bir mesaj yaz.",formHataNet:"Mesaj gönderilemedi. Tekrar dene ya da doğrudan e-posta yaz.",epostaGecersiz:"E-posta adresi eksik görünüyor. Düzelt ya da alanı boş bırak.",
     kapat:"Kapat",onceki:"Önceki",sonraki:"Sonraki"},
   en:{icerigeGec:"Skip to content",isler:"Work",hakkimda:"About",iletisim:"Contact",muze:"3D museum",
-    altSatir:"Fashion designer joining the discipline of patternmaking and draping with art direction. Istanbul.",
-    seriBaslik:"One pattern, six sizes",seriMetin:"A pattern is never drawn for one size only. Pick a size and watch the shoulder, armhole and side seam shift.",seriSec:"Size",gogus:"Bust",bel:"Waist",
-    muzeBaslik:"Walk the gallery",muzeMetin:"The designs hang in a three-dimensional exhibition room. Drag to look around, click one to move closer.",muzeyeGir:"Enter the museum",muzeYukle:"Preparing the room…",muzeCik:"Leave the museum",muzeIpucu:"Drag to look, click a piece",iseGit:"View this design",
+    altSatir:"Fashion designer, Istanbul. Patternmaking, draping and art direction.",
+    muzeYukle:"Preparing the room…",muzeCik:"Leave the museum",muzeIpucu:"Drag to look, click a piece",iseGit:"View this design",
     yetenekler:"Skills",deneyim:"Experience and education",pdf:"Download CV",portfolyo:"Download portfolio",
-    tumIsler:"All work",koleksiyon:"Collection",kumasLabel:"Fabric",sezon:"Season",hikaye:"Project",teknik:"Technical notes",temsili:"Illustrative pattern drawing",sonrakiProje:"Next design",linkKopya:"Copy link",linkKopyalandi:"Link copied",
+    tumIsler:"All work",koleksiyon:"Collection",kumasLabel:"Fabric",sezon:"Season",hikaye:"Project",teknik:"Technical notes",temsili:"Fabric image",sonrakiProje:"Next design",linkKopya:"Copy link",linkKopyalandi:"Link copied",
     foto:"Photography",model:"Model",stil:"Styling",diger:"Team",
     adPlace:"Your name (optional)",epostaPlace:"Your email (for a reply)",mesajPlace:"Your message",gonder:"Send message",gonderMail:"Send via email",gonderiliyor:"Sending…",formOk:"Your message arrived. I'll reply soon.",formMail:"Opening your email app…",formHata:"Write a message to send.",formHataNet:"The message wasn't sent. Try again or email me directly.",epostaGecersiz:"That email looks incomplete. Fix it or leave the field empty.",
     kapat:"Close",onceki:"Previous",sonraki:"Next"}
@@ -185,7 +156,6 @@ const DIL={
 let SITE_SURUM=1785074839706; // bu yayın damgası (≈2026-06-28). Eski tarayıcı test kayıtları bunu ezemez → gerçek iletişim/Formspree görünür. Sonraki panel düzenlemelerin yeni ts ile bunu geçer.
 /* ===================== ★ İÇERİK SONU ★ ===================== */
 </script>
-<script src="kalip.js?v=1"></script>
-<script src="site.js?v=1"></script>
+<script src="site.js?v=2"></script>
 </body>
 </html>
