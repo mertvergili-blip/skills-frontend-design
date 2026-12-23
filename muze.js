@@ -295,7 +295,7 @@ Object.assign(MUZE,{
   },
   ac(){if(acik)return;acik=true;boyut();camera.position.set(0,1.75,7.4);yaw=hYaw=0;pitch=hPitch=.12;sonT=performance.now();genel(2);requestAnimationFrame(kare);},
   kapat(){acik=false;orb=null;parmak.clear();bas=null;},
-  git:gitEser,genel,yuru:yaklas,sayi:()=>TASARIMLAR.length,
+  git:gitEser,genel,yuru:yaklas,sayi:()=>TASARIMLAR.filter(t=>t.muze!==false).length, /* 3B modeli olmayan proje (muze:false) listenin sonunda durur, müzede gezilmez */
   /* seçili tasarımın ikinci hâli varsa: true/false; yoksa null */
   halVar(i){const f=formlar[yer[i%6]]||[],c=f.find(m=>m.userData.hal==='c');return c?c.visible:null;},
   halDegis(i){const c=!MUZE.halVar(i);(formlar[yer[i%6]]||[]).forEach(m=>{if(m.userData.hal)m.visible=(m.userData.hal==='c')===c;});ciz();return c;},
