@@ -156,7 +156,7 @@ const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 const T=k=>DIL[dil][k];
 const cev=o=>(o&&(o[dil]||o.tr||o.en))||'';
 /* Fotoğraf yüklenene kadar: tasarımın kendi kumaşı (render, kıyafet fotoğrafı değildir) */
-const KUMAS={'pattern-no-1':'yun','drape-study':'keten','sheer-layers':'organze','white-volume':'poplin','the-weight-of-silence':'deri','reconstruction':'denim'};
+const KUMAS={'pattern-no-1':'yun','drape-study':'keten','sheer-layers':'organze','white-volume':'poplin','the-weight-of-silence':'deri','nature-reclaims':'denim'};
 const KUMAS_SIRA=['yun','keten','organze','poplin','deri','denim'];
 function yerTutucu(i){const d=TASARIMLAR[i]||{};return new URL('assets/kumas/'+(KUMAS[d.slug]||KUMAS_SIRA[i%6])+'.jpg',document.baseURI).href;}
 function bulunamadiURL(){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#E2E2E0"/><path d="M160 210l80 80m0-80l-80 80" stroke="#5F5F5D" stroke-width="3"/></svg>');}
@@ -391,7 +391,7 @@ function muzeAc(){
   mod='muze';$('muze').hidden=false;document.documentElement.style.overflow='hidden';katmanGuncelle();$('muze').focus({preventScroll:true});muzeKunye(-1);
   if(MUZE.hazir){MUZE.ac();return;}
   $('yukleme').style.display='flex';$('yukleme').textContent=T('muzeYukle');
-  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=5')).then(()=>MUZE.kur());
+  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=7')).then(()=>MUZE.kur());
   _muzeSoz.then(()=>{$('yukleme').style.display='none';if(mod==='muze')MUZE.ac();})
     .catch(()=>{_muzeSoz=null;$('yukleme').textContent=dil==='tr'?'3B salon bu cihazda açılamadı. Tüm işler ana sayfada.':'The 3D room could not open on this device. All work is on the main page.';});
 }
@@ -399,8 +399,9 @@ function muzeKapat(){if($('muze').hidden)return;$('muze').hidden=true;document.d
 let _muzeSecili=-1;
 function muzeKunye(i){
   _muzeSecili=i;const d=TASARIMLAR[i];
-  $('muze-kunye').innerHTML=d?`<b>${esc(cev(d.baslik))}</b><span>${esc(cev(d.kumas))} · ${esc(donem(d))}</span><a href="${esc(tasarimUrl(i))}" data-eser="${i}">${T('iseGit')}</a><i>${T('muzeCevir')}</i>`:`<span>${T('muzeIpucu')}</span>`;
+  $('muze-kunye').innerHTML=d?`<b>${esc(cev(d.baslik))}</b><span>${esc(cev(d.kumas))} · ${esc(donem(d))}</span><a href="${esc(tasarimUrl(i))}" data-eser="${i}">${T('iseGit')}</a>${MUZE.hazir&&MUZE.halVar(i)!==null?`<button type="button" id="muze-hal">${T(MUZE.halVar(i)?'halBaslik':'halCanta')}</button>`:''}<i>${T('muzeCevir')}</i>`:`<span>${T('muzeIpucu')}</span>`;
   bagla($('muze-kunye'));
+  const h=$('muze-hal');if(h)h.addEventListener('click',()=>{h.textContent=T(MUZE.halDegis(i)?'halBaslik':'halCanta');});
 }
 function muzeKomsu(y){if(!MUZE.hazir)return;const n=MUZE.sayi();if(!n)return;MUZE.git(((_muzeSecili<0?(y>0?-1:0):_muzeSecili)+y+n)%n);}
 
