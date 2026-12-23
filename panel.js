@@ -787,11 +787,11 @@ function st_eserSayfa(d,i){
   const ozet=(d.konsept.tr||d.konsept.en||'').trim();
   const foto=(d.galeri||[]).filter(g=>g.tip==='foto'&&g.src&&g.src.trim());
   const ld=JSON.stringify({"@context":"https://schema.org","@type":"CreativeWork",
-    name:ad,headline:ad+' — '+d.sezon,description:ozet.slice(0,300),genre:'Fashion design',
+    name:ad,headline:ad+' — '+donem(d),description:ozet.slice(0,300),genre:'Fashion design',
     inLanguage:'tr',material:d.kumas.tr||'',image:kapak||(st_kok()+'og-cover.jpg'),url,
     creator:{"@type":"Person",name:CV.ad.tr,jobTitle:'Fashion Design Student',url:st_kok()}});
   let g='';
-  g+=`<div class="sezon">${st_esc(d.sezon)}</div>`;
+  g+=`<div class="sezon">${st_esc(donem(d))}</div>`;
   g+=`<h1>${st_esc(ad)}</h1>`;
   const kol=koleksiyon(d.koleksiyon);
   g+=`<div class="meta">Kumaş: ${st_esc(d.kumas.tr||d.kumas.en||'')}`+
@@ -818,10 +818,10 @@ function st_eserSayfa(d,i){
   const s=TASARIMLAR[(i+1)%TASARIMLAR.length],sl=s.slug||('design-'+(((i+1)%TASARIMLAR.length)+1));
   if(TASARIMLAR.length>1)g+=`<h2>Sonraki tasarım</h2><div class="kartlar"><a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
     (st_mutlak(s.kapak)?`<img loading="lazy" src="${st_esc(st_mutlak(s.kapak))}" alt="" />`:st_kumas((i+1)%TASARIMLAR.length))+
-    `<span class="s">${st_esc(s.sezon)}</span><span class="a">${st_esc(s.baslik.tr)}</span><span class="k">${st_esc(s.kumas.tr)}</span></a></div>`;
+    `<span class="s">${st_esc(donem(s))}</span><span class="a">${st_esc(s.baslik.tr)}</span><span class="k">${st_esc(s.kumas.tr)}</span></a></div>`;
   return {path:'works/'+slug+'/index.html',content:st_kabuk({
-    baslik:ad+' — '+d.sezon+' · '+CV.ad.tr,
-    aciklama:ozet||(ad+' — '+d.sezon+', '+(d.kumas.tr||'')+'. '+CV.ad.tr+', fashion design student, Izmir.'),
+    baslik:ad+' — '+donem(d)+' · '+CV.ad.tr,
+    aciklama:ozet||(ad+' — '+donem(d)+', '+(d.kumas.tr||'')+'. '+CV.ad.tr+', fashion design student, Izmir.'),
     url,gorsel:kapak,ogTip:'article',ld,govde:g})};
 }
 
@@ -836,7 +836,7 @@ function st_worksSayfa(){
       const sl=x.t.slug||('design-'+(x.i+1)),kk=st_mutlak(x.t.kapak);
       g+=`<a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
          (kk?st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):st_kumas(x.i))+
-         `<span class="s">${st_esc(x.t.sezon)}</span><span class="a">${st_esc(x.t.baslik.tr)}</span><span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;});
+         `<span class="s">${st_esc(donem(x.t))}</span><span class="a">${st_esc(x.t.baslik.tr)}</span><span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;});
     g+='</div>';});
   return {path:'works/index.html',content:st_kabuk({
     baslik:'Tasarımlar — '+CV.ad.tr+' · Fashion Design Student, Izmir',
@@ -857,7 +857,7 @@ function st_koleksiyonSayfa(k){
     const sl=x.t.slug||('design-'+(x.i+1)),kk=st_mutlak(x.t.kapak);
     return `<a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
       (kk?st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):st_kumas(x.i))+
-      `<span class="s">${st_esc(x.t.sezon)}</span><span class="a">${st_esc(x.t.baslik.tr)}</span>`+
+      `<span class="s">${st_esc(donem(x.t))}</span><span class="a">${st_esc(x.t.baslik.tr)}</span>`+
       `<span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;}).join('')+'</div>';
   const ld=JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage",name:ad,description:not||(ad+' — '+CV.ad.tr),url,
     hasPart:liste.map(x=>({"@type":"CreativeWork",name:x.t.baslik.tr,url:st_kok()+'works/'+encodeURIComponent(x.t.slug||('design-'+(x.i+1)))+'/'}))});

@@ -5,7 +5,7 @@
    Bir işte kendi 3B modelin varsa (tasarim.model = .glb) formun yerine o durur.
    ============================================================================ */
 (function(){
-const YOL='assets/salon/',SR='?v=1';
+const YOL='assets/salon/',SR='?v=2';
 /* Altı niş. x,z: kaidenin yeri · s: hangi duvar (-1 sol, 1 sağ) */
 const NIS=[[-1,.5],[-1,7.5],[-1,14.5],[1,.5],[1,7.5],[1,14.5]].map(([s,y])=>({s,x:s*5.35,z:-y}));
 const FORMLAR=[/yün|gabardin|wool|tweed|kaşmir/i,/keten|linen/i,/organze|organza|ipek|silk|tül|tulle|şifon|chiffon|saten|satin/i,/poplin|pamuk|cotton|gömlek/i,/deri|leather/i,/denim|jean|kot/i];
@@ -117,7 +117,7 @@ function sigdir(t){const im=t.image,o=im.width/im.height,h=.8;if(!o)return;
   if(o>h){t.repeat.set(h/o,1);t.offset.set((1-h/o)/2,0);}else{t.repeat.set(1,o/h);t.offset.set(0,(1-o/h)/2);}}
 function yaziDoku(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;}
 const kunyeDoku=d=>yaziDoku(512,300,x=>{x.fillStyle='#e9e9e7';x.fillRect(0,0,512,300);x.fillStyle='#111';x.font='400 54px "Bodoni Moda", serif';x.fillText(cev(d.baslik),30,84,450);
-  x.fillStyle='#555';x.font='400 31px Figtree, Arial';x.fillText(cev(d.kumas),30,142,450);x.fillText(d.sezon,30,186,450);});
+  x.fillStyle='#555';x.font='400 31px Figtree, Arial';x.fillText(cev(d.kumas),30,142,450);x.fillText(donem(d),30,186,450);});
 function sil(o){if(!o)return;if(o.parent)o.parent.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose();[].concat(q.material||[]).forEach(m=>{m.map&&m.map.dispose();m.dispose();});});}
 /* Her tasarıma kumaşına uyan form; eşleşme yoksa sıradaki boş form */
 function formSec(liste){
@@ -125,13 +125,14 @@ function formSec(liste){
   liste.forEach((d,i)=>{const m=(d.kumas.tr||'')+' '+(d.kumas.en||'');const f=FORMLAR.map((r,q)=>({q,y:m.search(r)})).filter(v=>v.y>=0&&bos.includes(v.q)).sort((a,b)=>a.y-b.y)[0];if(f){sec[i]=f.q;bos.splice(bos.indexOf(f.q),1);}});
   return sec.map(v=>v<0?bos.shift():v);
 }
+/* her form, ışığının ve gölgesinin hazırlandığı nişte durur; yer[tasarım] = niş */
+let yer=[];
 function eserKur(){
-  const liste=TASARIMLAR.slice(sayfa*6,sayfa*6+6),f=formSec(liste);
+  const liste=TASARIMLAR.slice(sayfa*6,sayfa*6+6),f=yer=formSec(liste);
   nisler.forEach((n,q)=>{
-    sil(n.tablo);sil(n.model);if(n.form)oda.remove(n.form);n.tablo=n.model=n.form=n.resim=null;const d=liste[q],s=NIS[q];if(!d)return;
-    const i=sayfa*6+q;
-    /* form: hazırlandığı nişten bu nişe taşınır */
-    const g=new THREE.Group(),kay=NIS[f[q]];formlar[f[q]].forEach(m=>g.add(m));
+    sil(n.tablo);sil(n.model);if(n.form)oda.remove(n.form);n.tablo=n.model=n.form=n.resim=null;const j=f.indexOf(q),d=liste[j],s=NIS[q];if(!d)return;
+    const i=sayfa*6+j;
+    const g=new THREE.Group();formlar[q].forEach(m=>g.add(m));
     /* geometri kendi kaidesinin merkezinde durur */
     g.position.set(s.x,.26,s.z);g.rotation.y=-s.s*62*Math.PI/180;g.scale.setScalar(1.14);oda.add(g);n.form=g;
     /* tablo ve künye */
@@ -145,7 +146,7 @@ function eserKur(){
   ciz();
 }
 function doku(i,url){
-  const n=nisler[i-sayfa*6];if(!n||!n.resim)return;const r=n.resim;
+  const n=nisler[yer[i-sayfa*6]];if(!n||!n.resim)return;const r=n.resim;
   const uygula=t=>{if(n.resim!==r){t.dispose();return;}sigdir(t);t.anisotropy=8;if(r.material.map)r.material.map.dispose();r.material.map=t;r.material.needsUpdate=true;ciz();};
   const L=new THREE.TextureLoader();L.setCrossOrigin('anonymous');L.load(url,uygula,undefined,()=>L.load(yerTutucu(i),uygula));
 }
@@ -188,7 +189,7 @@ function orbKonum(o){
 }
 function gitEser(i){
   if(!TASARIMLAR[i])return;const sy=Math.floor(i/6);if(sy!==sayfa){sayfa=sy;eserKur();}
-  secili=i;muzeKunye(i);const n=NIS[i%6];
+  secili=i;muzeKunye(i);const n=NIS[yer[i%6]];
   const ters=n.s>0?-1:1; /* tablo sol duvarda formun sağında, sağ duvarda solunda kalır */
   orb={n,az:ters*.0,hAz:0,el:.05,hEl:.05,d:uzak(),hD:uzak(),kay:ters*.95};
   const k=orbKonum(orb);gecis(k.p,k.b[0],k.b[1],1.5);
@@ -219,8 +220,8 @@ function kare(t){
 /* ===== Girdi ===== */
 const isin=new THREE.Raycaster(),fare=new THREE.Vector2(),parmak=new Map();let bas=null,tut=0;
 function altinda(e){fare.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);isin.setFromCamera(fare,camera);
-  let en=1e9,iyi=-1;nisler.forEach((n,q)=>{if(!n.resim)return;const v=isin.intersectObject(n.resim)[0];if(v&&v.distance<en){en=v.distance;iyi=n.resim.userData.i;}
-    const s=NIS[q],k=new THREE.Box3(V3(s.x-.6,0,s.z-.6),V3(s.x+.6,2.15,s.z+.6)),a=isin.ray.intersectBox(k,V3(0,0,0));if(a){const u=a.distanceTo(isin.ray.origin);if(u<en){en=u;iyi=sayfa*6+q;}}});
+  let en=1e9,iyi=-1;nisler.forEach((n,q)=>{if(!n.resim)return;const no=n.resim.userData.i,v=isin.intersectObject(n.resim)[0];if(v&&v.distance<en){en=v.distance;iyi=no;}
+    const s=NIS[q],k=new THREE.Box3(V3(s.x-.6,0,s.z-.6),V3(s.x+.6,2.15,s.z+.6)),a=isin.ray.intersectBox(k,V3(0,0,0));if(a){const u=a.distanceTo(isin.ray.origin);if(u<en){en=u;iyi=no;}}});
   return iyi;}
 const aralik=()=>{const [a,b]=[...parmak.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
 function yaklas(m){if(orb){if(!gec){orb.hD=kis(orb.hD-m,1.9,4.6);ciz();}}else yuru(m);}
