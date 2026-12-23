@@ -5,7 +5,7 @@
    Bir işte kendi 3B modelin varsa (tasarim.model = .glb) formun yerine o durur.
    ============================================================================ */
 (function(){
-const YOL='assets/salon/',SR='?v=2';
+const YOL='assets/salon/',SR='?v=3';
 /* Altı niş. x,z: kaidenin yeri · s: hangi duvar (-1 sol, 1 sağ) */
 const NIS=[[-1,.5],[-1,7.5],[-1,14.5],[1,.5],[1,7.5],[1,14.5]].map(([s,y])=>({s,x:s*5.35,z:-y}));
 const FORMLAR=[/yün|gabardin|wool|tweed|kaşmir/i,/keten|linen/i,/organze|organza|ipek|silk|tül|tulle|şifon|chiffon|saten|satin/i,/poplin|pamuk|cotton|gömlek/i,/deri|leather/i,/denim|jean|kot/i];
@@ -21,7 +21,8 @@ const MALZ={
   f_stretch_poplin:{a:.84,d:'stretch_poplin',uv:[6,4],k:.10,t:.05},
   f_brown_leather:{a:.022,d:'brown_leather',uv:[4,1.6],k:.5,p:.55,s:14},
   /* pelerin + etek: deri/süet ayrımı maskeden gelir (kırmızı: deri, yeşil: dikiş) */
-  f_pel_deri:{a:.0075,d:'caban',uv:[7,5],k:.7,t:.10,p:1.1,s:11,mk:'maske-pel'},f_pel_orgu:{a:.012,d:'bukle',uv:[9,3],k:.8,t:.12},f_pel_biye:{a:.012,p:.8},f_pel_altin:{a:.5,p:1.6,renk:[1,.70,.30]},
+  f_pel_deri:{a:.0075,d:'caban',uv:[7,5],k:.7,t:.10,p:1.1,s:11,mk:'maske-pel'},f_pel_orgu:{a:.012,d:'bukle',uv:[9,3],k:.8,t:.12},/* dantel: iplik dokusu saydamlığı belirler */
+  f_pel_dantel:{a:.012,d:'dantel',uv:[1,1],dn:1},f_pel_biye:{a:.012,p:.8},f_pel_altin:{a:.5,p:1.6,renk:[1,.70,.30]},
   f_caban:{a:.05,d:'caban',uv:[5,4],k:.6,t:.12},
   f_denim_fabric:{a:.13,d:'denim_fabric',uv:[6,4],k:.55,t:.05}};
 let scene,oda,camera,renderer,rt,ayna,acik=false,kirli=true,sonT=0,zemin=null;
@@ -38,7 +39,7 @@ const VS=`varying vec3 vN,vP;varying vec2 vU,vL;varying vec4 vC;uniform vec4 kut
 void main(){vU=uv;vL=kut.xy+uv*kut.zw;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=vC=projectionMatrix*viewMatrix*p;}`;
 const FS=`precision highp float;varying vec3 vN,vP;varying vec2 vU,vL;varying vec4 vC;
 uniform sampler2D lm,dk,yans;uniform float M,a,k,r,p,s,t,o,dv,zm;uniform vec2 ur,px;
-uniform sampler2D mk;uniform float mv;uniform vec3 rk;
+uniform sampler2D mk;uniform float mv,dn;uniform vec3 rk;
 float D(vec2 u){return texture2D(dk,u).r*2.-1.;}
 vec3 ton(vec3 c){c*=1.3;return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);}
 float rg(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
@@ -65,6 +66,7 @@ void main(){
     c+=pr*fr*e*(.25+min(L,1.6)*.9)*(1.-.7*dy);}
   if(arka>.5)c*=mv>.5?.5:.85;
   float op=o<1.?mix(o,1.,pow(1.-nv,2.)):1.;
+  if(dn>.5){op=clamp((d*.5+.5)*1.05,0.,1.);c+=.012*L;}
   if(zm>.5){
     vec2 u=vC.xy/vC.w*.5+.5;float b=0.,uz=length(cameraPosition-vP),pu=(.6+.5*d);
     float ac=rg(gl_FragCoord.xy)*.7;
@@ -82,10 +84,10 @@ function dokuAl(ad,tekrar){
   t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return dokular[ad]=t;
 }
 function malzeme(ad,k){
-  const m=MALZ[ad]||{a:.5},say=m.o&&!/_ic$/.test(k.ad);
-  return new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide,transparent:!!say,depthWrite:true,uniforms:{
+  const m=MALZ[ad]||{a:.5},say=(m.o||m.dn)&&!/_ic$/.test(k.ad);
+  return new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide,transparent:!!say,depthWrite:!m.dn,uniforms:{
     lm:{value:dokuAl(k.lm)},dk:{value:m.d?dokuAl('doku-'+m.d,true):null},yans:{value:null},M:{value:k.M},a:{value:m.a},k:{value:m.k||0},r:{value:m.r||1},p:{value:m.p||0},s:{value:m.s||20},t:{value:m.t||0},
-    o:{value:say?m.o:1},dv:{value:m.d?1:0},zm:{value:m.zemin||0},mk:{value:m.mk?dokuAl(m.mk):null},mv:{value:m.mk?1:0},rk:{value:new THREE.Vector3(...(m.renk||[1,1,1]))},ur:{value:new THREE.Vector2(...(m.uv||[0,0]))},px:{value:new THREE.Vector2(.001,.001)},kut:{value:new THREE.Vector4(...k.kut)}}});
+    dn:{value:m.dn||0},o:{value:say&&m.o||1},dv:{value:m.d?1:0},zm:{value:m.zemin||0},mk:{value:m.mk?dokuAl(m.mk):null},mv:{value:m.mk?1:0},rk:{value:new THREE.Vector3(...(m.renk||[1,1,1]))},ur:{value:new THREE.Vector2(...(m.uv||[0,0]))},px:{value:new THREE.Vector2(.001,.001)},kut:{value:new THREE.Vector4(...k.kut)}}});
 }
 async function salonYukle(){
   const y=await fetch(YOL+'salon.bin'+SR);if(!y.ok)throw new Error('salon');
@@ -182,7 +184,7 @@ function genel(sn){orb=null;secili=-1;muzeKunye(-1);gecis(V3(0,1.7,7.2),0,dik()?
 const DON=1.25;
 function formDon(){nisler.forEach((n,q)=>{const e=orb&&orb.n===NIS[q]?orb.az-kis(orb.az,-DON,DON):0,y=-NIS[q].s*62*Math.PI/180-e;[n.form,n.model].forEach(g=>{if(g)g.rotation.y=y;});});}
 function orbKonum(o){
-  const s=o.n,az=kis(o.az,-DON,DON),y=-s.s*Math.PI/2+az,c=Math.cos(o.el),h=V3(s.x,1.38,s.z);
+  const s=o.n,az=kis(o.az,-DON,DON),y=-s.s*Math.PI/2+az,c=Math.cos(o.el),h=V3(s.x,s===NIS[4]?1.5+Math.max(0,3.3-o.d)*.43:1.38,s.z);
   const p=V3(h.x+Math.sin(y)*o.d*c,h.y+Math.sin(o.el)*o.d,h.z+Math.cos(y)*o.d*c);
   const sag=V3(Math.cos(y),0,-Math.sin(y)),kay=dik()?0:o.kay*Math.max(0,Math.cos(az));
   h.addScaledVector(sag,kay);if(dik())h.y-=.12;return {p,b:bakis(p,h)};
@@ -221,7 +223,7 @@ function kare(t){
 const isin=new THREE.Raycaster(),fare=new THREE.Vector2(),parmak=new Map();let bas=null,tut=0;
 function altinda(e){fare.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);isin.setFromCamera(fare,camera);
   let en=1e9,iyi=-1;nisler.forEach((n,q)=>{if(!n.resim)return;const no=n.resim.userData.i,v=isin.intersectObject(n.resim)[0];if(v&&v.distance<en){en=v.distance;iyi=no;}
-    const s=NIS[q],k=new THREE.Box3(V3(s.x-.6,0,s.z-.6),V3(s.x+.6,2.15,s.z+.6)),a=isin.ray.intersectBox(k,V3(0,0,0));if(a){const u=a.distanceTo(isin.ray.origin);if(u<en){en=u;iyi=no;}}});
+    const s=NIS[q],k=new THREE.Box3(V3(s.x-.6,0,s.z-.6),V3(s.x+.6,2.6,s.z+.6)),a=isin.ray.intersectBox(k,V3(0,0,0));if(a){const u=a.distanceTo(isin.ray.origin);if(u<en){en=u;iyi=no;}}});
   return iyi;}
 const aralik=()=>{const [a,b]=[...parmak.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
 function yaklas(m){if(orb){if(!gec){orb.hD=kis(orb.hD-m,1.9,4.6);ciz();}}else yuru(m);}
