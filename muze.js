@@ -5,7 +5,7 @@
    Bir işte kendi 3B modelin varsa (tasarim.model = .glb) formun yerine o durur.
    ============================================================================ */
 (function(){
-const YOL='assets/salon/',SR='?v=9';
+const YOL='assets/salon/',SR='?v=10';
 /* Altı niş. x,z: kaidenin yeri · s: hangi duvar (-1 sol, 1 sağ) */
 const NIS=[[-1,.5],[-1,7.5],[-1,14.5],[1,.5],[1,7.5],[1,14.5]].map(([s,y])=>({s,x:s*5.35,z:-y}));
 const FORMLAR=[/yün|gabardin|wool|tweed|kaşmir/i,/keten|linen/i,/organze|organza|ipek|silk|tül|tulle|şifon|chiffon|saten|satin/i,/poplin|pamuk|cotton|gömlek/i,/deri|leather/i,/denim|jean|kot/i];
