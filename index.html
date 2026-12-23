@@ -14,14 +14,14 @@
 <base href="./">
 <script>document.getElementsByTagName('base')[0].href=location.origin+location.pathname.replace(/[^/]*$/,'');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Mert Vergili — Moda tasarımcısı, kalıp ve drape</title>
-<meta name="description" content="İzmir merkezli moda tasarımcısı Mert Vergili’nin portfolyosu: kalıp ve drape üzerine kurulu tasarımlar." />
+<title>Mert Vergili — Moda tasarım öğrencisi, kalıp ve drape</title>
+<meta name="description" content="İzmir merkezli moda tasarım öğrencisi Mert Vergili’nin portfolyosu: kalıp ve drape üzerine kurulu tasarımlar." />
 <meta name="author" content="Mert Vergili" />
 <meta name="theme-color" content="#111111" />
 <meta name="robots" content="index, follow" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Mert Vergili — Moda tasarımcısı, kalıp ve drape" />
-<meta property="og:description" content="İzmir merkezli moda tasarımcısı Mert Vergili’nin portfolyosu: kalıp ve drape üzerine kurulu tasarımlar." />
+<meta property="og:title" content="Mert Vergili — Moda tasarım öğrencisi, kalıp ve drape" />
+<meta property="og:description" content="İzmir merkezli moda tasarım öğrencisi Mert Vergili’nin portfolyosu: kalıp ve drape üzerine kurulu tasarımlar." />
 <meta property="og:image" content="https://mertvergili.com/og-cover.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -29,8 +29,8 @@
 <meta property="og:url" content="https://mertvergili.com/" />
 <meta property="og:locale" content="tr_TR" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Mert Vergili — Moda tasarımcısı, kalıp ve drape" />
-<meta name="twitter:description" content="İzmir merkezli moda tasarımcısı Mert Vergili’nin portfolyosu: kalıp ve drape üzerine kurulu tasarımlar." />
+<meta name="twitter:title" content="Mert Vergili — Moda tasarım öğrencisi, kalıp ve drape" />
+<meta name="twitter:description" content="İzmir merkezli moda tasarım öğrencisi Mert Vergili’nin portfolyosu: kalıp ve drape üzerine kurulu tasarımlar." />
 <meta name="twitter:image" content="https://mertvergili.com/og-cover.jpg" />
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -40,11 +40,11 @@
 <link rel="alternate" hreflang="x-default" href="https://mertvergili.com/" />
 <link rel="canonical" href="https://mertvergili.com/" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Mert Vergili","jobTitle":"Fashion Designer","address":{"@type":"PostalAddress","addressLocality":"Izmir","addressCountry":"TR"}}
+{"@context":"https://schema.org","@type":"Person","name":"Mert Vergili","jobTitle":"Fashion Design Student","address":{"@type":"PostalAddress","addressLocality":"Izmir","addressCountry":"TR"}}
 </script>
 <script type="application/ld+json" id="ld-works"></script>
 <link rel="preload" href="assets/fonts/bodoni-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="stil.css?v=3" />
+<link rel="stylesheet" href="stil.css?v=4" />
 </head>
 <body>
 <a class="atla" href="#icerik" data-i18n="icerigeGec">İçeriğe geç</a>
@@ -52,6 +52,7 @@
   <a id="logo" href="./" data-git="kok">Mert Vergili</a>
   <nav id="ana-menu" aria-label="Ana menü">
     <a href="works/" data-git="index" data-i18n="isler">İşler</a>
+    <a href="museum/" data-git="muze" data-i18n="muze">Müze</a>
     <a href="about/" data-git="hakkimda" data-i18n="hakkimda">Hakkımda</a>
     <a href="contact/" data-git="iletisim" data-i18n="iletisim">İletişim</a>
   </nav>
@@ -63,10 +64,17 @@
 <div id="ev">
   <section id="kapak">
     <div id="kapak-gorsel"></div>
-    <div id="kapak-yazi"><h1>Mert Vergili</h1><p data-i18n="altSatir">Moda tasarımcısı, İzmir. Kalıp, drape ve görsel yönetim.</p></div>
+    <div id="kapak-yazi"><h1>Mert Vergili</h1><p data-i18n="altSatir">Moda tasarım öğrencisi, İzmir. Kalıp, drape ve görsel yönetim.</p></div>
   </section>
 
   <section id="index" aria-label="İşler"></section>
+
+  <section id="galeri" aria-labelledby="galeri-baslik">
+    <a href="museum/" data-git="muze">
+      <picture><source media="(max-width:820px)" srcset="assets/salon/tanitim-dik.jpg" /><img src="assets/salon/tanitim.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="" /></picture>
+      <span class="gl-yazi"><h2 id="galeri-baslik" data-i18n="muze">Müze</h2><span class="gl-alt"><span data-i18n="muzeTanit">Tasarımları 3B galeride, manken üzerinde gez.</span><span class="dugme" data-i18n="muzeGir">Müzeye gir</span></span></span>
+    </a>
+  </section>
 
   <section id="hakkimda">
     <h2 data-i18n="hakkimda">Hakkımda</h2>
@@ -89,9 +97,9 @@
 </div>
 <article id="detay" tabindex="-1" hidden></article>
 </main>
-<footer id="alt"><span id="alt-ad">© Mert Vergili</span><a href="museum/" data-git="muze" data-i18n="muze">3B müze</a></footer>
+<footer id="alt"><span id="alt-ad">© Mert Vergili</span><a href="museum/" data-git="muze" data-i18n="muze">Müze</a></footer>
 
-<div id="muze" role="dialog" aria-modal="true" aria-label="3B müze" tabindex="-1" hidden>
+<div id="muze" role="dialog" aria-modal="true" aria-label="Müze" tabindex="-1" hidden>
   <div id="yukleme"></div>
   <button class="dugme" id="muze-cik" type="button" data-i18n="muzeCik">Müzeden çık</button>
   <div id="muze-alt"><div id="muze-kunye" aria-live="polite"></div>
@@ -110,7 +118,7 @@
 <script>
 /* ===================== ★ İÇERİK — SADECE BURAYI DÜZENLE ★ ===================== */
 const GIZLI_ANAHTAR="mert2026"; // Düzenleme paneline erişim kelimen — değiştirmek istersen sadece bu satırı düzenle
-let KISI={ad:"MERT",soyad:"VERGİLİ",rol:{tr:"FASHION DESIGNER · IZMIR",en:"FASHION DESIGNER · IZMIR"}};
+let KISI={ad:"MERT",soyad:"VERGİLİ",rol:{tr:"MODA TASARIM ÖĞRENCİSİ · İZMİR",en:"FASHION DESIGN STUDENT · IZMIR"}};
 /* Koleksiyonlar: her tasarım bir koleksiyona bağlıdır (tasarim.koleksiyon = koleksiyon.id).
    Boş bırakılırsa sezondan otomatik türetilir. */
 let KOLEKSIYONLAR=[
@@ -141,26 +149,26 @@ let CV={
   siteKok:"", analitik:{sistem:"goatcounter",kod:"mertvergili"}, // siteKok: domain aktifleşince "https://mertvergili.com" · analitik kod 'mertvergili' → https://mertvergili.goatcounter.com/count (panelden değiştirilebilir, boşsa yüklenmez)
 };
 const DIL={
-  tr:{icerigeGec:"İçeriğe geç",isler:"İşler",hakkimda:"Hakkımda",iletisim:"İletişim",muze:"3B müze",
-    altSatir:"Moda tasarımcısı, İzmir. Kalıp, drape ve görsel yönetim.",
-    muzeYukle:"Salon hazırlanıyor…",muzeCik:"Müzeden çık",muzeIpucu:"Sürükleyerek bak, bir işe tıkla",iseGit:"Tasarımı incele",
+  tr:{icerigeGec:"İçeriğe geç",isler:"İşler",hakkimda:"Hakkımda",iletisim:"İletişim",muze:"Müze",muzeGir:"Müzeye gir",muzeTanit:"Tasarımları 3B galeride, manken üzerinde gez.",
+    altSatir:"Moda tasarım öğrencisi, İzmir. Kalıp, drape ve görsel yönetim.",
+    muzeYukle:"Salon hazırlanıyor…",muzeCik:"Müzeden çık",muzeIpucu:"Sürükleyerek bak, bir tasarıma tıkla",muzeCevir:"Sürükleyerek çevir",iseGit:"Tasarımı incele",
     yetenekler:"Yetenekler",deneyim:"Deneyim ve eğitim",pdf:"CV'yi indir",portfolyo:"Portfolyoyu indir",
     tumIsler:"Tüm işler",koleksiyon:"Koleksiyon",kumasLabel:"Kumaş",sezon:"Sezon",hikaye:"Proje",teknik:"Teknik notlar",temsili:"Kumaş görseli",sonrakiProje:"Sonraki tasarım",linkKopya:"Linki kopyala",linkKopyalandi:"Link kopyalandı",
     foto:"Fotoğraf",model:"Model",stil:"Stil",diger:"Ekip",
     adPlace:"Adın (isteğe bağlı)",epostaPlace:"E-postan (yanıt için)",mesajPlace:"Mesajın",gonder:"Mesajı gönder",gonderMail:"E-posta ile gönder",gonderiliyor:"Gönderiliyor…",formOk:"Mesajın ulaştı. En kısa sürede dönerim.",formMail:"E-posta uygulaman açılıyor…",formHata:"Göndermek için bir mesaj yaz.",formHataNet:"Mesaj gönderilemedi. Tekrar dene ya da doğrudan e-posta yaz.",epostaGecersiz:"E-posta adresi eksik görünüyor. Düzelt ya da alanı boş bırak.",
     kapat:"Kapat",onceki:"Önceki",sonraki:"Sonraki"},
-  en:{icerigeGec:"Skip to content",isler:"Work",hakkimda:"About",iletisim:"Contact",muze:"3D museum",
-    altSatir:"Fashion designer, Izmir. Patternmaking, draping and art direction.",
-    muzeYukle:"Preparing the room…",muzeCik:"Leave the museum",muzeIpucu:"Drag to look, click a piece",iseGit:"View this design",
+  en:{icerigeGec:"Skip to content",isler:"Work",hakkimda:"About",iletisim:"Contact",muze:"Museum",muzeGir:"Enter the museum",muzeTanit:"Walk through the designs on dress forms in a 3D gallery.",
+    altSatir:"Fashion design student, Izmir. Patternmaking, draping and art direction.",
+    muzeYukle:"Preparing the room…",muzeCik:"Leave the museum",muzeIpucu:"Drag to look, click a design",muzeCevir:"Drag to turn it",iseGit:"View this design",
     yetenekler:"Skills",deneyim:"Experience and education",pdf:"Download CV",portfolyo:"Download portfolio",
     tumIsler:"All work",koleksiyon:"Collection",kumasLabel:"Fabric",sezon:"Season",hikaye:"Project",teknik:"Technical notes",temsili:"Fabric image",sonrakiProje:"Next design",linkKopya:"Copy link",linkKopyalandi:"Link copied",
     foto:"Photography",model:"Model",stil:"Styling",diger:"Team",
     adPlace:"Your name (optional)",epostaPlace:"Your email (for a reply)",mesajPlace:"Your message",gonder:"Send message",gonderMail:"Send via email",gonderiliyor:"Sending…",formOk:"Your message arrived. I'll reply soon.",formMail:"Opening your email app…",formHata:"Write a message to send.",formHataNet:"The message wasn't sent. Try again or email me directly.",epostaGecersiz:"That email looks incomplete. Fix it or leave the field empty.",
     kapat:"Close",onceki:"Previous",sonraki:"Next"}
 };
-let SITE_SURUM=1797990464453; // yayın damgası: bundan eski yerel taslaklar yedeğe alınır
+let SITE_SURUM=1797991678271; // yayın damgası: bundan eski yerel taslaklar yedeğe alınır
 /* ===================== ★ İÇERİK SONU ★ ===================== */
 </script>
-<script src="site.js?v=4"></script>
+<script src="site.js?v=5"></script>
 </body>
 </html>

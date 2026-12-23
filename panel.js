@@ -292,6 +292,23 @@ async function kapakYukle(i,file){
     yukleDurum(durum,"✓ Yüklendi — sitede ~1 dk içinde görünür","ok");
   }catch(err){yukleDurum(durum,"Hata: "+err.message,"err");}
 }
+/* 3B model: tek .glb dosyası; ilk baytları gerçekten GLB mi diye bakılır */
+function modelYukle(i){
+  if(!ghVar()){alert('Önce panelin "GÖRSEL YÜKLEME (OTOMATİK)" bölümünden GitHub anahtarını girip "Bağlan"a bas.');return;}
+  const sec=document.createElement('input');sec.type='file';sec.accept='.glb,model/gltf-binary';
+  sec.addEventListener('change',async()=>{
+    const f=sec.files[0],durum=document.querySelector('[data-model-durum="'+i+'"]');if(!f)return;
+    try{
+      if(f.size>25*1048576)throw new Error('dosya 25 MB\'tan büyük. CLO3D\'de çokgen sayısını ya da doku boyutunu düşürüp tekrar dışa aktar.');
+      if(new TextDecoder().decode(await f.slice(0,4).arrayBuffer())!=='glTF')throw new Error('bu bir GLB dosyası değil. CLO3D\'de GLB biçimini seç.');
+      yukleDurum(durum,'Yükleniyor…');
+      const veri=await new Promise((ok,h)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=h;r.readAsDataURL(f);});
+      const yol=await ghYolaYukle(veri,'assets/projects/'+tasarimSlug(i)+'/model-'+Date.now()+'.glb');
+      TASARIMLAR[i].model=yol;const ki=document.querySelector('.dz-card[data-i="'+i+'"] input[data-f="model"]');if(ki)ki.value=yol;
+      otomatikKaydet();yukleDurum(durum,'✓ Yüklendi. Yayınlayınca müzede görünür','ok');
+    }catch(err){yukleDurum(durum,'Hata: '+err.message,'err');}
+  });sec.click();
+}
 async function galeriYukle(i,files){
   if(!ghVar()){alert('Önce panelin "GÖRSEL YÜKLEME (OTOMATİK)" bölümünden GitHub anahtarını girip "Bağlan"a bas.');return;}
   const card=document.querySelector('.dz-card[data-i="'+i+'"]');
@@ -355,6 +372,13 @@ function dz_tasarimSatirHTML(d,i){
       <p>Kapak görselini buraya <b>sürükle-bırak</b> ya da seç — otomatik yüklenir</p>
       <button class="dz-ekle" type="button" data-kapak-yukle="${i}">⬆ Kapak yükle</button>
       <div class="dz-yukle-durum" data-kapak-durum="${i}"></div>
+    </div>
+    <div class="dz-altbaslik">3B MODEL (müzede mankenin yerine sergilenir)</div>
+    <input class="dz-input" data-f="model" value="${esc(d.model||'')}" placeholder="assets/projects/${esc(d.slug)}/model.glb — boşsa hazır kumaş form görünür">
+    <div class="dz-drop">
+      <p>CLO3D'den <b>GLB</b> olarak dışa aktar (dokular gömülü, en çok 25 MB) ve buradan yükle</p>
+      <button class="dz-ekle" type="button" data-model-yukle="${i}">⬆ 3B model yükle</button>
+      <div class="dz-yukle-durum" data-model-durum="${i}"></div>
     </div>
     <div class="dz-altbaslik">GALERİ — DETAY SAYFASI GÖRSEL AKIŞI</div>
     <div id="dz-galeri-${i}"></div>
@@ -433,6 +457,7 @@ function dz_tasarimlarDoldur(){
   document.querySelectorAll('#dz-tasarimlar [data-oto]').forEach(b=>b.addEventListener('click',()=>dz_otoPath(+b.dataset.oto,b.closest('.dz-card'))));
   // Görsel yükleme: butonlar + sürükle-bırak
   document.querySelectorAll('#dz-tasarimlar [data-kapak-yukle]').forEach(b=>b.addEventListener('click',()=>dosyaSec(false,f=>kapakYukle(+b.dataset.kapakYukle,f[0]))));
+  document.querySelectorAll('#dz-tasarimlar [data-model-yukle]').forEach(b=>b.addEventListener('click',()=>modelYukle(+b.dataset.modelYukle)));
   document.querySelectorAll('#dz-tasarimlar [data-galeri-yukle]').forEach(b=>b.addEventListener('click',()=>dosyaSec(true,f=>galeriYukle(+b.dataset.galeriYukle,f))));
   document.querySelectorAll('#dz-tasarimlar [data-kdrop]').forEach(z=>dropKur(z,false,f=>kapakYukle(+z.dataset.kdrop,f[0])));
   document.querySelectorAll('#dz-tasarimlar [data-gdrop]').forEach(z=>dropKur(z,true,f=>galeriYukle(+z.dataset.gdrop,f)));
@@ -444,6 +469,7 @@ function dz_tasarimGuncelle(e){
   else if(f==='sezon')TASARIMLAR[i].sezon=v;
   else if(f==='koleksiyon'){TASARIMLAR[i].koleksiyon=v;dz_koleksiyonDoldur();indexDoldur();}
   else if(f==='slug')TASARIMLAR[i].slug=slugYap(v);
+  else if(f==='model')TASARIMLAR[i].model=v.trim();
   else if(f==='kumas-tr')TASARIMLAR[i].kumas.tr=v; else if(f==='kumas-en')TASARIMLAR[i].kumas.en=v;
   else if(f==='konsept-tr')TASARIMLAR[i].konsept.tr=v; else if(f==='konsept-en')TASARIMLAR[i].konsept.en=v;
   else if(f==='konseptuzun-tr')TASARIMLAR[i].konseptUzun.tr=v; else if(f==='konseptuzun-en')TASARIMLAR[i].konseptUzun.en=v;
@@ -737,7 +763,7 @@ ${o.ld?`<script type="application/ld+json">${String(o.ld).split('<').join(String
 <body>
 <header id="ust">
   <a id="logo" href="${st_kok()}">${st_esc(CV.ad.tr)}</a>
-  <nav id="ana-menu" aria-label="Ana menü"><a href="${st_kok()}?sayfa=index">İşler</a><a href="${st_kok()}?sayfa=hakkimda">Hakkımda</a><a href="${st_kok()}?sayfa=iletisim">İletişim</a></nav>
+  <nav id="ana-menu" aria-label="Ana menü"><a href="${st_kok()}?sayfa=index">İşler</a><a href="${st_kok()}?sayfa=muze">Müze</a><a href="${st_kok()}?sayfa=hakkimda">Hakkımda</a><a href="${st_kok()}?sayfa=iletisim">İletişim</a></nav>
 </header>
 <main>
 ${o.govde}
@@ -763,7 +789,7 @@ function st_eserSayfa(d,i){
   const ld=JSON.stringify({"@context":"https://schema.org","@type":"CreativeWork",
     name:ad,headline:ad+' — '+d.sezon,description:ozet.slice(0,300),genre:'Fashion design',
     inLanguage:'tr',material:d.kumas.tr||'',image:kapak||(st_kok()+'og-cover.jpg'),url,
-    creator:{"@type":"Person",name:CV.ad.tr,jobTitle:'Fashion Designer',url:st_kok()}});
+    creator:{"@type":"Person",name:CV.ad.tr,jobTitle:'Fashion Design Student',url:st_kok()}});
   let g='';
   g+=`<div class="sezon">${st_esc(d.sezon)}</div>`;
   g+=`<h1>${st_esc(ad)}</h1>`;
@@ -795,7 +821,7 @@ function st_eserSayfa(d,i){
     `<span class="s">${st_esc(s.sezon)}</span><span class="a">${st_esc(s.baslik.tr)}</span><span class="k">${st_esc(s.kumas.tr)}</span></a></div>`;
   return {path:'works/'+slug+'/index.html',content:st_kabuk({
     baslik:ad+' — '+d.sezon+' · '+CV.ad.tr,
-    aciklama:ozet||(ad+' — '+d.sezon+', '+(d.kumas.tr||'')+'. '+CV.ad.tr+', fashion designer, Izmir.'),
+    aciklama:ozet||(ad+' — '+d.sezon+', '+(d.kumas.tr||'')+'. '+CV.ad.tr+', fashion design student, Izmir.'),
     url,gorsel:kapak,ogTip:'article',ld,govde:g})};
 }
 
@@ -813,7 +839,7 @@ function st_worksSayfa(){
          `<span class="s">${st_esc(x.t.sezon)}</span><span class="a">${st_esc(x.t.baslik.tr)}</span><span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;});
     g+='</div>';});
   return {path:'works/index.html',content:st_kabuk({
-    baslik:'Tasarımlar — '+CV.ad.tr+' · Fashion Designer, Izmir',
+    baslik:'Tasarımlar — '+CV.ad.tr+' · Fashion Design Student, Izmir',
     aciklama:'Mert Vergili — patternmaking ve drape odaklı tasarım arşivi. '+TASARIMLAR.length+' parça.',
     url:st_kok()+'works/',govde:g})};
 }
@@ -837,7 +863,7 @@ function st_koleksiyonSayfa(k){
     hasPart:liste.map(x=>({"@type":"CreativeWork",name:x.t.baslik.tr,url:st_kok()+'works/'+encodeURIComponent(x.t.slug||('design-'+(x.i+1)))+'/'}))});
   return {path:'collections/'+k.id+'/index.html',content:st_kabuk({
     baslik:ad+' — Koleksiyon · '+CV.ad.tr,
-    aciklama:not||(ad+' koleksiyonu — '+liste.length+' parça. '+CV.ad.tr+', fashion designer, Izmir.'),
+    aciklama:not||(ad+' koleksiyonu — '+liste.length+' parça. '+CV.ad.tr+', fashion design student, Izmir.'),
     url,gorsel:st_mutlak(kap.src),ld,govde:g})};
 }
 /* Hakkımda */
@@ -849,12 +875,12 @@ function st_aboutSayfa(){
     const y=(x.yil&&typeof x.yil==='object')?(x.yil.tr||''):(x.yil||'');
     return `<div class="satir"><div class="y">${st_esc(y)}</div><div><h3>${st_esc(x.tr.b)}</h3>${doldurulmamis(x.tr.p)?'':`<p>${st_esc(x.tr.p)}</p>`}</div></div>`;}).join('');
   const ld=JSON.stringify({"@context":"https://schema.org","@type":"Person",name:CV.ad.tr,
-    jobTitle:'Fashion Designer',description:CV.bio.tr,url:st_kok()+'about/',
+    jobTitle:'Fashion Design Student',description:CV.bio.tr,url:st_kok()+'about/',
     address:{"@type":"PostalAddress",addressLocality:'Izmir',addressCountry:'TR'},
     knowsAbout:CV.skills.map(x=>typeof x==='object'?(x.en||x.tr):x),
     sameAs:CV.iletisim.filter(c=>/^https?:/.test(c.link)).map(c=>c.link)});
   return {path:'about/index.html',content:st_kabuk({
-    baslik:'Hakkımda — '+CV.ad.tr+' · Fashion Designer, Izmir',
+    baslik:'Hakkımda — '+CV.ad.tr+' · Fashion Design Student, Izmir',
     aciklama:CV.bio.tr.slice(0,300),url:st_kok()+'about/',ld,govde:g})};
 }
 
@@ -865,7 +891,7 @@ function st_contactSayfa(){
     CV.iletisim.map(c=>`<a href="${st_esc(c.link)}"${/^https?:/.test(c.link)?' target="_blank" rel="noopener"':''}>${st_esc(c.etiket)} — ${st_esc(c.deger)}</a>`).join('')+
     '</div>';
   return {path:'contact/index.html',content:st_kabuk({
-    baslik:'İletişim — '+CV.ad.tr+' · Fashion Designer, Izmir',
+    baslik:'İletişim — '+CV.ad.tr+' · Fashion Design Student, Izmir',
     aciklama:'Mert Vergili ile iletişime geç — işbirliği, staj ve proje talepleri.',
     url:st_kok()+'contact/',govde:g})};
 }
