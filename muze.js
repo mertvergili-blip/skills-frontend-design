@@ -5,7 +5,7 @@
    Bir işte kendi 3B modelin varsa (tasarim.model = .glb) formun yerine o durur.
    ============================================================================ */
 (function(){
-const YOL='assets/salon/',SR='?v=8';
+const YOL='assets/salon/',SR='?v=9';
 /* Altı niş. x,z: kaidenin yeri · s: hangi duvar (-1 sol, 1 sağ) */
 const NIS=[[-1,.5],[-1,7.5],[-1,14.5],[1,.5],[1,7.5],[1,14.5]].map(([s,y])=>({s,x:s*5.35,z:-y}));
 const FORMLAR=[/yün|gabardin|wool|tweed|kaşmir/i,/keten|linen/i,/organze|organza|ipek|silk|tül|tulle|şifon|chiffon|saten|satin/i,/poplin|pamuk|cotton|gömlek/i,/deri|leather/i,/denim|jean|kot/i];
@@ -75,7 +75,7 @@ void main(){
     /* pişmiş ışık yönsüz: tepedeki ışığa göre hafif biçimlendir */
     L*=clamp(1.+.9*(dot(N,normalize(vec3(.0,.8,.6)))-dot(normalize(vN)*(arka>.5?-1.:1.),normalize(vec3(.0,.8,.6)))),.35,1.7);
   }else if(dv>0.){if(ur.x>0.)d=D(vU*ur);else{vec3 w=pow(abs(N),vec3(6.));w/=w.x+w.y+w.z;d=w.x*D(vP.zy*r)+w.y*D(vP.xz*r)+w.z*D(vP.xy*r);}}
-  float nv=max(dot(N,V),0.),al=a*tn*max(0.,1.+k*d);
+  float nv=clamp(dot(N,V),0.,1.),al=a*tn*max(0.,1.+k*d);
   float pr=p*tn,tr=t,dy=0.;
   if(mv>1.5){vec3 q=texture2D(mk,vL).rgb;al=mix(al,.012*(1.+.5*d),smoothstep(.3,.7,q.r))*(1.-.65*q.g)*(.45+1.1*q.b);}
   else if(mv>.5){vec3 q=texture2D(mk,vL).rgb;float de=smoothstep(.35,.65,q.r);dy=q.g;pr=p*de;tr=t*(1.-de);al=mix(al,a*1.5,de)*(1.-.6*dy);}

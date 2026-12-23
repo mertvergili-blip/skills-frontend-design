@@ -3,3 +3,4 @@ Beton, sıva ve kumaş dokuları: Poly Haven (polyhaven.com), CC0.
 Deri pelerin, etek ve dantelli başlık: Mert Vergili'nin tasarımının fotoğraflardan yorumlanmış 3B modeli.
 
 Denim takım, şerpa kuşaklar ve kapüşon/çanta: Mert Vergili'nin "Nature Reclaims" tasarımının fotoğraflardan yorumlanmış 3B modeli.
+Manken başı: MakeHuman / MPFB temel insan ağı (CC0 1.0) üzerinden uyarlandı.
