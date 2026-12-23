@@ -5,7 +5,7 @@
    Bir işte kendi 3B modelin varsa (tasarim.model = .glb) formun yerine o durur.
    ============================================================================ */
 (function(){
-const YOL='assets/salon/',SR='?v=10';
+const YOL='assets/salon/',SR='?v=11';
 /* Altı niş. x,z: kaidenin yeri · s: hangi duvar (-1 sol, 1 sağ) */
 const NIS=[[-1,.5],[-1,7.5],[-1,14.5],[1,.5],[1,7.5],[1,14.5]].map(([s,y])=>({s,x:s*5.35,z:-y}));
 const FORMLAR=[/yün|gabardin|wool|tweed|kaşmir/i,/keten|linen/i,/organze|organza|ipek|silk|tül|tulle|şifon|chiffon|saten|satin/i,/poplin|pamuk|cotton|gömlek/i,/deri|leather/i,/denim|jean|kot/i];
@@ -40,7 +40,13 @@ const nisler=NIS.map(()=>({form:null,tablo:null,model:null})),formlar=[[],[],[],
 const ciz=()=>{kirli=true;};
 const dik=()=>innerWidth/innerHeight<.8;
 const fov=()=>dik()?66:50;
-const uzak=()=>dik()?3.6:3.35;
+const uzak=()=>dik()?3.7:3.35;
+/* telefonda künye kutusunun üstünde kalan alanın ortasına kadraj */
+let kaymaY=0;
+function kadraj(zorla){const w=innerWidth,h=innerHeight,a=dik()&&orb?document.getElementById('muze-alt'):null,c=document.getElementById('muze-cik'),hd=a?Math.max(0,(h-a.getBoundingClientRect().top-c.getBoundingClientRect().bottom)/2):0;
+if(!zorla&&hd===kaymaY)return;
+  kaymaY+=(hd-kaymaY)*(azHareket||zorla?1:.12);if(Math.abs(hd-kaymaY)<.6)kaymaY=hd;
+  if(kaymaY)camera.setViewOffset(w,h,0,kaymaY,w,h);else camera.clearViewOffset();kirli=true;}
 const kis=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 /* ===== Gölgelendirici: pişmiş ışık + kumaş dokusu ===== */
@@ -236,6 +242,7 @@ function kare(t){
   else{
     if(Math.abs(hYaw-yaw)+Math.abs(hPitch-pitch)>.0004){yaw+=(hYaw-yaw)*y;pitch+=(hPitch-pitch)*y;kirli=true;}
     if(hedefP){camera.position.lerp(hedefP,y*.6);kirli=true;if(camera.position.distanceTo(hedefP)<.004)hedefP=null;}}
+  kadraj();
   if(!kirli)return;kirli=false;
   const p=camera.position,c=Math.cos(pitch);camera.lookAt(p.x+Math.sin(yaw)*c,p.y+Math.sin(pitch),p.z-Math.cos(yaw)*c);camera.updateMatrixWorld();
   formDon();yansit();renderer.render(scene,camera);
@@ -267,7 +274,7 @@ function girdi(el){
   el.addEventListener('pointerup',birak);el.addEventListener('pointercancel',birak);
   el.addEventListener('wheel',e=>{e.preventDefault();yaklas(kis(-e.deltaY*(e.deltaMode?16:1),-160,160)*.006);},{passive:false});
 }
-function boyut(){if(!renderer)return;camera.fov=fov();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+function boyut(){if(!renderer)return;camera.fov=fov();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();kadraj(true);renderer.setSize(innerWidth,innerHeight);
   const w=Math.round(innerWidth*.6),h=Math.round(innerHeight*.6);if(rt)rt.setSize(w,h);if(zemin)zemin.material.uniforms.px.value.set(1/w,1/h);
   if(orb&&!gec){orb.d=orb.hD=uzak();const k=orbKonum(orb);camera.position.copy(k.p);yaw=hYaw=k.b[0];pitch=hPitch=k.b[1];}ciz();}
 
