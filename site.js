@@ -391,7 +391,7 @@ function muzeAc(){
   mod='muze';$('muze').hidden=false;document.documentElement.style.overflow='hidden';katmanGuncelle();$('muze').focus({preventScroll:true});muzeKunye(-1);
   if(MUZE.hazir){MUZE.ac();return;}
   $('yukleme').style.display='flex';$('yukleme').textContent=T('muzeYukle');
-  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=7')).then(()=>MUZE.kur());
+  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=8')).then(()=>MUZE.kur());
   _muzeSoz.then(()=>{$('yukleme').style.display='none';if(mod==='muze')MUZE.ac();})
     .catch(()=>{_muzeSoz=null;$('yukleme').textContent=dil==='tr'?'3B salon bu cihazda açılamadı. Tüm işler ana sayfada.':'The 3D room could not open on this device. All work is on the main page.';});
 }

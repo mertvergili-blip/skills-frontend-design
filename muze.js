@@ -5,7 +5,7 @@
    Bir işte kendi 3B modelin varsa (tasarim.model = .glb) formun yerine o durur.
    ============================================================================ */
 (function(){
-const YOL='assets/salon/',SR='?v=7';
+const YOL='assets/salon/',SR='?v=8';
 /* Altı niş. x,z: kaidenin yeri · s: hangi duvar (-1 sol, 1 sağ) */
 const NIS=[[-1,.5],[-1,7.5],[-1,14.5],[1,.5],[1,7.5],[1,14.5]].map(([s,y])=>({s,x:s*5.35,z:-y}));
 const FORMLAR=[/yün|gabardin|wool|tweed|kaşmir/i,/keten|linen/i,/organze|organza|ipek|silk|tül|tulle|şifon|chiffon|saten|satin/i,/poplin|pamuk|cotton|gömlek/i,/deri|leather/i,/denim|jean|kot/i];
@@ -27,11 +27,11 @@ const MALZ={
   f_pel_maske:{a:.0105,p:1.15,s:15,t:.05,nm:'maske-dogal'},
   f_pel_dantel:{a:.012,d:'dantel',uv:[1,1],dn:1},f_pel_biye:{a:.012,p:.8},f_pel_altin:{a:.5,p:1.6,renk:[1,.70,.30]},
   /* Nature Reclaims: ham denim + şerpa. mk (md 2) kırmızı: harf, yeşil: dikiş, mavi: solma · bm: kabartma (m) */
-  f_lee_denim:{a:.024,d:'denim_fabric',r:4.5,k:.62,t:.10,bm:.0007,mk:'lee-harita',md:2,renk:[.84,.95,1.24]},
-  f_lee_denim_ek:{a:.018,d:'denim_fabric',r:4.5,k:.5,t:.10,bm:.0005,renk:[.84,.95,1.24]},
+  f_lee_denim:{a:.036,d:'ham',r:4.5,k:1.05,t:.16,bm:.0007,mk:'lee-harita',md:2,renk:[.86,.96,1.18]},
+  f_lee_denim_ek:{a:.028,d:'ham',r:4.5,k:.9,t:.10,bm:.0005,renk:[.86,.96,1.18]},
   f_lee_serpa:{a:.56,d:'serpa',r:6,k:.42,t:.20,bm:.0030,mk:'lee-harita',md:2,renk:[1.04,1,.90]},
   f_lee_serpa_fitil:{a:.56,d:'serpa',r:6,k:.42,t:.20,bm:.0030,renk:[1.04,1,.90]},f_lee_serpa_ic:{a:.5,d:'serpa',r:6,k:.42,t:.1,bm:.0030,renk:[1.04,1,.90]},
-  f_lee_astar:{a:.5,renk:[1.05,1,.88]},f_lee_metal:{a:.22,p:1.5,s:40},f_lee_iplik:{a:.16,renk:[1.35,.80,.42]},f_lee_dugme:{a:.055,p:.45,s:22,renk:[1.12,.95,.78]},f_lee_ayak:{a:.010,p:1.1,s:40},
+  f_lee_astar:{a:.5,renk:[1.05,1,.88]},f_lee_metal:{a:.09,p:.9,s:34,renk:[1.05,1,.9]},f_lee_iplik:{a:.11,renk:[1.35,.80,.42]},f_lee_dugme:{a:.055,p:.45,s:22,renk:[1.12,.95,.78]},f_lee_ayak:{a:.010,p:1.1,s:40},
   f_caban:{a:.05,d:'caban',uv:[5,4],k:.6,t:.12},
   f_denim_fabric:{a:.13,d:'denim_fabric',uv:[6,4],k:.55,t:.05}};
 let scene,oda,camera,renderer,rt,ayna,acik=false,kirli=true,sonT=0,zemin=null;
