@@ -795,7 +795,7 @@ function st_eserSayfa(d,i){
     `<span class="s">${st_esc(s.sezon)}</span><span class="a">${st_esc(s.baslik.tr)}</span><span class="k">${st_esc(s.kumas.tr)}</span></a></div>`;
   return {path:'works/'+slug+'/index.html',content:st_kabuk({
     baslik:ad+' — '+d.sezon+' · '+CV.ad.tr,
-    aciklama:ozet||(ad+' — '+d.sezon+', '+(d.kumas.tr||'')+'. '+CV.ad.tr+', fashion designer, Istanbul.'),
+    aciklama:ozet||(ad+' — '+d.sezon+', '+(d.kumas.tr||'')+'. '+CV.ad.tr+', fashion designer, Izmir.'),
     url,gorsel:kapak,ogTip:'article',ld,govde:g})};
 }
 
@@ -813,7 +813,7 @@ function st_worksSayfa(){
          `<span class="s">${st_esc(x.t.sezon)}</span><span class="a">${st_esc(x.t.baslik.tr)}</span><span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;});
     g+='</div>';});
   return {path:'works/index.html',content:st_kabuk({
-    baslik:'Tasarımlar — '+CV.ad.tr+' · Fashion Designer, Istanbul',
+    baslik:'Tasarımlar — '+CV.ad.tr+' · Fashion Designer, Izmir',
     aciklama:'Mert Vergili — patternmaking ve drape odaklı tasarım arşivi. '+TASARIMLAR.length+' parça.',
     url:st_kok()+'works/',govde:g})};
 }
@@ -837,7 +837,7 @@ function st_koleksiyonSayfa(k){
     hasPart:liste.map(x=>({"@type":"CreativeWork",name:x.t.baslik.tr,url:st_kok()+'works/'+encodeURIComponent(x.t.slug||('design-'+(x.i+1)))+'/'}))});
   return {path:'collections/'+k.id+'/index.html',content:st_kabuk({
     baslik:ad+' — Koleksiyon · '+CV.ad.tr,
-    aciklama:not||(ad+' koleksiyonu — '+liste.length+' parça. '+CV.ad.tr+', fashion designer, Istanbul.'),
+    aciklama:not||(ad+' koleksiyonu — '+liste.length+' parça. '+CV.ad.tr+', fashion designer, Izmir.'),
     url,gorsel:st_mutlak(kap.src),ld,govde:g})};
 }
 /* Hakkımda */
@@ -850,11 +850,11 @@ function st_aboutSayfa(){
     return `<div class="satir"><div class="y">${st_esc(y)}</div><div><h3>${st_esc(x.tr.b)}</h3>${doldurulmamis(x.tr.p)?'':`<p>${st_esc(x.tr.p)}</p>`}</div></div>`;}).join('');
   const ld=JSON.stringify({"@context":"https://schema.org","@type":"Person",name:CV.ad.tr,
     jobTitle:'Fashion Designer',description:CV.bio.tr,url:st_kok()+'about/',
-    address:{"@type":"PostalAddress",addressLocality:'Istanbul',addressCountry:'TR'},
+    address:{"@type":"PostalAddress",addressLocality:'Izmir',addressCountry:'TR'},
     knowsAbout:CV.skills.map(x=>typeof x==='object'?(x.en||x.tr):x),
     sameAs:CV.iletisim.filter(c=>/^https?:/.test(c.link)).map(c=>c.link)});
   return {path:'about/index.html',content:st_kabuk({
-    baslik:'Hakkımda — '+CV.ad.tr+' · Fashion Designer, Istanbul',
+    baslik:'Hakkımda — '+CV.ad.tr+' · Fashion Designer, Izmir',
     aciklama:CV.bio.tr.slice(0,300),url:st_kok()+'about/',ld,govde:g})};
 }
 
@@ -865,7 +865,7 @@ function st_contactSayfa(){
     CV.iletisim.map(c=>`<a href="${st_esc(c.link)}"${/^https?:/.test(c.link)?' target="_blank" rel="noopener"':''}>${st_esc(c.etiket)} — ${st_esc(c.deger)}</a>`).join('')+
     '</div>';
   return {path:'contact/index.html',content:st_kabuk({
-    baslik:'İletişim — '+CV.ad.tr+' · Fashion Designer, Istanbul',
+    baslik:'İletişim — '+CV.ad.tr+' · Fashion Designer, Izmir',
     aciklama:'Mert Vergili ile iletişime geç — işbirliği, staj ve proje talepleri.',
     url:st_kok()+'contact/',govde:g})};
 }
