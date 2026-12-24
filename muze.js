@@ -206,7 +206,7 @@ function gecis(p,y,pi,sn){
   gec={t:0,sn:azHareket?.001:sn,p0:camera.position.clone(),p1:p,y0:yaw,y1:y,q0:pitch,q1:pi};ciz();
 }
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
-function genel(sn){orb=null;secili=-1;muzeKunye(-1);gecis(V3(0,1.7,7.2),0,dik()?.02:.03,sn||1.5);}
+function genel(sn){orb=null;secili=-1;muzeKunye(-1);sesHava();gecis(V3(0,1.7,7.2),0,dik()?.02:.03,sn||1.5);}
 /* Seçili işin çevresinde dönüş */
 /* kamera duvara dayanınca dönüşün kalanını mankenin kendisi yapar: arka da görünür */
 const DON=1.25;
@@ -222,8 +222,14 @@ function gitEser(i){
   secili=i;muzeKunye(i);const n=NIS[yer[i%6]];
   const ters=n.s>0?-1:1; /* tablo sol duvarda formun sağında, sağ duvarda solunda kalır */
   orb={n,az:ters*.0,hAz:0,el:.05,hEl:.05,d:uzak(),hD:uzak(),kay:ters*.95};
-  const k=orbKonum(orb);gecis(k.p,k.b[0],k.b[1],1.5);
+  sesHava();const k=orbKonum(orb);gecis(k.p,k.b[0],k.b[1],1.5);
 }
+/* Ses: hangi işin önündeyiz, ne kadar yakınız, kıyafet ne hızla dönüyor (ses.js, yalnızca açılınca) */
+let sesY=-1,sesH=0;
+function sesHava(){const m=window.MUZE_SES;if(!m)return;sesY=orb?kis((4.6-orb.d)/2.7,0,1):0;m.hava(orb&&TASARIMLAR[secili]?TASARIMLAR[secili].slug:'',sesY);}
+function sesKare(){const m=window.MUZE_SES;if(!m||!m.acik)return;
+  const v=orb&&!gec?Math.abs(orb.hAz-orb.az)*.16:0;if(Math.abs(v-sesH)>.002||(!v&&sesH)){sesH=v;m.hisirti(v);}
+  if(orb&&Math.abs(kis((4.6-orb.d)/2.7,0,1)-sesY)>.04)sesHava();}
 /* Salonda yürüme: duvarlara, koltuklara ve kaidelere çarpmaz */
 function yuru(m){
   if(gec)return;const p=(hedefP||camera.position).clone();p.x+=Math.sin(yaw)*m;p.z-=Math.cos(yaw)*m;p.y=1.7;
@@ -242,7 +248,7 @@ function kare(t){
   else{
     if(Math.abs(hYaw-yaw)+Math.abs(hPitch-pitch)>.0004){yaw+=(hYaw-yaw)*y;pitch+=(hPitch-pitch)*y;kirli=true;}
     if(hedefP){camera.position.lerp(hedefP,y*.6);kirli=true;if(camera.position.distanceTo(hedefP)<.004)hedefP=null;}}
-  kadraj();
+  kadraj();sesKare();
   if(!kirli)return;kirli=false;
   const p=camera.position,c=Math.cos(pitch);camera.lookAt(p.x+Math.sin(yaw)*c,p.y+Math.sin(pitch),p.z-Math.cos(yaw)*c);camera.updateMatrixWorld();
   formDon();yansit();renderer.render(scene,camera);
@@ -294,6 +300,7 @@ Object.assign(MUZE,{
     MUZE.hazir=true;
   },
   ac(){if(acik)return;acik=true;boyut();camera.position.set(0,1.75,7.4);yaw=hYaw=0;pitch=hPitch=.12;sonT=performance.now();genel(2);requestAnimationFrame(kare);},
+  sesHava,
   kapat(){acik=false;orb=null;parmak.clear();bas=null;},
   git:gitEser,genel,yuru:yaklas,sayi:()=>TASARIMLAR.filter(t=>t.muze!==false).length, /* 3B modeli olmayan proje (muze:false) listenin sonunda durur, müzede gezilmez */
   /* seçili tasarımın ikinci hâli varsa: true/false; yoksa null */

@@ -404,6 +404,10 @@ function dz_galeriDoldur(i){
         <div class="ust"><span class="etiket">BÖLÜM BAŞLIĞI</span><button data-mov="${k}" data-yon="-1" title="Yukarı">▲</button><button data-mov="${k}" data-yon="1" title="Aşağı">▼</button><button class="sil" data-sil="${k}" title="Sil">×</button></div>
         <div class="dz-grid"><input class="dz-input" data-gf="metin-tr" value="${esc(g.metin&&g.metin.tr)}" placeholder="Başlık (TR) — örn. Look fotoğrafları"><input class="dz-input" data-gf="metin-en" value="${esc(g.metin&&g.metin.en)}" placeholder="Heading (EN) — e.g. Look photos"></div>
       </div>`;}
+    if(g.tip==='video')return `<div class="dz-gitem2" data-k="${k}">
+        <div class="ust"><img class="dz-mini-thumb" src="${esc(g.poster||'')}" alt=""><span class="etiket">VİDEO</span><button data-mov="${k}" data-yon="-1" title="Yukarı">▲</button><button data-mov="${k}" data-yon="1" title="Aşağı">▼</button><button class="sil" data-sil="${k}" title="Sil">×</button></div>
+        <div class="dz-grid"><input class="dz-input" data-gf="cap-tr" value="${esc(g.cap&&g.cap.tr)}" placeholder="Açıklama (TR)"><input class="dz-input" data-gf="cap-en" value="${esc(g.cap&&g.cap.en)}" placeholder="Caption (EN)"></div>
+      </div>`;
     const idx=++fi;
     return `<div class="dz-gitem2" data-k="${k}">
       <div class="ust"><img class="dz-mini-thumb" src="${esc(g.src||'')}" alt="" onerror="this.onerror=null;this.src=bulunamadiURL();this.title='Bu görsel bulunamadı — path/dosya adını kontrol et'"><span class="etiket">GÖRSEL #${idx}</span><button data-mov="${k}" data-yon="-1" title="Yukarı">▲</button><button data-mov="${k}" data-yon="1" title="Aşağı">▼</button><button class="sil" data-sil="${k}" title="Sil">×</button></div>
@@ -598,7 +602,8 @@ document.getElementById('dz-bio-en').addEventListener('input',e=>{CV.bio.en=e.ta
 function dz_skillsGuncelle(){
   const tr=document.getElementById('dz-skills-tr').value.split(',').map(x=>x.trim()).filter(Boolean);
   const en=document.getElementById('dz-skills-en').value.split(',').map(x=>x.trim());
-  CV.skills=tr.map((t,i)=>({tr:t,en:(en[i]&&en[i].trim())||t}));
+  /* grup başlığı yetenekle birlikte korunur */
+  const eski=CV.skills;CV.skills=tr.map((t,i)=>{const o=eski.find(x=>x.tr===t)||(tr.length===eski.length?eski[i]:null);return {tr:t,en:(en[i]&&en[i].trim())||t,...(o&&o.grup?{grup:o.grup}:{})};});
   cvDoldur();seoIcerikDoldur();
 }
 document.getElementById('dz-skills-tr').addEventListener('input',dz_skillsGuncelle);

@@ -90,8 +90,10 @@ body.kapakta #logo{opacity:0;pointer-events:none}
 #hk-bio{margin-top:clamp(30px,4vw,60px);max-width:26em;font-family:var(--baslik);font-size:clamp(1.65rem,3.3vw,3.3rem);line-height:1.2;letter-spacing:-.015em;text-wrap:pretty}
 .hk-iki{display:grid;grid-template-columns:4fr 7fr;gap:56px clamp(28px,6vw,100px);margin-top:clamp(60px,8vw,120px)}
 .hk-iki h3{font-size:1.9rem;letter-spacing:-.01em;padding-bottom:14px;border-bottom:1px solid var(--murekkep)}
-#hk-skills{list-style:none;columns:1;column-gap:24px;margin-top:14px}
-#hk-skills li{padding:6px 0;break-inside:avoid}
+.yt-grup{padding:22px 0;border-bottom:1px solid var(--hat)}
+.yt-grup h4{font-size:1rem;font-weight:400;color:var(--soluk);margin-bottom:8px}
+.yt-grup ul{list-style:none}
+.yt-grup li{padding:3px 0;font-size:1.08rem;text-wrap:pretty}
 .hk-satir{display:grid;grid-template-columns:170px 1fr;gap:6px 24px;padding:26px 0;border-bottom:1px solid var(--hat)}
 .hk-satir h4{font-size:1.2rem;font-weight:500;line-height:1.35;margin-bottom:8px}.hk-satir p{white-space:pre-line;max-width:62ch;text-wrap:pretty}.hk-satir p,.hk-satir .yil{color:var(--soluk)}
 #hk-belgeler{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
@@ -133,6 +135,10 @@ footer a{margin-left:auto;text-underline-offset:5px;text-decoration-thickness:1p
 .d-akis h2{margin:32px 0 10px}
 .d-akis button{display:block;width:100%;cursor:zoom-in}
 .d-akis img{width:100%;height:auto;background-size:cover}
+.d-video{position:relative}.d-video video{display:block;width:100%;height:auto;background:var(--hat)}
+.d-akis .vd{position:absolute;left:12px;top:12px;width:48px;height:48px;background:var(--murekkep);cursor:pointer}
+.vd::before{content:'';position:absolute;left:18px;top:15px;border:solid transparent;border-width:9px 0 9px 15px;border-left-color:#fff}
+.vd.oynuyor::before{left:17px;top:16px;width:14px;height:16px;border:solid #fff;border-width:0 5px;box-sizing:border-box}
 .d-akis figcaption{color:var(--soluk);font-size:15px;margin-top:8px}
 #d-sonraki{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-top:clamp(60px,8vw,130px);background:var(--murekkep);color:#fff;text-decoration:none}
 .d-ust+#d-sonraki{margin-top:0}
@@ -155,6 +161,7 @@ footer a{margin-left:auto;text-underline-offset:5px;text-decoration-thickness:1p
 #muze canvas{display:block;touch-action:none;cursor:grab}
 #yukleme{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:1.2rem;background:var(--kagit);text-align:center;padding:24px}
 #muze-cik{position:absolute;left:var(--kenar);top:calc(16px + env(safe-area-inset-top))}
+#muze-ses{position:absolute;right:var(--kenar);top:calc(16px + env(safe-area-inset-top))}
 #muze-alt{position:absolute;left:var(--kenar);right:var(--kenar);bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:stretch;gap:10px;justify-content:space-between;pointer-events:none}
 #muze-alt>*{pointer-events:auto}
 #muze-kunye{background:var(--kagit);padding:14px 20px;display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;min-height:58px}
@@ -197,6 +204,6 @@ footer a{margin-left:auto;text-underline-offset:5px;text-decoration-thickness:1p
 @media(min-width:821px){#kapak h1{white-space:nowrap}#kapak p{max-width:22ch}}
 @media(max-width:350px){#ust #logo{white-space:normal;line-height:1.1}#ana-menu{gap:8px}#dil-sec button{min-width:20px}}
 @media(max-width:820px){.si-yazi h3,.sayfa-is.c .si-yazi h3{font-size:min(13vw,4.4rem)}#d-baslik,#hakkimda h2,#iletisim h2{font-size:min(13.4vw,5rem)}#d-sonraki b{font-size:min(12vw,4rem)}}
-@media(max-width:820px){#hk-skills{columns:2}.hk-satir{grid-template-columns:1fr}}
+@media(max-width:820px){.yt-grup{display:grid;grid-template-columns:minmax(96px,1fr) 2.4fr;gap:6px 20px}.hk-satir{grid-template-columns:1fr}}
 @media(max-width:480px){#ust #logo{white-space:normal;line-height:1.1}#ana-menu{gap:12px}#muze-kunye i{display:none}}
 @media(max-width:350px){#ana-menu{gap:8px}#ana-menu a{font-size:13.5px}}
