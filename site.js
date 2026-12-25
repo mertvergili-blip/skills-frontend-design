@@ -171,11 +171,17 @@ document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||i
 /* ===== Ev sayfası ===== */
 function bagla(kok){kok.querySelectorAll('[data-eser]').forEach(a=>a.addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();git({tip:'eser',i:+a.dataset.eser},'push');}));}
 const yeniSekme=e=>e.metaKey||e.ctrlKey||e.shiftKey||e.button>0;
-/* Kapak: ilk koleksiyonun kapak fotoğrafı, yoksa siyah saten */
+/* Kapak: Until It Passes'in 3B modelleri (kapak.js). Durağan görsel hemen gelir, modeller inince yerini alır */
 function kapakDoldur(){
-  const k=KOLEKSIYONLAR[0],v=k&&k.kapak&&k.kapak.trim();
-  const im=resimEtiketi(v||new URL('assets/kumas/kapak.jpg',document.baseURI).href,v?k.kapakB:{},{oncelik:true,sizes:'100vw'});
-  if($('kapak-gorsel').dataset.k!==im){$('kapak-gorsel').dataset.k=im;$('kapak-gorsel').innerHTML=im;const g=$('kapak-gorsel').querySelector('img');if(v&&k.kapakB&&k.kapakB.yer)g.style.objectPosition=k.kapakB.yer;}
+  const el=$('kapak-gorsel'),i=TASARIMLAR.findIndex(t=>t.slug==='until-it-passes'),b=$('kapak-bag');
+  el.querySelector('img').alt=T('kapakAlt');
+  b.hidden=i<0;if(i>=0){b.href=tasarimUrl(i);b.dataset.eser=i;}
+  if(el.dataset.basladi)return;el.dataset.basladi=1;
+  b.addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();git({tip:'eser',i:+b.dataset.eser},'push');});
+  const bas=()=>betikYukle('kapak.js?v=1').then(()=>KAPAK.kur(el)).catch(()=>{});
+  if(navigator.connection&&navigator.connection.saveData)return;
+  const sonra=()=>window.requestIdleCallback?requestIdleCallback(bas,{timeout:1500}):setTimeout(bas,200);
+  document.readyState==='complete'?sonra():addEventListener('load',sonra,{once:true});
 }
 function indexDoldur(){
   let n=0;
@@ -542,7 +548,7 @@ document.querySelectorAll('#dil-sec button').forEach(b=>b.addEventListener('clic
 }catch(e){}})();
 let _panelSoz=null;
 $('duzenle-btn').addEventListener('click',()=>{
-  if(!_panelSoz)_panelSoz=betikYukle('panel.js?v=7');
+  if(!_panelSoz)_panelSoz=betikYukle('panel.js?v=8');
   _panelSoz.then(()=>PANEL.ac()).catch(()=>{_panelSoz=null;toast('Panel yüklenemedi','hata');});});
 
 dilUygula();ustGuncelle();kanonikKur();analitikYukle();

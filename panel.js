@@ -497,7 +497,7 @@ function dz_koleksiyonDoldur(){
         <textarea class="dz-area" data-kf="not-tr" placeholder="Koleksiyon notu (TR)">${esc(k.not.tr)}</textarea>
         <textarea class="dz-area" data-kf="not-en" placeholder="Collection note (EN)">${esc(k.not.en)}</textarea>
       </div>
-      <label class="dz-not" style="display:block;margin-top:12px">${i===0?'<b>Sitenin açılış fotoğrafı</b> (tam ekran, güçlü tek kare)':'Koleksiyon kapak fotoğrafı'}
+      <label class="dz-not" style="display:block;margin-top:12px">Koleksiyon kapak fotoğrafı
       <input class="dz-input" data-kf="kapak" value="${esc(k.kapak||'')}" placeholder="Fotoğraf yolu veya https://..." style="margin-top:6px"></label>
       <button class="dz-ekle" type="button" data-kol-yukle="${i}">⬆ Fotoğraf yükle</button><div class="dz-yukle-durum" data-kol-durum="${i}"></div>
     </div>`).join('')||'<span class="dz-not">Koleksiyon yok. Tasarım eklendiğinde sezonundan otomatik oluşur.</span>';

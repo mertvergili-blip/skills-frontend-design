@@ -6,7 +6,7 @@
   İçerik aşağıdaki "İÇERİK" bölümünde. Düzenlemek için siteyi bir kez
   ?duzenle=mert2026 ile aç: üst çubukta ✎ çıkar ve o cihazda kalır.
   stil.css: görünüm · site.js: uygulama · assets/kumas: fotoğraf gelene kadar kumaş görselleri
-  muze.js: 3B salon (girilince iner) · panel.js: düzenleme paneli (✎ ile iner)
+  kapak.js: kapaktaki 3B görünümler (assets/kapak) · muze.js: 3B salon (girilince iner) · panel.js: düzenleme paneli (✎ ile iner)
 -->
 <meta charset="utf-8" />
 <!-- Temiz URL'lerde (/works/<slug>/) göreli yollar sayfa yoluna göre çözülmesin:
@@ -44,7 +44,7 @@
 </script>
 <script type="application/ld+json" id="ld-works"></script>
 <link rel="preload" href="assets/fonts/bodoni-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="stil.css?v=7" />
+<link rel="stylesheet" href="stil.css?v=8" />
 </head>
 <body>
 <a class="atla" href="#icerik" data-i18n="icerigeGec">İçeriğe geç</a>
@@ -63,8 +63,8 @@
 <main id="icerik" tabindex="-1" style="outline:none">
 <div id="ev">
   <section id="kapak">
-    <div id="kapak-gorsel"></div>
-    <div id="kapak-yazi"><h1>Mert Vergili</h1><p data-i18n="altSatir">Moda tasarım öğrencisi, İzmir. Kalıp, drape ve görsel yönetim.</p></div>
+    <div id="kapak-gorsel"><picture><source media="(max-width:820px)" srcset="assets/kapak/dik.webp?v=1" /><img src="assets/kapak/yatay.webp?v=1" width="1880" height="824" fetchpriority="high" alt="Until It Passes koleksiyonunun dört görünümü" /></picture></div>
+    <div id="kapak-yazi"><h1>Mert Vergili</h1><div><p data-i18n="altSatir">Moda tasarım öğrencisi, İzmir. Kalıp, drape ve görsel yönetim.</p><a id="kapak-bag" href="works/until-it-passes/" data-i18n="kapakBag">Son koleksiyon: Until It Passes</a></div></div>
   </section>
 
   <section id="index" aria-label="İşler"></section>
@@ -153,7 +153,7 @@ let CV={
   siteKok:"", analitik:{sistem:"goatcounter",kod:"mertvergili"}, // siteKok: domain aktifleşince "https://mertvergili.com" · analitik kod 'mertvergili' → https://mertvergili.goatcounter.com/count (panelden değiştirilebilir, boşsa yüklenmez)
 };
 const DIL={
-  tr:{icerigeGec:"İçeriğe geç",isler:"İşler",hakkimda:"Hakkımda",iletisim:"İletişim",muze:"Müze",muzeGir:"Müzeye gir",muzeTanit:"Tasarımları 3B galeride, manken üzerinde gez.",
+  tr:{icerigeGec:"İçeriğe geç",kapakBag:"Son koleksiyon: Until It Passes",kapakAlt:"Until It Passes koleksiyonunun dört görünümü, 3B",isler:"İşler",hakkimda:"Hakkımda",iletisim:"İletişim",muze:"Müze",muzeGir:"Müzeye gir",muzeTanit:"Tasarımları 3B galeride, manken üzerinde gez.",
     altSatir:"Moda tasarım öğrencisi, İzmir. Kalıp, drape ve görsel yönetim.",
     muzeYukle:"Salon hazırlanıyor…",muzeCik:"Müzeden çık",sesAc:"Sesi aç",sesKapat:"Sesi kapat",oynat:"Videoyu oynat",durdur:"Videoyu durdur",muzeIpucu:"Sürükleyerek bak, bir tasarıma tıkla",muzeCevir:"Sürükleyerek çevir",halCanta:"Kapüşonu çanta yap",halBaslik:"Çantayı kapüşon yap",iseGit:"Tasarımı incele",
     yetenekler:"Yetenekler",deneyim:"Deneyim ve eğitim",pdf:"CV'yi indir",portfolyo:"Portfolyoyu indir",
@@ -161,7 +161,7 @@ const DIL={
     foto:"Fotoğraf",model:"Model",stil:"Stil",diger:"Ekip",
     adPlace:"Adın (isteğe bağlı)",epostaPlace:"E-postan (yanıt için)",mesajPlace:"Mesajın",gonder:"Mesajı gönder",gonderMail:"E-posta ile gönder",gonderiliyor:"Gönderiliyor…",formOk:"Mesajın ulaştı. En kısa sürede dönerim.",formMail:"E-posta uygulaman açılıyor…",formHata:"Göndermek için bir mesaj yaz.",formHataNet:"Mesaj gönderilemedi. Tekrar dene ya da doğrudan e-posta yaz.",epostaGecersiz:"E-posta adresi eksik görünüyor. Düzelt ya da alanı boş bırak.",
     kapat:"Kapat",onceki:"Önceki",sonraki:"Sonraki"},
-  en:{icerigeGec:"Skip to content",isler:"Work",hakkimda:"About",iletisim:"Contact",muze:"Museum",muzeGir:"Enter the museum",muzeTanit:"Walk through the designs on dress forms in a 3D gallery.",
+  en:{icerigeGec:"Skip to content",kapakBag:"Latest collection: Until It Passes",kapakAlt:"The four looks of the Until It Passes collection, in 3D",isler:"Work",hakkimda:"About",iletisim:"Contact",muze:"Museum",muzeGir:"Enter the museum",muzeTanit:"Walk through the designs on dress forms in a 3D gallery.",
     altSatir:"Fashion design student, Izmir. Patternmaking, draping and art direction.",
     muzeYukle:"Preparing the room…",muzeCik:"Leave the museum",sesAc:"Sound on",sesKapat:"Sound off",oynat:"Play video",durdur:"Pause video",muzeIpucu:"Drag to look, click a design",muzeCevir:"Drag to turn it",halCanta:"Turn the hood into a bag",halBaslik:"Turn the bag into a hood",iseGit:"View this design",
     yetenekler:"Skills",deneyim:"Experience and education",pdf:"Download CV",portfolyo:"Download portfolio",
@@ -170,9 +170,9 @@ const DIL={
     adPlace:"Your name (optional)",epostaPlace:"Your email (for a reply)",mesajPlace:"Your message",gonder:"Send message",gonderMail:"Send via email",gonderiliyor:"Sending…",formOk:"Your message arrived. I'll reply soon.",formMail:"Opening your email app…",formHata:"Write a message to send.",formHataNet:"The message wasn't sent. Try again or email me directly.",epostaGecersiz:"That email looks incomplete. Fix it or leave the field empty.",
     kapat:"Close",onceki:"Previous",sonraki:"Next"}
 };
-let SITE_SURUM=1798152000000; // yayın damgası: bundan eski yerel taslaklar yedeğe alınır
+let SITE_SURUM=1798157336803; // yayın damgası: bundan eski yerel taslaklar yedeğe alınır
 /* ===================== ★ İÇERİK SONU ★ ===================== */
 </script>
-<script src="site.js?v=15"></script>
+<script src="site.js?v=16"></script>
 </body>
 </html>
