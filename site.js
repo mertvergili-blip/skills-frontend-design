@@ -213,7 +213,7 @@ function doldurDetay(i){
   const kunye=[[T('sezon'),d.sezon],...(kol&&kol!==d.sezon?[[T('koleksiyon'),kol]]:[]),[T('kumasLabel'),cev(d.kumas)],...['foto','model','stil','diger'].map(a=>[T(a),(kr[a]||'').trim()])].filter(x=>x[1]);
   const j=(i+1)%TASARIMLAR.length,s=TASARIMLAR[j],foto=akisFotolari(d);let fi=0;
   const akis=(d.galeri||[]).map(g=>{
-    if(g.tip==='baslik'){const m=cev(g.metin).trim();return m?`<h2>${esc(m)}</h2>`:'';}
+    if(g.tip==='baslik'){const m=cev(g.metin).trim();return m?`<h2 id="${esc(slugYap(m))}">${esc(m)}</h2>`:'';}
     if(!g.src||!g.src.trim())return '';
     if(g.tip==='video'){const c=cev(g.cap).trim(),ad=c||cev(d.baslik);
       return `<figure class="d-video${g.genis?' genis':''}"><video src="${esc(new URL(g.src.trim(),document.baseURI).href)}" poster="${esc(new URL(g.poster||'',document.baseURI).href)}" width="${+g.w||720}" height="${+g.h||1280}" aria-label="${esc(ad)}" muted loop playsinline preload="none"></video><button type="button" class="vd" aria-label="${T('oynat')}"></button>${c?`<figcaption>${esc(c)}</figcaption>`:''}</figure>`;}
@@ -464,7 +464,7 @@ function rotaUrl(h){
 }
 history.scrollRestoration='manual';
 function git(h,gecmis,kaydir){
-  if(h.tip==='eser'){const i=h.i!=null?h.i:slugIndeksi(h.slug);h=(i<0||i>=TASARIMLAR.length)?{tip:'kok'}:{tip:'eser',i};}
+  if(h.tip==='eser'){const i=h.i!=null?h.i:slugIndeksi(h.slug);h=(i<0||i>=TASARIMLAR.length)?{tip:'kok'}:{tip:'eser',i,capa:h.capa};}
   if(h.tip==='sayfa'&&!['index','hakkimda','iletisim'].includes(h.id))h={tip:'kok'};
   if(h.tip==='koleksiyon'&&!koleksiyon(h.id))h={tip:'kok'};
   if(gecmis==='push'){
@@ -475,10 +475,11 @@ function git(h,gecmis,kaydir){
   muzeKapat();
   const evde=h.tip!=='eser';
   if(onceki==='ev'&&!evde)_evKaydir=scrollY;
-  $('ev').hidden=!evde;$('detay').hidden=evde;
+  $('ev').hidden=!evde;$('detay').hidden=evde;if(evde&&typeof EK!=='undefined')EK.olc();
   document.documentElement.classList.toggle('yumusak',evde&&onceki==='ev'&&gecmis==='push');
   if(!evde){
     mod='eser';aktifEser=h.i;doldurDetay(h.i);ustGuncelle();scrollTo(0,kaydir||0);menuAktif('index');
+    if(h.capa){const c=$('detay').querySelector('#'+CSS.escape(h.capa));if(c)c.scrollIntoView();}
     if(gecmis==='push')$('detay').focus({preventScroll:true});izleTasarim(tasarimSlug(h.i));return;
   }
   mod='ev';aktifEser=-1;baslikVarsayilan();ustGuncelle();
@@ -494,8 +495,8 @@ function menuAktif(id){document.querySelectorAll('#ana-menu a').forEach(a=>a.dat
 document.querySelectorAll('[data-git]').forEach(a=>a.addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();
   const g=a.dataset.git;git(g==='kok'||g==='muze'?{tip:g}:{tip:'sayfa',id:g},'push');}));
 /* kaydırdıkça menüde bulunulan bölümü göster */
-const _gozcu=new IntersectionObserver(es=>{if(mod!=='ev')return;es.forEach(e=>{if(e.isIntersecting)menuAktif(({index:'index',galeri:'muze',hakkimda:'hakkimda',iletisim:'iletisim'})[e.target.id]||'');});},{rootMargin:'-45% 0px -50% 0px'});
-['kapak','index','galeri','hakkimda','iletisim'].forEach(id=>_gozcu.observe($(id)));
+const _gozcu=new IntersectionObserver(es=>{if(mod!=='ev')return;es.forEach(e=>{if(e.isIntersecting)menuAktif(({index:'index',defter:'index',galeri:'muze',hakkimda:'hakkimda',iletisim:'iletisim'})[e.target.id]||'');});},{rootMargin:'-45% 0px -50% 0px'});
+['kapak','podyum','index','defter','galeri','hakkimda','iletisim'].forEach(id=>_gozcu.observe($(id)));
 /* üst çubuk kapağın üstünde saydam */
 function ustGuncelle(){document.body.classList.toggle('kapakta',mod!=='eser'&&scrollY<$('kapak').offsetHeight-80);}
 addEventListener('scroll',ustGuncelle,{passive:true});addEventListener('resize',ustGuncelle);
@@ -533,6 +534,7 @@ function dilUygula(){
   document.querySelectorAll('#dil-sec button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dil===dil));
   galeriListesi();cvDoldur();formNotGuncelle();ldYapilandirilmisVeri();
   if(mod==='eser')doldurDetay(aktifEser);else baslikVarsayilan();
+  if(typeof EK!=='undefined')EK.dil();
 }
 document.querySelectorAll('#dil-sec button').forEach(b=>b.addEventListener('click',()=>{
   dil=b.dataset.dil;try{localStorage.setItem(DIL_ANAHTAR,dil);}catch(e){}dilUygula();if(MUZE.hazir)MUZE.yenile();}));
