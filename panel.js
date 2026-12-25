@@ -793,7 +793,7 @@ function st_eserSayfa(d,i){
   const foto=(d.galeri||[]).filter(g=>g.tip==='foto'&&g.src&&g.src.trim());
   const ld=JSON.stringify({"@context":"https://schema.org","@type":"CreativeWork",
     name:ad,headline:ad+' — '+donem(d),description:ozet.slice(0,300),genre:'Fashion design',
-    inLanguage:'tr',material:d.kumas.tr||'',image:kapak||(st_kok()+'og-cover.jpg'),url,
+    inLanguage:'tr',material:d.kumas.tr||'',image:kapak||st_kumasUrl(i),url,
     creator:{"@type":"Person",name:CV.ad.tr,jobTitle:'Fashion Design Student',url:st_kok()}});
   let g='';
   g+=`<div class="sezon">${st_esc(donem(d))}</div>`;
@@ -827,7 +827,7 @@ function st_eserSayfa(d,i){
   return {path:'works/'+slug+'/index.html',content:st_kabuk({
     baslik:ad+' — '+donem(d)+' · '+CV.ad.tr,
     aciklama:ozet||(ad+' — '+donem(d)+', '+(d.kumas.tr||'')+'. '+CV.ad.tr+', fashion design student, Izmir.'),
-    url,gorsel:kapak,ogTip:'article',ld,govde:g})};
+    url,gorsel:kapak||st_kumasUrl(i),ogTip:'article',ld,govde:g})};
 }
 
 /* Tüm tasarımlar dizini */
@@ -845,7 +845,7 @@ function st_worksSayfa(){
     g+='</div>';});
   return {path:'works/index.html',content:st_kabuk({
     baslik:'Tasarımlar — '+CV.ad.tr+' · Fashion Design Student, Izmir',
-    aciklama:'Mert Vergili — patternmaking ve drape odaklı tasarım arşivi. '+TASARIMLAR.length+' parça.',
+    aciklama:'Mert Vergili — kalıp ve drape odaklı tasarım arşivi. '+TASARIMLAR.length+' parça.',
     url:st_kok()+'works/',govde:g})};
 }
 

@@ -255,7 +255,7 @@ function ogGuncelle(d,i){const t=cev(d.baslik)+' — '+cev(CV.ad);document.title
   ogSet('og:title',t,'property');ogSet('twitter:title',t,'name');
   ogSet('og:description',d.konsept[dil]||'','property');ogSet('twitter:description',d.konsept[dil]||'','name');
   ogSet('og:url',tasarimUrl(i),'property');
-  const k=kapakUrl(d,i);
+  let k=kapakUrl(d,i);if(!kapakVar(d))k=yerTutucu(i);
   const abs=(k&&!k.startsWith('data:'))?(k.startsWith('http')?k:(siteTabani()+k.replace(/^\.?\//,''))):(siteTabani()+'og-cover.jpg');
   ogSet('og:image',abs,'property');ogSet('twitter:image',abs,'name');}
 function toast(msg,tip){try{const k=document.getElementById('toast-katman');if(!k)return;
@@ -544,7 +544,7 @@ document.querySelectorAll('#dil-sec button').forEach(b=>b.addEventListener('clic
 }catch(e){}})();
 let _panelSoz=null;
 $('duzenle-btn').addEventListener('click',()=>{
-  if(!_panelSoz)_panelSoz=betikYukle('panel.js?v=8');
+  if(!_panelSoz)_panelSoz=betikYukle('panel.js?v=9');
   _panelSoz.then(()=>PANEL.ac()).catch(()=>{_panelSoz=null;toast('Panel yüklenemedi','hata');});});
 
 dilUygula();ustGuncelle();kanonikKur();analitikYukle();
