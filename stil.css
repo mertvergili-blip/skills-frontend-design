@@ -34,24 +34,22 @@ h2{font-size:clamp(3rem,6.6vw,6.6rem);line-height:.96;letter-spacing:-.03em}
 #dil-sec button{min-width:30px;min-height:40px;font-size:15px}
 #dil-sec button[aria-pressed=true]{display:none}
 #duzenle-btn{display:none;width:36px;height:36px;border:1px solid currentColor}
-body.kapakta #ust{background:transparent;color:#111}
+body.kapakta #ust{background:transparent;color:#fff}
 body.kapakta #logo{opacity:0;pointer-events:none}
 
 /* kapak */
-#kapak{position:relative;height:100svh;min-height:520px;margin-top:calc(-66px - env(safe-area-inset-top));background:linear-gradient(#e3e2e0,#d3d2d0 62%,#c6c5c3 74%,#d2d1cf);color:#111;overflow:hidden;display:flex;flex-direction:column}
-#kapak-gorsel{position:relative;flex:1;min-height:0;margin-top:calc(70px + env(safe-area-inset-top));cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-#kapak-gorsel:active{cursor:grabbing}
-#kapak-gorsel img,#kapak-gorsel canvas{position:absolute;inset:0;width:100%;height:100%}
-#kapak-gorsel img{object-fit:contain;object-position:50% 100%;pointer-events:none}
-#kapak-gorsel.hazir img{visibility:hidden}
-#kapak-yazi{position:relative;z-index:1;margin:clamp(6px,1.4vh,18px) var(--kenar) clamp(16px,2.2vw,34px);display:flex;align-items:end;justify-content:space-between;gap:14px 40px}
-#kapak h1{font-size:clamp(5.4rem,min(13.4vw,27vh),20rem);line-height:.86;letter-spacing:-.045em;margin-left:-.03em;padding-bottom:.12em}
+#kapak{position:relative;height:100svh;min-height:520px;margin-top:calc(-66px - env(safe-area-inset-top));background:#161616;color:#fff;overflow:hidden}
+#kapak-gorsel,#kapak-gorsel picture,#kapak-gorsel img{position:absolute;inset:0;width:100%;height:100%}
+#kapak-gorsel img{object-fit:cover;object-position:50% 25%}
+#kapak::after{content:"";position:absolute;inset:0;background:linear-gradient(#0006,#0000 22%,#0000 48%,#0009)}
+#kapak-yazi{position:absolute;z-index:1;left:var(--kenar);right:var(--kenar);bottom:clamp(24px,3.4vw,50px);display:flex;align-items:end;justify-content:space-between;gap:14px 40px}
+#kapak h1{font-size:clamp(5rem,11vw,16rem);line-height:.86;letter-spacing:-.045em;margin-left:-.03em;padding-bottom:.12em}
 #kapak p{max-width:25ch;line-height:1.4}
 #kapak-yazi>div{flex:none;padding-bottom:1.1vw}
 #kapak-bag{display:inline-block;margin-top:8px;padding:6px 0;text-underline-offset:5px;text-decoration-thickness:1px}
 @media (prefers-reduced-motion:no-preference){
-  #kapak-gorsel{animation:nefes 1.6s var(--cik) both}
-  @keyframes nefes{from{transform:translateY(14px);opacity:0}}
+  #kapak-gorsel{animation:nefes 2.4s var(--cik) both}
+  @keyframes nefes{from{transform:scale(1.07);opacity:.3}}
 }
 
 /* işler: dergi sayfaları */
@@ -189,7 +187,8 @@ footer a{margin-left:auto;text-underline-offset:5px;text-decoration-thickness:1p
   #dil-sec button{min-width:24px}
   body.kapakta #logo{display:none}body.kapakta #ana-menu{margin-right:auto}
   #kapak-yazi{display:block}#kapak-yazi>div{padding-bottom:0}
-  #kapak-gorsel img{object-fit:cover;object-position:50% 50%}
+  #kapak-gorsel img{object-position:56% 0}
+  #kapak::after{background:linear-gradient(#0006,#0000 20%,#0000 42%,#000b)}
   #kapak h1{font-size:min(24vw,16vh,11rem);line-height:.84;padding-bottom:.24em}
   #kapak p{margin-top:8px;max-width:30ch}
   .sayfa-is,.sayfa-is.c,.hk-iki,#iletisim,.d-ust,.d-metin,#d-sonraki{grid-template-columns:minmax(0,1fr)}

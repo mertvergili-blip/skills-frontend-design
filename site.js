@@ -171,17 +171,13 @@ document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||i
 /* ===== Ev sayfası ===== */
 function bagla(kok){kok.querySelectorAll('[data-eser]').forEach(a=>a.addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();git({tip:'eser',i:+a.dataset.eser},'push');}));}
 const yeniSekme=e=>e.metaKey||e.ctrlKey||e.shiftKey||e.button>0;
-/* Kapak: Until It Passes'in 3B modelleri (kapak.js). Durağan görsel hemen gelir, modeller inince yerini alır */
+/* Kapak: fotoğraf index.html'de; burada yalnız dil ve koleksiyon bağlantısı */
 function kapakDoldur(){
-  const el=$('kapak-gorsel'),i=TASARIMLAR.findIndex(t=>t.slug==='until-it-passes'),b=$('kapak-bag');
-  el.querySelector('img').alt=T('kapakAlt');
+  const i=TASARIMLAR.findIndex(t=>t.slug==='until-it-passes'),b=$('kapak-bag');
+  $('kapak-gorsel').querySelector('img').alt=T('kapakAlt');
   b.hidden=i<0;if(i>=0){b.href=tasarimUrl(i);b.dataset.eser=i;}
-  if(el.dataset.basladi)return;el.dataset.basladi=1;
+  if(b.dataset.bagli)return;b.dataset.bagli=1;
   b.addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();git({tip:'eser',i:+b.dataset.eser},'push');});
-  const bas=()=>betikYukle('kapak.js?v=1').then(()=>KAPAK.kur(el)).catch(()=>{});
-  if(navigator.connection&&navigator.connection.saveData)return;
-  const sonra=()=>window.requestIdleCallback?requestIdleCallback(bas,{timeout:1500}):setTimeout(bas,200);
-  document.readyState==='complete'?sonra():addEventListener('load',sonra,{once:true});
 }
 function indexDoldur(){
   let n=0;
