@@ -39,7 +39,7 @@
   if(!azHareket&&'IntersectionObserver'in window){
     const goz=new IntersectionObserver(l=>{let n=0;l.forEach(q=>{if(!q.isIntersecting&&q.boundingClientRect.top>0)return;const e=q.target;goz.unobserve(e);
       if(q.isIntersecting){e.style.setProperty('--g',Math.min(n++,3)*80+'ms');e.classList.add('acildi');}else e.classList.remove('bekler');});},{rootMargin:'0px 0px -7% 0px'});
-    const bak=()=>document.querySelectorAll('#index h3,#hakkimda h2,#iletisim h2,.d-metin h2,.d-akis h2,#looklar b,#d-sonraki b,.d-akis figure:not(.d-video)').forEach(e=>{if(e.dataset.ek)return;e.dataset.ek=1;
+    const bak=()=>document.querySelectorAll('#index h3,#hakkimda h2,#iletisim h2,.d-metin h2,.d-akis h2,#d-sonraki b,.d-akis figure:not(.d-video)').forEach(e=>{if(e.dataset.ek)return;e.dataset.ek=1;
       e.classList.add(e.tagName==='FIGURE'?'ek-foto':'ek-yazi','bekler');goz.observe(e);});
     /* bağlantıyla gelinen ya da sekmeyle odaklanan öğe beklemeden görünür */
     document.addEventListener('focusin',o=>{const f=o.target.closest&&o.target.closest('.bekler');if(f)f.classList.add('acildi');});
