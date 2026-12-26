@@ -727,6 +727,7 @@ function st_kabuk(o){
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<script src="${st_kok()}gir.js"><\/script>
 <title>${st_esc(o.baslik)}</title>
 <meta name="description" content="${st_esc(o.aciklama)}" />
 <meta name="theme-color" content="#F3F3F2" />
@@ -901,10 +902,18 @@ function st_contactSayfa(){
     url:st_kok()+'contact/',govde:g})};
 }
 
+/* Müze: 3B salon uygulamada açılır, bu sayfa önizleme ve arama içindir */
+function st_muzeSayfa(){
+  return {path:'museum/index.html',content:st_kabuk({
+    baslik:'3B Müze — '+CV.ad.tr,
+    aciklama:DIL.tr.muzeTanit,url:st_kok()+'museum/',gorsel:st_kok()+'assets/salon/tanitim.jpg',
+    govde:`<h1>${st_esc(DIL.tr.muze)}</h1><p class="ozet">${st_esc(DIL.tr.muzeTanit)}</p><a href="${st_kok()}?sayfa=muze"><img class="kapak" src="${st_kok()}assets/salon/tanitim.jpg" width="1920" height="1080" alt="" /></a>`})};
+}
+
 function st_sitemap(){
   const bugun=new Date().toISOString().slice(0,10);
   const gir=(u,p)=>`  <url>\n    <loc>${u}</loc>\n    <lastmod>${bugun}</lastmod>\n    <priority>${p}</priority>\n  </url>`;
-  const satir=[gir(st_kok(),'1.0'),gir(st_kok()+'works/','0.9'),gir(st_kok()+'about/','0.7'),gir(st_kok()+'contact/','0.6')]
+  const satir=[gir(st_kok(),'1.0'),gir(st_kok()+'works/','0.9'),gir(st_kok()+'museum/','0.9'),gir(st_kok()+'about/','0.7'),gir(st_kok()+'contact/','0.6')]
     .concat(KOLEKSIYONLAR.map(k=>gir(st_kok()+'collections/'+encodeURIComponent(k.id)+'/','0.85')))
     .concat(TASARIMLAR.map((d,i)=>gir(st_kok()+'works/'+encodeURIComponent(d.slug||('design-'+(i+1)))+'/','0.8')));
   return {path:'sitemap.xml',content:'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+satir.join('\n')+'\n</urlset>\n'};
@@ -912,10 +921,11 @@ function st_sitemap(){
 
 /* Yayınlanacak tüm dosyalar */
 function st_tumDosyalar(indexHtml){
-  return [{path:'index.html',content:indexHtml}]
+  const eski=dil;dil='tr'; // sabit sayfalar Türkçedir, panel hangi dilde açık olursa olsun
+  try{return [{path:'index.html',content:indexHtml}]
     .concat(TASARIMLAR.map((d,i)=>st_eserSayfa(d,i)))
     .concat(KOLEKSIYONLAR.map(k=>st_koleksiyonSayfa(k)))
-    .concat([st_worksSayfa(),st_aboutSayfa(),st_contactSayfa(),st_sitemap()]);
+    .concat([st_worksSayfa(),st_aboutSayfa(),st_contactSayfa(),st_muzeSayfa(),st_sitemap()]);}finally{dil=eski;}
 }
 
 /* ---- Git Data API: hepsini TEK atomik commit'te gönder ---- */
