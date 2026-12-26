@@ -482,7 +482,7 @@ function gecisYap(tur,kaynak,yap,hedef){
   document.querySelectorAll('[style*="view-transition-name"]').forEach(e=>ad(e,''));
   const kapakta=document.body.classList.contains('kapakta');kok.dataset.gecis=tur;delete kok.dataset.ust;if(!ekranda(kaynak))kaynak=null;ad(kaynak,'is-foto');
   let son=null;
-  const v=document.startViewTransition(async()=>{ad(kaynak,'');yap();if(no!==_gecis)return;const e=kaynak&&hedef();if(document.body.classList.contains('kapakta')!==kapakta)kok.dataset.ust='degis';await resimBekle(e);if(no===_gecis&&ekranda(e)){son=e;ad(e,'is-foto');}});
+  const v=document.startViewTransition(async()=>{ad(kaynak,'');yap();ustGuncelle();if(no!==_gecis)return;const e=kaynak&&hedef();if(document.body.classList.contains('kapakta')!==kapakta)kok.dataset.ust='degis';await resimBekle(e);if(no===_gecis&&ekranda(e)){son=e;ad(e,'is-foto');}});
   v.ready.catch(()=>{});v.updateCallbackDone.catch(()=>{});
   v.finished.catch(()=>{}).then(()=>{if(no!==_gecis)return;ad(son,'');delete kok.dataset.gecis;delete kok.dataset.ust;});
 }
