@@ -160,6 +160,8 @@ let yer=[];
 /* İkinci salon: son koleksiyonun look'ları (PODYUM). Sıra numaraları tasarımlardan sonra gelir */
 const LKL=PODYUM.lookler.filter(l=>l.model),LYER=[0,3,1,4,2,5];
 const isler=()=>TASARIMLAR.filter(t=>t.muze!==false).length,ilkLook=()=>Math.ceil(isler()/6);
+/* müzedeki sıra, TASARIMLAR sırası değildir: muze:false olanlar atlanır */
+const eserNo=i=>TASARIMLAR.indexOf(TASARIMLAR.filter(t=>t.muze!==false)[i]);
 const lookNo=i=>i>=isler()&&i<isler()+LKL.length?i-isler():-1;
 const sayfasi=i=>lookNo(i)<0?Math.floor(i/6):ilkLook()+Math.floor(lookNo(i)/6);
 /* müze son koleksiyonun salonuyla açılır; look yoksa tasarımların salonuyla */
@@ -205,7 +207,7 @@ function eserKur(){
     /* geometri kendi kaidesinin merkezinde durur */
     g.position.set(s.x,.26,s.z);g.rotation.y=-s.s*62*Math.PI/180;g.scale.setScalar(1.14);oda.add(g);n.form=g;
     tabloKur(n,s,d,i);
-    g.userData.i=i;doku(i,kapakUrl(d,i));
+    g.userData.i=i;doku(i,kapakUrl(d,eserNo(i)));
     if(d.model)modelKur(n,d.model,s,i);
   });
   ciz();
@@ -269,7 +271,7 @@ function odaGec(sy,sonra,i){
 }
 /* Ses: hangi işin önündeyiz, ne kadar yakınız, kıyafet ne hızla dönüyor (ses.js, yalnızca açılınca) */
 let sesY=-1,sesH=0;
-function sesHava(){const m=window.MUZE_SES;if(!m)return;sesY=orb?kis((4.6-orb.d)/2.7,0,1):0;m.hava(orb&&secili>=0?lookNo(secili)>=0?PODYUM.tasarim:(TASARIMLAR[secili]||{}).slug:'',sesY);}
+function sesHava(){const m=window.MUZE_SES;if(!m)return;sesY=orb?kis((4.6-orb.d)/2.7,0,1):0;m.hava(orb&&secili>=0?lookNo(secili)>=0?PODYUM.tasarim:(TASARIMLAR[eserNo(secili)]||{}).slug:'',sesY);}
 function sesKare(){const m=window.MUZE_SES;if(!m||!m.acik)return;
   const v=orb&&!gec?Math.abs(orb.hAz-orb.az)*.16:0;if(Math.abs(v-sesH)>.002||(!v&&sesH)){sesH=v;m.hisirti(v);}
   if(orb&&Math.abs(kis((4.6-orb.d)/2.7,0,1)-sesY)>.04)sesHava();}
@@ -351,12 +353,13 @@ Object.assign(MUZE,{
   /* look(i): o sıradaki look ya da null; look(): ikinci salon var mı. oda(): ikinci salonda mıyız; oda(1) ya da oda(0): geç */
   look:i=>i==null?LKL.length>0:LKL[lookNo(i)]||null,
   oda(y){const s=ilkLook();if(y==null)return LKL.length>0&&sayfa>=s;/* dar ekranda kaideler kenarda kalır: doğrudan ilk look'un önüne gidilir */
-    if(y&&dik())gitEser(isler());else odaGec(y?s:0,()=>genel(1.2));}, /* 3B modeli olmayan proje (muze:false) listenin sonunda durur, müzede gezilmez */
+    if(y&&dik())gitEser(isler());else odaGec(y?s:0,()=>genel(1.2));}, /* 3B modeli olmayan proje (muze:false) müzede gezilmez */
   /* seçili tasarımın ikinci hâli varsa: true/false; yoksa null */
   halVar(i){const f=lookNo(i)<0&&formlar[yer[i%6]]||[],c=f.find(m=>m.userData.hal==='c');return c?c.visible:null;},
   halDegis(i){const c=!MUZE.halVar(i);(formlar[yer[i%6]]||[]).forEach(m=>{if(m.userData.hal)m.visible=(m.userData.hal==='c')===c;});ciz();return c;},
   yenile(){eserKur();if(acik)muzeKunye(secili);},
   plakaYenile(){eserKur();},
-  eserDokusu:(i,u)=>{if(i<isler())doku(i,u);}
+  eser:eserNo,
+  eserDokusu(i,u){const m=TASARIMLAR.filter(t=>t.muze!==false).indexOf(TASARIMLAR[i]);if(m>=0)doku(m,u);}
 });
 })();
