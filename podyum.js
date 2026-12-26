@@ -10,9 +10,10 @@ const PODYUM_EK=(function(){
     pod=document.createElement('section');pod.id='podyum';pod.classList.toggle('duz',duz);
     pod.style.setProperty('--n',PODYUM.lookler.length);pod.setAttribute('aria-label',cev(TASARIMLAR[i].baslik));
     pod.innerHTML=`<div id="pd-sahne"><div id="pd-yazi"><p id="pd-ad" aria-live="polite">${esc(PODYUM.lookler[0].ad)}</p><a class="dugme" id="pd-git" href="#">${T('podyumBak')}</a></div><div id="pd-figur">`+
-      PODYUM.lookler.map((l,n)=>`<a class="pd-f" href="#${slugYap(l.ad)}" data-n="${n}" aria-label="${esc(l.ad)}, ${esc(T('podyumBak'))}"><img src="${l.src}-800.webp" srcset="${l.src}-800.webp ${Math.round(l.w*800/l.h)}w, ${l.src}-1500.webp ${l.w}w" sizes="(max-width:820px) 60vw, 42vh" width="${l.w}" height="${l.h}" loading="lazy" decoding="async" draggable="false" alt="">${duz?`<span>${esc(l.ad)}</span>`:''}</a>`).join('')+'</div></div>';
+      PODYUM.lookler.map((l,n)=>`<a class="pd-f" href="#${slugYap(l.ad)}" data-n="${n}" aria-label="${esc(l.ad)}, ${esc(T('podyumBak'))}"><img src="${l.src}-800.webp" srcset="${l.src}-800.webp ${Math.round(l.w*800/l.h)}w, ${l.src}-1500.webp ${l.w}w" sizes="(max-width:820px) 60vw, 42vh" width="${l.w}" height="${l.h}" fetchpriority="low" decoding="async" draggable="false" alt="">${duz?`<span>${esc(l.ad)}</span>`:''}</a>`).join('')+'</div></div>';
     akis.before(pod);
     sahne=$('pd-sahne');ad=$('pd-ad');fig=[...$('pd-figur').children];
+    fig.forEach(a=>{const im=a.firstElementChild,g=()=>a.classList.add('geldi');if(im.complete)g();else im.addEventListener('load',g);});
     fig.forEach((a,n)=>{a.addEventListener('click',e=>{e.preventDefault();in_(n);});
       a.addEventListener('focus',()=>{if(!duz&&a.matches(':focus-visible')&&n!==on)scrollTo(0,pod.getBoundingClientRect().top+scrollY-66+n*adim());});});
     $('pd-git').addEventListener('click',e=>{e.preventDefault();in_(Math.max(0,on));});
@@ -27,7 +28,7 @@ const PODYUM_EK=(function(){
     const {g,y}=boy,dar=g<=820,son=fig.length-1;
     const ham=clamp((66-pod.getBoundingClientRect().top)/adim(),0,son),tam=Math.floor(ham),k=clamp((ham-tam-.16)/.68,0,1),p=tam+k*k*(3-2*k);
     /* tek kaçış noktalı basit perspektif: göz hizası ve kaçış noktası sabit, uzaklık d */
-    const kx=g*(dar?.95:1.02),ky=y*(dar?.4:.36),ox=g*(dar?.45:.56),oy=y*.955,h=y*(dar?.74:.89);
+    const kx=g*(dar?.95:1.02),ky=y*(dar?.4:.36),ox=g*(dar?.45:.56),oy=y*.955,h=dar?y*.74:Math.min(y*.89,g*.72);
     fig.forEach((a,n)=>{const d=n-p,s=1/(1+(dar?.62:.52)*Math.max(d,-1.2)),x=kx+(ox-kx)*s,z=ky+(oy-ky)*s;
       a.style.height=h+'px';a.style.transform=`translate(${x}px,${z}px) translate(-50%,-100%) scale(${s})`;
       a.style.zIndex=20-n;const go=clamp(1+(d+.1)*3,0,1);a.style.opacity=go;a.style.visibility=go<.02?'hidden':'';});
