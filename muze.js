@@ -203,7 +203,7 @@ function fotoKur(p){
   if(pas){const k=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:'#e6e6e4'}));k.position.z=.037;t.add(k);}
   t.add(new THREE.Mesh(new THREE.BoxGeometry(w+.06,h+.06,.07),new THREE.MeshBasicMaterial({color:'#0b0b0b'})),r);t.position.set(y.x,y.y,y.z);t.rotation.y=y.r;oda.add(t);
   p.olcu={w,h,y};const n={tablo:t,resim:r,i:p.i};duvar.push(n);
-  new THREE.TextureLoader().load(p.f.src,x=>{if(!duvar.includes(n)){x.dispose();return;}x.anisotropy=8;r.material.map=x;r.material.color.set('#ffffff');r.material.needsUpdate=true;ciz();});
+  new THREE.TextureLoader().load(p.f.src,x=>{if(!duvar.includes(n)){x.dispose();return;}x.encoding=THREE.sRGBEncoding;x.anisotropy=8;r.material.map=x;r.material.color.set('#ffffff');r.material.needsUpdate=true;ciz();});
 }
 /* Model inene kadar look'un hazır resmi kaidede durur, ziyaretçiye döner. Ölçüler look3d.js çerçevesiyle aynı (2.15 x 2.867 m, orta 1.06) */
 const onDoku={};
@@ -237,7 +237,7 @@ function eserKur(){
 }
 function doku(p,url){
   const n=nisler[p.q],r=n.resim;if(!r||p.s!==sayfa)return;
-  const uygula=t=>{if(n.resim!==r){t.dispose();return;}sigdir(t);t.anisotropy=8;if(r.material.map)r.material.map.dispose();r.material.map=t;r.material.needsUpdate=true;ciz();};
+  const uygula=t=>{if(n.resim!==r){t.dispose();return;}sigdir(t);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(r.material.map)r.material.map.dispose();r.material.map=t;r.material.needsUpdate=true;ciz();};
   const L=new THREE.TextureLoader();L.setCrossOrigin('anonymous');L.load(url,uygula,undefined,()=>L.load(yerTutucu(Math.max(0,TASARIMLAR.indexOf(p.d))),uygula));
 }
 /* Kullanıcının kendi 3B modeli (GLB): boyu mankene göre ayarlanır */
