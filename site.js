@@ -137,7 +137,11 @@ function resimEtiketi(src,meta,o){
 function koleksiyon(id){return KOLEKSIYONLAR.find(k=>k.id===id)||null;}
 const donem=d=>d.sezon||koleksiyonAdi(d.koleksiyon);
 function koleksiyonAdi(id){const k=koleksiyon(id);return k?(k.ad[dil]||k.ad.tr||k.sezon||id):'';}
-function koleksiyonTasarimlari(id){return TASARIMLAR.map((t,i)=>({t,i})).filter(x=>x.t.koleksiyon===id);}
+function koleksiyonTasarimlari(id){return TASARIMLAR.map((t,i)=>({t,i})).filter(x=>x.t.koleksiyon===id&&!x.t.ust);}
+/* ust: bir koleksiyonun içindeki look sayfası; listelerde ayrı iş olarak görünmez */
+function kardesler(d){return TASARIMLAR.map((t,i)=>({t,i})).filter(x=>x.t.ust===d);}
+function sonrakiIs(i){const n=TASARIMLAR.length,d=TASARIMLAR[i],k=kardesler(d.ust);if(d.ust)return k[(k.findIndex(x=>x.i===i)+1)%k.length].i;
+  for(let q=1;q<n;q++){const a=(i+q)%n;if(!TASARIMLAR[a].ust)return a;}return i;}
 function koleksiyonKapagi(k){
   if(k.kapak&&k.kapak.trim())return {src:k.kapak.trim(),meta:k.kapakB};
   const ilk=koleksiyonTasarimlari(k.id)[0];
@@ -187,17 +191,13 @@ function kapakDoldur(){
 }
 function indexDoldur(){
   let n=0;
-  /* gerçek fotoğrafı olan işler büyük sayfa; yalnız kumaş görseli olanlar altta küçük sıra */
-  const ck=TASARIMLAR.map((t,i)=>({t,i})).filter(x=>!kapakVar(x.t));
   $('index').innerHTML=KOLEKSIYONLAR.map(k=>{
-    const l=koleksiyonTasarimlari(k.id).filter(x=>kapakVar(x.t));if(!l.length)return '';
+    const l=koleksiyonTasarimlari(k.id);if(!l.length)return '';
     const ad=koleksiyonAdi(k.id);
     return `<div id="kol-${esc(k.id)}">`+l.map(x=>`<a class="sayfa-is ${'abc'[n++%3]}" href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}"><div class="si-gorsel">${kapakHTML(x.t,x.i,{sizes:'(max-width:820px) 100vw, 60vw'})}${gorNot(x.t)}</div>`+
       `<div class="si-yazi"><h3>${esc(cev(x.t.baslik))}</h3><p>${esc(cev(x.t.konsept))}</p><p class="kunye">${esc([cev(x.t.kumas),ad].filter(Boolean).join(' · '))}</p><span class="bag">${T('iseGit')}</span></div></a>`).join('')+'</div>';
-  }).join('')+(ck.length?`<div id="calismalar"><h2>${T('calismalar')}</h2><div>`+ck.map(x=>`<a href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}"><div class="si-gorsel">${kapakHTML(x.t,x.i,{sizes:'(max-width:820px) 50vw, 25vw'})}</div><h3>${esc(cev(x.t.baslik))}</h3></a>`).join('')+'</div></div>':'');
+  }).join('');
   bagla($('index'));
-  const lee=TASARIMLAR.findIndex(t=>t.slug==='nature-reclaims'),b=$('bs-lee');
-  if(lee<0)b.hidden=true;else{b.href=tasarimUrl(lee);b.dataset.eser=lee;if(!b.dataset.bagli){b.dataset.bagli=1;b.addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();git({tip:'eser',i:+b.dataset.eser},'push');});}}
 }
 const doldurulmamis=s=>/buraya yaz|^write your/i.test(String(s||''));   // doldurulmamış örnek satırlar yayına çıkmaz
 function cvDoldur(){
@@ -221,7 +221,7 @@ function doldurDetay(i){
   const d=TASARIMLAR[i],kr=d.kredi||{},ku=cev(d.konseptUzun).trim(),tk=cev(d.teknik).trim();
   const kol=koleksiyonAdi(d.koleksiyon);
   const kunye=[[T('sezon'),d.sezon],...(kol&&kol!==d.sezon?[[T('koleksiyon'),kol]]:[]),[T('kumasLabel'),cev(d.kumas)],...['foto','model','stil','diger'].map(a=>[T(a),(kr[a]||'').trim()])].filter(x=>x[1]);
-  const n=TASARIMLAR.length;let j=(i+1)%n;for(let k=1;k<n;k++){const a=(i+k)%n;if(kapakVar(TASARIMLAR[a])){j=a;break;}}
+  const j=sonrakiIs(i),us=d.ust?slugIndeksi(d.ust):-1,kd=kardesler(d.ust||d.slug);
   const s=TASARIMLAR[j],foto=akisFotolari(d);let fi=0;
   const akis=(d.galeri||[]).map(g=>{
     if(g.tip==='baslik'){const m=cev(g.metin).trim();return m?`<h2 id="${esc(slugYap(m))}">${esc(m)}</h2>`:'';}
@@ -231,15 +231,17 @@ function doldurDetay(i){
     const n=fi++,cap=cev(g.cap).trim();
     return `<figure class="${g.genis?'genis':g.dar?'dar':''}"><button type="button" data-ac="${n}">${resimEtiketi(g.src.trim(),g,{alt:cap||cev(d.baslik)+' '+(n+1),veri:` data-lb="${n}"`,sizes:g.genis?'100vw':g.dar?'(max-width:560px) 50vw, 25vw':'(max-width:560px) 100vw, 50vw'})}</button>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;}).join('');
   $('detay').innerHTML=`<div class="d-ust"><figure class="d-kapak">${kapakHTML(d,i,{oncelik:true,alt:cev(d.baslik),sizes:'(max-width:820px) 100vw, 50vw'})}${gorNot(d)}</figure>`+
-    `<div class="d-bilgi"><a class="d-geri bag" href="${esc(sayfaUrl('index'))}">${T('tumIsler')}</a><h1 id="d-baslik">${esc(cev(d.baslik))}</h1><p id="d-konsept">${esc(cev(d.konsept))}</p>`+
-    `<dl class="d-kunye">${kunye.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl><button type="button" class="bag" id="d-paylas">${T('linkKopya')}</button></div></div>`+
+    `<div class="d-bilgi"><a class="d-geri bag" href="${esc(us<0?sayfaUrl('index'):tasarimUrl(us))}">${us<0?T('tumIsler'):esc(cev(TASARIMLAR[us].baslik))}</a><h1 id="d-baslik">${esc(cev(d.baslik))}</h1><p id="d-konsept">${esc(cev(d.konsept))}</p>`+
+    `<dl class="d-kunye">${kunye.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl><button type="button" class="bag" id="d-paylas">${T('linkKopya')}</button>${us<0?'':`<nav id="d-looklar" aria-label="${esc(T('looklar'))}">`+kd.map((x,n)=>`<a href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}" aria-label="${esc(cev(x.t.baslik))}"${x.i===i?' aria-current="page"':''}>${n+1}</a>`).join('')+'</nav>'}</div></div>`+
+    (akis&&d.fotoOnce?`<div class="d-akis${d.fotoOnce||d.ust?' esit':''}">${akis}</div>`:'')+
     (ku?`<section class="d-metin"><h2>${T('hikaye')}</h2><p>${esc(ku)}</p></section>`:'')+
     (tk?`<section class="d-metin"><h2>${T('teknik')}</h2><p>${esc(tk)}</p></section>`:'')+
-    (akis?`<div class="d-akis">${akis}</div>`:'')+
+    (akis&&!d.fotoOnce?`<div class="d-akis${d.fotoOnce||d.ust?' esit':''}">${akis}</div>`:'')+
+    (us<0&&kd.length?`<section id="looklar" aria-label="${esc(T('looklar'))}">`+kd.map((x,n)=>`<a href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}" aria-label="${esc(cev(x.t.baslik))}"><div class="si-gorsel">${kapakHTML(x.t,x.i,{sizes:'(max-width:820px) 50vw, 25vw'})}</div><b>${n+1}</b></a>`).join('')+'</section>':'')+
     (TASARIMLAR.length>1?`<a id="d-sonraki" href="${esc(tasarimUrl(j))}" data-eser="${j}"><span>${T('sonrakiProje')}<b>${esc(cev(s.baslik))}</b></span><div class="si-gorsel">${kapakHTML(s,j,{sizes:'50vw'})}</div></a>`:'');
   if(typeof PODYUM_EK!=='undefined')PODYUM_EK(i);
   bagla($('detay'));
-  $('detay').querySelector('.d-geri').addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();git({tip:'sayfa',id:'index',geri:true},'push');});
+  $('detay').querySelector('.d-geri').addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();if(us<0)git({tip:'sayfa',id:'index',geri:true},'push');else{git({tip:'eser',i:us},'push');requestAnimationFrame(()=>setTimeout(()=>{const l=$('looklar');if(l)l.scrollIntoView();},60));}});
   $('d-paylas').addEventListener('click',()=>paylasLink(i));
   videoBagla();
   $('detay').querySelectorAll('[data-ac]').forEach(b=>b.addEventListener('click',()=>gecisYap('buyut',b,()=>lightboxAc(foto,+b.dataset.ac),()=>$('lb-img'))));
@@ -427,7 +429,7 @@ function muzeAc(){
   sesYaz();sesUygula();
   if(MUZE.hazir){MUZE.ac();return;}
   const yk=$('yukleme');yk.className='';yk.style.display='flex';yk.innerHTML=`<img alt="" src="${matchMedia('(max-width:820px)').matches?'assets/salon/tanitim-dik.jpg?v=12':'assets/salon/tanitim.jpg?v=12'}"><span>${T('muzeYukle')}</span>`;
-  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=20')).then(()=>MUZE.kur());
+  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=21')).then(()=>MUZE.kur());
   _muzeSoz.then(()=>{if(mod==='muze')MUZE.ac();yk.className='bitti';setTimeout(()=>{if(yk.className==='bitti')yk.style.display='none';},700);})
     .catch(()=>{_muzeSoz=null;yk.className='';yk.style.display='flex';$('yukleme').textContent=dil==='tr'?'3B salon bu cihazda açılamadı. Tüm işler ana sayfada.':'The 3D room could not open on this device. All work is on the main page.';});
 }
@@ -441,7 +443,7 @@ function sesDegis(){_sesIste=!_sesIste;sesYaz();
 function muzeKapat(){if($('muze').hidden)return;$('muze').hidden=true;document.documentElement.style.overflow='';if(MUZE.hazir)MUZE.kapat();katmanGuncelle();sesUygula();}
 let _muzeSecili=-1;
 function muzeKunye(i){
-  _muzeSecili=i;const p=MUZE.hazir?MUZE.parca(i):null,d=p&&p.d,j=d?slugIndeksi(d.slug)>=0&&d.slug?slugIndeksi(d.slug):TASARIMLAR.indexOf(d):-1,s=MUZE.hazir?MUZE.salon():null;
+  _muzeSecili=i;const p=MUZE.hazir?MUZE.parca(i):null,d=p&&p.d,j=d?p.tur==='look'&&p.l.tasarim?slugIndeksi(p.l.tasarim):slugIndeksi(d.slug)>=0&&d.slug?slugIndeksi(d.slug):TASARIMLAR.indexOf(d):-1,s=MUZE.hazir?MUZE.salon():null;
   const alt=d?p.tur==='foto'?cev(p.f.not):[cev(d.kumas),donem(d)].filter(Boolean).join(' · '):'';
   $('muze-kunye').innerHTML=d?`<b>${esc(cev(d.baslik))}</b><span>${esc(alt)}</span><a href="${esc(tasarimUrl(j))}" data-eser="${j}">${T('iseGit')}</a>${MUZE.halVar(i)!==null?`<button type="button" id="muze-hal">${T(MUZE.halVar(i)?'halBaslik':'halCanta')}</button>`:''}${p.tur==='foto'?'':`<i>${T('muzeCevir')}</i>`}`:
     `${s?`<b>${esc(cev(s.ad))}</b>`:''}<span>${T('muzeIpucu')}</span>`;

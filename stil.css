@@ -90,12 +90,8 @@ body.kapakta #logo{opacity:0;pointer-events:none}
 #don-kutu i{position:absolute;left:50%;bottom:0;width:180px;height:2px;margin-left:-90px;background:var(--hat);opacity:0;transition:opacity .3s}
 #don-kutu i::after{content:"";position:absolute;inset:0;background:var(--murekkep);transform:scaleX(var(--y,0));transform-origin:0 50%}
 #don-kutu.yukleniyor i{opacity:1}
-#don-sec{position:absolute;z-index:2;left:var(--kenar);top:clamp(40px,6vw,96px);display:grid;justify-items:start}
-#don-sec button{font-family:var(--baslik);font-size:clamp(2rem,4.4vw,4.6rem);line-height:1.12;letter-spacing:-.035em;color:var(--murekkep);opacity:.28;background:none;border:0;padding:0;cursor:pointer;transition:opacity .2s}
-#don-sec button[aria-pressed=true]{opacity:1}
 #don-ipucu{text-align:center;color:var(--soluk);margin-top:16px}
-@media (hover:hover){#don-sec button:hover{opacity:.7}#don-sec button[aria-pressed=true]:hover{opacity:1}}
-@media(max-width:820px){#don-sec{position:static;display:flex;justify-content:space-between;padding:0 var(--kenar) 10px}#don-sec button{font-size:min(6.6vw,2.6rem);min-height:46px}#don-kutu{height:calc(100svh - 230px)}}
+@media(max-width:820px){#don-kutu{height:calc(100svh - 230px)}}
 /* podyum */
 #podyum{position:relative;margin-top:clamp(60px,8vw,130px);height:calc(100svh - 66px + (var(--n,4) - 1)*80svh);background:var(--kagit)}
 #pd-sahne{position:sticky;top:66px;height:calc(100svh - 66px);overflow:hidden}
@@ -287,19 +283,18 @@ html[data-gecis=ac] #d-baslik{animation:gc-baslik .6s .15s var(--cik) both}
 @media(max-width:820px){#podyum{height:calc(100svh - 66px + (var(--n,4) - 1)*64svh)}#podyum.duz{height:auto}}
 .d-akis figure{grid-column:span 2}.d-akis figure.genis{grid-column:1/-1}.d-akis figure.dar{grid-column:span 1}
 #kapak-muze{display:flex;width:max-content;margin-top:14px;background:#fff;color:#111}
-/* öne çıkanlar */
-#basari{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--hat)}
-#basari a{display:block;padding:clamp(44px,5.4vw,84px) var(--kenar);text-decoration:none}
-#basari a+a{border-left:1px solid var(--hat)}
-#basari h2{font-size:clamp(2.6rem,5vw,5.2rem);white-space:nowrap}
-#basari p{margin-top:20px;max-width:36ch;text-wrap:pretty}
-/* kumaş çalışmaları */
-#calismalar{padding:clamp(70px,8vw,130px) var(--kenar)}
-#calismalar>h2{font-size:clamp(2.2rem,4vw,4rem)}
-#calismalar>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,20px);margin-top:clamp(24px,3vw,44px)}
-#calismalar a{text-decoration:none}
-#calismalar .si-gorsel{aspect-ratio:4/5;min-height:0}
-#calismalar h3{font:500 1rem/1.4 Figtree,sans-serif;margin-top:12px}
-@media (hover:hover) and (pointer:fine){#kapak-muze:hover{background:#dcdcda}#basari a{transition:background-color .25s}#basari a:hover{background:var(--kagit-2)}#calismalar a:hover img{transform:scale(1.03)}}
-@media(max-width:820px){#basari{grid-template-columns:minmax(0,1fr)}#basari a{padding:34px var(--kenar)}#basari a+a{border-left:0;border-top:1px solid var(--hat)}#basari p{margin-top:12px}#calismalar>div{grid-template-columns:1fr 1fr;row-gap:26px}}
-#kapak h1{font-variation-settings:"opsz" 40}#galeri h2,#pd-ad{font-variation-settings:"opsz" 28}#don-sec button,#d-sonraki b{font-variation-settings:"opsz" 18}
+@media (hover:hover) and (pointer:fine){#kapak-muze:hover{background:#dcdcda}#looklar a:hover img{transform:scale(1.03)}#d-looklar a:hover{opacity:.7}}
+/* koleksiyonun look'ları: 1 2 3 4 */
+#looklar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,20px);padding:clamp(60px,8vw,130px) var(--kenar) 0;scroll-margin-top:20px}
+#looklar a{text-decoration:none}
+#looklar .si-gorsel{aspect-ratio:2/3;min-height:0}
+#looklar .si-gorsel img{object-position:50% 50%}
+#looklar b{display:block;font:420 clamp(4rem,9vw,9rem)/1 var(--baslik);font-variation-settings:"opsz" 28;margin-top:14px}
+#d-looklar{display:flex;gap:clamp(18px,2vw,34px);margin-top:auto;padding-top:40px;margin-left:-.04em}
+#d-looklar a{font:420 clamp(2.8rem,4.6vw,4.8rem)/1.1 var(--baslik);font-variation-settings:"opsz" 18;text-decoration:none;opacity:.3;transition:opacity .2s;min-width:34px}
+#d-looklar a[aria-current]{opacity:1}
+@media(max-width:820px){#looklar{grid-template-columns:1fr 1fr;row-gap:26px}#d-looklar{justify-content:space-between;padding-top:26px}}
+/* aynı sıradaki kareler eşit boyda */
+.d-akis.esit{align-items:stretch}
+.esit figure:not(.d-video):not(:has(figcaption)) :is(button,picture){display:block;height:100%}
+.esit figure:not(.d-video):not(:has(figcaption)) img{height:100%;object-fit:cover}
