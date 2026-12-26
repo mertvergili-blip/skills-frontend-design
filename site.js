@@ -310,7 +310,7 @@ function lightboxAc(list,idx){lbList=list||[];lbIndex=idx||0;if(!lbList.length)r
 let _lbOdak=null;
 function lbGoster(){if(lbIndex<0)lbIndex=lbList.length-1;if(lbIndex>=lbList.length)lbIndex=0;
   document.getElementById('lb-img').src=lbList[lbIndex];document.getElementById('lb-sayac').textContent=(lbIndex+1)+' / '+lbList.length;
-  const tek=lbList.length<2;document.getElementById('lb-onceki').style.display=tek?'none':'';document.getElementById('lb-sonraki').style.display=tek?'none':'';}
+  const tek=lbList.length<2;document.getElementById('lb-onceki').style.display=tek?'none':'';document.getElementById('lb-sonraki').style.display=tek?'none':'';if(window.EK_SERIT)EK_SERIT();}
 function lbKapat(){if(!$('lightbox').classList.contains('acik'))return;document.getElementById('lightbox').classList.remove('acik');lbSifirla();katmanGuncelle();_lbOdak&&_lbOdak.focus({preventScroll:true});}
 function lbKucult(){if(!$('lightbox').classList.contains('acik'))return;const n=lbIndex;lbSifirla();gecisYap('kucult',$('lb-img'),lbKapat,()=>$('detay').querySelector(`[data-ac="${n}"]`));}
 function lbKaydir(y){lbIndex+=y;lbGoster();lbSifirla();}

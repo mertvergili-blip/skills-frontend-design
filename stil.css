@@ -298,3 +298,27 @@ html[data-gecis=ac] #d-baslik{animation:gc-baslik .6s .15s var(--cik) both}
 .d-akis.esit{align-items:stretch}
 .esit figure:not(.d-video):not(:has(figcaption)) :is(button,picture){display:block;height:100%}
 .esit figure:not(.d-video):not(:has(figcaption)) img{height:100%;object-fit:cover}
+
+/* ek.js: küçük arayüz ayrıntıları */
+#imlec{position:fixed;left:18px;top:20px;z-index:60;pointer-events:none;background:#fff;color:#111;font-size:15px;font-weight:500;line-height:1;padding:9px 13px 10px;opacity:0;clip-path:inset(0 100% 0 0);transition:clip-path .35s var(--cik),opacity .15s .2s}
+#imlec.gor{opacity:1;clip-path:inset(0);transition:clip-path .35s var(--cik),opacity .05s}
+#kapak h1 span{white-space:nowrap}#kapak h1 i{font-style:normal}
+.ek-yazi.bekler{clip-path:inset(-10% -10% 100% -10%);transform:translateY(.3em)}
+.ek-yazi.acildi{clip-path:inset(-10% -10% -30% -10%);transform:none;transition:clip-path .8s var(--g,0ms) var(--cik),transform .8s var(--g,0ms) var(--cik)}
+.ek-foto.bekler>button{clip-path:inset(0 0 100%)}.ek-foto.bekler img{transform:scale(1.08)}
+.ek-foto.acildi>button{clip-path:inset(0);transition:clip-path .9s var(--g,0ms) var(--cik)}.ek-foto.acildi img{transform:none;transition:transform 1.3s var(--g,0ms) var(--cik)}
+.ek-foto{min-height:1px}.d-akis button{overflow:hidden}
+#d-looklar a{position:relative;transition:opacity .2s,font-weight .35s var(--cik)}
+#looklar b{transition:font-weight .4s var(--cik)}
+#d-looklar img{position:absolute;left:0;bottom:calc(100% + 6px);width:120px;aspect-ratio:2/3;max-width:none;object-fit:cover;clip-path:inset(100% 0 0);transition:clip-path .4s var(--cik);pointer-events:none;z-index:2}
+@media (hover:hover) and (pointer:fine){#d-looklar a:hover{opacity:1;font-weight:760}#d-looklar a:hover img{clip-path:inset(0)}#looklar a:hover b{font-weight:760}}
+.dugme{transition:transform .16s var(--cik),background-color .2s,translate .35s var(--cik)}
+#lb-serit{position:fixed;left:150px;right:110px;bottom:12px;height:58px;display:flex;gap:6px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x}
+#lb-serit::-webkit-scrollbar{display:none}
+#lightbox #lb-serit button{position:static;flex:none;width:39px;height:58px;border:0;padding:0;background:#222;opacity:.4;transition:opacity .2s}
+#lightbox #lb-serit button:first-child{margin-left:auto}#lightbox #lb-serit button:last-child{margin-right:auto}
+#lightbox #lb-serit button:hover{opacity:.75}#lightbox #lb-serit button[aria-current]{opacity:1}
+#lb-serit img{width:100%;height:100%;object-fit:cover}
+#lightbox{padding-bottom:82px}#lb-img{max-height:calc(100svh - 110px)}
+@media(max-width:820px){#lb-serit{left:0;right:0;bottom:78px;padding:0 16px}#lightbox{padding-bottom:140px}#lb-img{max-height:calc(100svh - 220px)}}
+@media print{.bekler,.bekler>button{clip-path:none!important;transform:none!important}}
