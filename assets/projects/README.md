@@ -29,7 +29,7 @@ assets/projects/kalip-no1/10.webp
 
 ## Adım 2 — Panelde otomatik yol oluştur
 
-Siteyi `?duzenle=mert2026` ile aç → ✎ → ilgili tasarımda:
+Siteyi `?duzenle` ile aç → ✎ → GitHub anahtarınla giriş yap → ilgili tasarımda:
 
 1. **Paylaşım linki adı (slug):** `kalip-no1`
 2. **⚡ HIZLI KURULUM** kutusunda: **adet** (örn. 10) + **format** (webp) seç → **"Yolları oluştur"**.

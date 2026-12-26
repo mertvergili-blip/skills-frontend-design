@@ -69,6 +69,20 @@ const PANEL_CSS=`
   #dz-indir.dz-ikincil{margin-top:14px;background:none;color:var(--bone-dim);border:1px solid var(--line);font-size:14px;letter-spacing:0;padding:13px;text-transform:none}
   #dz-indir.dz-ikincil:hover{border-color:var(--crimson);color:var(--bone)}
   @media(max-width:680px){.dz-grid{grid-template-columns:1fr}}
+  #dz-giris{--bone:#F1F4F2;--bone-dim:#B7C0BD;--ink:#14161A;--line:rgba(233,237,235,.24);--crimson:#6a6a68;--alan:rgba(233,237,235,.07);position:fixed;inset:0;z-index:61;background:var(--ink);color:var(--bone);color-scheme:dark;overflow-y:auto;display:none}
+  #dz-giris.acik{display:grid;place-items:center;padding:24px}
+  #dz-giris-form{width:100%;max-width:420px}
+  #dz-giris h2{font-size:2rem;font-weight:600;line-height:1.1;margin:0 0 14px}
+  #dz-giris p,#dz-giris summary{color:var(--bone-dim);font-size:15px;line-height:1.6}
+  #dz-giris label{display:block;font-size:15px;margin:22px 0 8px}
+  #dz-giris .dz-input:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
+  #dz-giris-durum{min-height:1.6em;margin:10px 0 0}
+  #dz-giris-durum.hata{color:#e8b4b4}
+  #dz-giris .dugme{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+  #dz-giris .dz-alt-aksiyon{align-items:center}
+  #dz-giris .dz-ekle{margin-top:0}
+  #dz-giris details{margin-top:28px}
+  #dz-giris summary{cursor:pointer}
 
 `;
 const PANEL_HTML=`<section id="duzenle" class="sayfa" aria-label="Düzenleme paneli">
@@ -77,7 +91,7 @@ const PANEL_HTML=`<section id="duzenle" class="sayfa" aria-label="Düzenleme pan
     <div id="dz-kayit-durum" role="status" aria-live="polite">Otomatik kayıt hazır</div>
     <div class="sf-ad">İçeriği Düzenle</div>
     <div class="sf-rol">Kendi Site Yönetim Panelin</div>
-    <p class="dz-not">Burada yaptığın her değişiklik <b>anında bu tarayıcıya kaydedilir</b> — sayfayı kapatıp açsan bile durur. Sadece sen görürsün; ziyaretçiler düzenleme butonunu göremez. İşin bitince en alttaki <b>YAYINLA</b> ile değişiklikleri doğrudan GitHub'a kaydet — site 1-2 dakika içinde güncellenir. (Anahtar girmediysen <b>İndir</b> ile yedek <code>index.html</code> alabilirsin.)</p>
+    <p class="dz-not">Burada yaptığın her değişiklik <b>anında bu tarayıcıya kaydedilir</b> — sayfayı kapatıp açsan bile durur. Yalnız GitHub yetkisi olan girebilir. İşin bitince en alttaki <b>YAYINLA</b> ile değişiklikleri doğrudan GitHub'a kaydet — site 1-2 dakika içinde güncellenir.</p>
 
     <div class="sf-bolum"><h3>GENEL</h3>
       <div class="dz-grid">
@@ -130,14 +144,8 @@ const PANEL_HTML=`<section id="duzenle" class="sayfa" aria-label="Düzenleme pan
     </div>
 
     <div class="sf-bolum"><h3>GÖRSEL YÜKLEME (OTOMATİK)</h3>
-      <p class="dz-not" style="margin-top:0">Bir kez GitHub erişim anahtarı gir → sonra tasarımlara <b>görsel sürükle-bırak</b> yeterli; görsel otomatik depoya yüklenir ve ~1 dakikada sitede görünür. Anahtar yalnızca bu tarayıcıda saklanır, indirilen dosyaya <b>yazılmaz</b>.</p>
-      <input class="dz-input" id="dz-gh-token" type="password" autocomplete="off" spellcheck="false" style="margin-top:10px" placeholder="GitHub erişim anahtarı (github_pat_... veya ghp_...)">
-      <div class="dz-alt-aksiyon">
-        <button class="dz-ekle" type="button" id="dz-gh-test">Bağlan / Test et</button>
-        <button class="dz-ekle" type="button" id="dz-gh-sil">Anahtarı kaldır</button>
-      </div>
-      <div class="dz-not" id="dz-gh-durum" role="status" aria-live="polite" style="margin-top:6px">Anahtar girilmedi.</div>
-      <p class="dz-not" style="margin-top:12px">Anahtar nasıl alınır: GitHub → sağ üst profil → <b>Settings</b> → en altta <b>Developer settings</b> → <b>Personal access tokens → Fine-grained tokens</b> → <b>Generate new token</b>. Repository access'te <b>Only select repositories → skills-frontend-design</b>, Permissions'ta <b>Contents: Read and write</b> seç. Oluşan anahtarı (bir kez görünür) buraya yapıştır.</p>
+      <p class="dz-not" style="margin-top:0">Tasarımlara <b>görsel sürükle-bırak</b> yeterli; görsel otomatik depoya yüklenir ve yaklaşık 1 dakikada sitede görünür.</p>
+      <div class="dz-not" id="dz-gh-durum" role="status" aria-live="polite" style="margin-top:6px"></div>
     </div>
 
     <div class="sf-bolum"><h3>SİTE & ANALYTICS</h3>
@@ -167,13 +175,23 @@ const PANEL_HTML=`<section id="duzenle" class="sayfa" aria-label="Düzenleme pan
     <button id="dz-indir" class="dz-ikincil">Yedek: index.html indir</button>
     <p class="dz-not">Not: bu indirme tarayıcıda çalışır. Eğer şu an Claude önizlemesindeyken indirme butonu bir şey yapmazsa, dosyayı bir kez Netlify/GitHub'a yükledikten sonra <b>kendi yayındaki sitende</b> dene — orada kesin çalışır. Değişikliklerin zaten bu cihazda kayıtlı, kaybolmaz.</p>
     <div class="dz-alt-aksiyon">
-      <button class="dz-ekle" id="dz-kilitle">Düzenleme modunu bu cihazda kapat</button>
+      <button class="dz-ekle" id="dz-kilitle">Çıkış yap</button>
       <button class="dz-ekle" id="dz-sifirla">Bu cihazdaki değişiklikleri sıfırla</button>
     </div>
   </div>
 </section>`;
+const GIRIS_HTML=`<section id="dz-giris" role="dialog" aria-modal="true" aria-labelledby="dz-giris-ad">
+  <form id="dz-giris-form" autocomplete="off">
+    <h2 id="dz-giris-ad">Yönetici girişi</h2>
+    <p>GitHub erişim anahtarını gir. Yetkiyi GitHub kontrol eder; anahtar yalnız bu sekmede tutulur ve sekme kapanınca silinir.</p>
+    <label for="dz-giris-anahtar">GitHub erişim anahtarı</label>
+    <input class="dz-input" id="dz-giris-anahtar" type="password" autocomplete="off" spellcheck="false" required>
+    <p id="dz-giris-durum" role="status" aria-live="polite"></p>
+    <div class="dz-alt-aksiyon"><button class="dugme" type="submit" id="dz-giris-gir">Giriş yap</button><button class="dz-ekle" type="button" id="dz-giris-vazgec">Vazgeç</button></div>
+    <details><summary>Anahtar nasıl alınır?</summary><p>GitHub → <b>Settings</b> → <b>Developer settings</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>. Süre: 30 gün. <b>Only select repositories</b> ile yalnız <b>skills-frontend-design</b>, izin olarak <b>Contents: Read and write</b> seç.</p></details>
+  </form></section>`;
 const st=document.createElement('style');st.textContent=PANEL_CSS;document.head.appendChild(st);
-const kap=document.createElement('div');kap.innerHTML=PANEL_HTML;
+const kap=document.createElement('div');kap.innerHTML=PANEL_HTML+GIRIS_HTML;
 while(kap.firstElementChild)document.body.appendChild(kap.firstElementChild);
 
 /* ===================== DÜZENLEME PANELİ ===================== */
@@ -190,9 +208,10 @@ function resimSikistir(file,maxW,kalite){
 }
 
 /* ---- GitHub'a otomatik görsel yükleme ---- */
-const GH_OWNER="mertvergili-blip",GH_REPO="skills-frontend-design",GH_BRANCH="main",GH_TOKEN_KEY="mv_gh_token";
-function ghToken(){try{return localStorage.getItem(GH_TOKEN_KEY)||"";}catch(e){return"";}}
-function ghTokenKaydet(t){try{t?localStorage.setItem(GH_TOKEN_KEY,t):localStorage.removeItem(GH_TOKEN_KEY);}catch(e){}}
+const GH_OWNER="mertvergili-blip",GH_REPO="skills-frontend-design",GH_BRANCH="main";
+/* Anahtar kalıcı kaydedilmez: yalnız sekme oturumu. Yazma yetkisini GitHub sunucusu doğrular. */
+function ghToken(){try{return sessionStorage.getItem(OTURUM_ANAHTAR)||"";}catch(e){return"";}}
+function ghTokenKaydet(t){try{t?sessionStorage.setItem(OTURUM_ANAHTAR,t):sessionStorage.removeItem(OTURUM_ANAHTAR);}catch(e){}}
 function ghVar(){return !!ghToken();}
 async function ghApi(path,opt){
   opt=opt||{};opt.headers=Object.assign({"Accept":"application/vnd.github+json","Authorization":"Bearer "+ghToken()},opt.headers||{});
@@ -277,7 +296,7 @@ async function ghYolaYukle(dataUrl,path){
 }
 
 async function kapakYukle(i,file){
-  if(!ghVar()){alert('Önce panelin "GÖRSEL YÜKLEME (OTOMATİK)" bölümünden GitHub anahtarını girip "Bağlan"a bas.');return;}
+  if(!ghVar()){alert('Oturum kapanmış. Yeniden giriş yap.');return;}
   const card=document.querySelector('.dz-card[data-i="'+i+'"]');
   const durum=card&&card.querySelector('[data-kapak-durum="'+i+'"]');
   const slug=tasarimSlug(i);
@@ -294,7 +313,7 @@ async function kapakYukle(i,file){
 }
 /* 3B model: tek .glb dosyası; ilk baytları gerçekten GLB mi diye bakılır */
 function modelYukle(i){
-  if(!ghVar()){alert('Önce panelin "GÖRSEL YÜKLEME (OTOMATİK)" bölümünden GitHub anahtarını girip "Bağlan"a bas.');return;}
+  if(!ghVar()){alert('Oturum kapanmış. Yeniden giriş yap.');return;}
   const sec=document.createElement('input');sec.type='file';sec.accept='.glb,model/gltf-binary';
   sec.addEventListener('change',async()=>{
     const f=sec.files[0],durum=document.querySelector('[data-model-durum="'+i+'"]');if(!f)return;
@@ -310,7 +329,7 @@ function modelYukle(i){
   });sec.click();
 }
 async function galeriYukle(i,files){
-  if(!ghVar()){alert('Önce panelin "GÖRSEL YÜKLEME (OTOMATİK)" bölümünden GitHub anahtarını girip "Bağlan"a bas.');return;}
+  if(!ghVar()){alert('Oturum kapanmış. Yeniden giriş yap.');return;}
   const card=document.querySelector('.dz-card[data-i="'+i+'"]');
   const durum=card&&card.querySelector('[data-galeri-durum="'+i+'"]');
   const slug=tasarimSlug(i);const list=Array.from(files);let ok=0;
@@ -518,7 +537,7 @@ function dz_koleksiyonGuncelle(e){
   dz_tasarimlarDoldur();indexDoldur();seoIcerikDoldur();
 }
 async function dz_koleksiyonKapak(i,file){
-  if(!ghVar()){alert('Önce panelin "GÖRSEL YÜKLEME (OTOMATİK)" bölümünden GitHub anahtarını girip "Bağlan"a bas.');return;}
+  if(!ghVar()){alert('Oturum kapanmış. Yeniden giriş yap.');return;}
   const k=KOLEKSIYONLAR[i],durum=document.querySelector('[data-kol-durum="'+i+'"]');
   try{
     yukleDurum(durum,'Boyutlar üretiliyor…');
@@ -625,22 +644,6 @@ document.getElementById('dz-portfolio-pdf-lbl').addEventListener('click',()=>doc
 document.getElementById('dz-portfolio-pdf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
   const r=new FileReader();r.onload=ev=>{CV.portfolioLink=ev.target.result;document.getElementById('dz-portfolio-url').value='';document.getElementById('dz-portfolio-pdf-ad').textContent='PDF dosyası yüklü ✓ ('+f.name+')';cvButonGuncelle();otomatikKaydet();};r.readAsDataURL(f);});
 document.getElementById('dz-portfolio-sil').addEventListener('click',()=>{CV.portfolioLink='';document.getElementById('dz-portfolio-url').value='';document.getElementById('dz-portfolio-pdf').value='';document.getElementById('dz-portfolio-pdf-ad').textContent='';cvButonGuncelle();otomatikKaydet();});
-/* GitHub anahtarı alanı */
-(function(){
-  const tf=document.getElementById('dz-gh-token');if(!tf)return;
-  const durum=document.getElementById('dz-gh-durum');
-  function gd(){const t=ghToken();durum.textContent=t?'Anahtar kayıtlı — "Bağlan / Test et" ile doğrula.':'Anahtar girilmedi.';durum.className='dz-not';}
-  tf.value=ghToken();gd();
-  tf.addEventListener('input',()=>{ghTokenKaydet(tf.value.trim());gd();});
-  document.getElementById('dz-gh-test').addEventListener('click',async()=>{
-    ghTokenKaydet(tf.value.trim());
-    if(!ghVar()){durum.textContent='Önce anahtarı yapıştır.';durum.className='dz-not err';return;}
-    durum.textContent='Kontrol ediliyor…';durum.className='dz-not';
-    try{const r=await ghTest();durum.textContent='✓ Bağlandı: '+r.full_name+' — artık tasarımlara görsel sürükleyebilirsin.';durum.className='dz-not ok';}
-    catch(err){durum.textContent='Bağlanamadı — '+err.message+' · (izin: Contents Read/Write · doğru repo seçili mi?)';durum.className='dz-not err';}
-  });
-  document.getElementById('dz-gh-sil').addEventListener('click',()=>{ghTokenKaydet('');tf.value='';gd();});
-})();
 function panelKapat(){document.getElementById('duzenle').classList.remove('acik');document.documentElement.style.overflow='';galeriListesi();cvDoldur();document.getElementById('duzenle-btn').focus();}
 document.querySelector('#duzenle .sf-kapat').addEventListener('click',panelKapat);
 document.getElementById('duzenle').addEventListener('keydown',e=>{if(e.key==='Escape')panelKapat();});
@@ -649,12 +652,9 @@ document.getElementById('duzenle').addEventListener('keydown',e=>{if(e.key==='Es
 document.getElementById('duzenle').addEventListener('input',otomatikKaydet);
 document.getElementById('duzenle').addEventListener('change',otomatikKaydet);
 
-/* Düzenleme modunu bu cihazda kapat / değişiklikleri sıfırla */
+/* Çıkış / değişiklikleri sıfırla */
 document.getElementById('dz-kilitle').addEventListener('click',()=>{
-  try{localStorage.removeItem('mv_duzenleme');}catch(e){}
-  document.getElementById('duzenle-btn').style.display='none';
-  panelKapat();
-  alert('Düzenleme modu bu cihazda kapatıldı.\nTekrar açmak için adrese  ?duzenle='+GIZLI_ANAHTAR+'  ekleyip ziyaret et.');
+  cikisYap();
 });
 document.getElementById('dz-sifirla').addEventListener('click',()=>{
   if(confirm('Bu cihazdaki TÜM düzenlemeler silinip varsayılana dönülsün mü?\n(Yayındaki site etkilenmez.)')){
@@ -945,7 +945,7 @@ async function st_commit(dosyalar,mesaj,ilerle){
 /* ---- Doğrudan GitHub'a yayınla: uygulama + statik SEO sayfaları + sitemap ---- */
 async function dz_yayinla(){
   const btn=document.getElementById('dz-yayinla'),durum=document.getElementById('dz-yayin-durum');
-  if(!ghVar()){durum.textContent='Önce GitHub anahtarını gir ve "Bağlan / Test et" ile doğrula.';durum.className='dz-not err';return;}
+  if(!ghVar()){durum.textContent='Oturum kapanmış. Yeniden giriş yap.';durum.className='dz-not err';return;}
   btn.disabled=true;const eskiMetin=btn.textContent;btn.textContent='YAYINLANIYOR…';
   const bildir=m=>{durum.textContent=m;durum.className='dz-not';};
   bildir('index.html hazırlanıyor…');
@@ -978,6 +978,39 @@ document.getElementById('dz-yayinla').addEventListener('click',dz_yayinla);
     bol.style.display='none';not.style.display='none';
   });
 })();
-window.PANEL={ac(){duzenlemePaneliDoldur();document.getElementById('duzenle').classList.add('acik');document.documentElement.style.overflow='hidden';document.querySelector('#duzenle .sf-kapat').focus();},
-  onizle:st_tumDosyalar,yayinla:dz_yayinla};
+/* ===== Giriş kapısı ===== */
+let yetkili=false,_bosta=0;
+const giris=document.getElementById('dz-giris'),gAn=document.getElementById('dz-giris-anahtar'),gDu=document.getElementById('dz-giris-durum');
+function girisYaz(m,hata){gDu.textContent=m||'';gDu.className=hata?'hata':'';}
+function girisAc(m){giris.classList.add('acik');document.documentElement.style.overflow='hidden';girisYaz(m,!!m);gAn.focus();}
+function girisKapat(){giris.classList.remove('acik');document.documentElement.style.overflow='';gAn.value='';girisYaz('');}
+function cikisYap(){yetkili=false;ghTokenKaydet('');location.replace(location.pathname);}
+/* GitHub'a sorar: bu anahtar bu depoya yazabilir mi? */
+async function yetkiSor(){
+  const r=await ghTest();
+  if(!(r&&r.full_name===GH_OWNER+'/'+GH_REPO&&r.permissions&&r.permissions.push===true))throw new Error('yetki');
+  return r;
+}
+function bostaSay(){clearTimeout(_bosta);if(yetkili)_bosta=setTimeout(cikisYap,30*60*1000);} // 30 dk hareketsizlikte çıkış
+['pointerdown','keydown'].forEach(o=>document.addEventListener(o,bostaSay,{passive:true}));
+function panelAc(){
+  document.getElementById('dz-gh-durum').textContent='GitHub bağlı.';
+  duzenlemePaneliDoldur();document.getElementById('duzenle').classList.add('acik');document.documentElement.style.overflow='hidden';document.querySelector('#duzenle .sf-kapat').focus();bostaSay();
+}
+document.getElementById('dz-giris-form').addEventListener('submit',async e=>{
+  e.preventDefault();const b=document.getElementById('dz-giris-gir'),t=gAn.value.trim();if(!t)return;
+  b.disabled=true;girisYaz('GitHub kontrol ediyor…');ghTokenKaydet(t);
+  try{await yetkiSor();yetkili=true;girisKapat();veriYukle();migrasyon();dilUygula();panelAc();}
+  catch(h){yetkili=false;ghTokenKaydet('');girisYaz(/^(401|403|404)|yetki/.test(h.message)?'Bu anahtarın siteyi değiştirme yetkisi yok.':'GitHub\'a ulaşılamadı. Bağlantını kontrol edip yeniden dene.',true);gAn.select();}
+  finally{b.disabled=false;}
+});
+document.getElementById('dz-giris-vazgec').addEventListener('click',girisKapat);
+giris.addEventListener('keydown',e=>{if(e.key==='Escape')girisKapat();});
+window.PANEL={async ac(){
+  if(window.top!==window.self)return; // başka sitenin çerçevesinde açılmaz
+  if(yetkili&&ghVar()){panelAc();return;}
+  if(!ghVar()){girisAc();return;}
+  try{await yetkiSor();yetkili=true;panelAc();}
+  catch(h){yetkili=false;ghTokenKaydet('');girisAc('Oturumun süresi dolmuş. Yeniden giriş yap.');}
+},onizle:st_tumDosyalar};
 })();

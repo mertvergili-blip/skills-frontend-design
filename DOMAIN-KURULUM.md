@@ -38,7 +38,7 @@ DNS yayılması 10 dk – birkaç saat sürebilir.
 
 ## 3) Sitedeki adresi domaine geçir (paylaşım linkleri + canonical + OG)
 
-1. Siteyi `https://mertvergili.com/?duzenle=mert2026` ile aç → ✎.
+1. Siteyi `https://mertvergili.com/?duzenle` ile aç → ✎ → GitHub anahtarınla giriş yap.
 2. **SİTE & ANALYTICS → Site adresi** alanına şunu yaz:
 
    ```

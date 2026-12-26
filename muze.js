@@ -183,7 +183,7 @@ function doku(i,url){
 /* Kullanıcının kendi 3B modeli (GLB): boyu mankene göre ayarlanır */
 let _gltf=null;
 function modelKur(n,url,s,i){
-  if(!_gltf)_gltf=(THREE.GLTFLoader?Promise.resolve():betikYukle('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js')).catch(e=>{_gltf=null;throw e;});
+  if(!_gltf)_gltf=(THREE.GLTFLoader?Promise.resolve():betikYukle('assets/kitaplik/GLTFLoader-r128.js')).catch(e=>{_gltf=null;throw e;});
   const f=n.form;
   _gltf.then(()=>new Promise((ok,h)=>new THREE.GLTFLoader().load(url,ok,undefined,h))).then(v=>{
     if(n.form!==f)return;const m=v.scene,k=new THREE.Box3().setFromObject(m),b=k.getSize(new THREE.Vector3());if(!(b.y>0))return;

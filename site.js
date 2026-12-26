@@ -17,7 +17,13 @@ function veriKaydet(){
     }catch(e2){return {ok:false,sebep:"dolu"};}
   }
 }
+/* Düzenleme oturumu: anahtar yalnız bu sekmede tutulur, sekme kapanınca silinir */
+const OTURUM_ANAHTAR="mv_oturum";
+function oturumVar(){try{return !!sessionStorage.getItem(OTURUM_ANAHTAR);}catch(e){return false;}}
+// Eski sürümün kalıcı bıraktığı anahtar ve düzenleme izni temizlenir
+try{localStorage.removeItem('mv_gh_token');localStorage.removeItem('mv_duzenleme');}catch(e){}
 function veriYukle(){
+  if(!oturumVar())return; // yerel taslak yalnız giriş yapan kişiye görünür
   try{
     const s=localStorage.getItem(KAYIT_ANAHTAR);if(!s)return;
     const d=JSON.parse(s);
@@ -268,13 +274,13 @@ function toast(msg,tip){try{const k=document.getElementById('toast-katman');if(!
 let _analitikYuklendi=false;
 function analitikAktif(){const a=CV.analitik||{};return a.sistem&&(a.kod||'').trim();}
 function analitikYukle(){
-  if(_analitikYuklendi||!analitikAktif())return;_analitikYuklendi=true;const a=CV.analitik,kod=a.kod.trim();
+  if(_analitikYuklendi||!analitikAktif()||oturumVar())return;_analitikYuklendi=true;const a=CV.analitik,kod=a.kod.trim();
   if(a.sistem==='plausible'){
     window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)};
     const s=document.createElement('script');s.defer=true;s.setAttribute('data-domain',kod);s.src='https://plausible.io/js/script.js';document.head.appendChild(s);
   }else if(a.sistem==='goatcounter'){
     const url=kod.startsWith('http')?kod:('https://'+kod+'.goatcounter.com/count');
-    const s=document.createElement('script');s.async=true;s.setAttribute('data-goatcounter',url);s.src='https://gc.zgo.at/count.js';document.head.appendChild(s);
+    const s=document.createElement('script');s.async=true;s.setAttribute('data-goatcounter',url);s.src='assets/kitaplik/sayac.js';document.head.appendChild(s);
   }
 }
 function izle(ad,yol){try{if(!analitikAktif())return;const a=CV.analitik;
@@ -404,7 +410,7 @@ async function formGonder(){if(formGonderiliyor)return;
 
 /* ===== 3B müze: girilene kadar tek bayt inmez ===== */
 const MUZE={hazir:false};
-const THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const THREE_URL='assets/kitaplik/three-r128.min.js';
 function betikYukle(src){return new Promise((ok,hata)=>{const s=document.createElement('script');s.src=src;s.onload=ok;
   s.onerror=()=>{s.remove();hata(new Error(src));};document.head.appendChild(s);});}
 let _muzeSoz=null;
@@ -413,7 +419,7 @@ function muzeAc(){
   sesYaz();sesUygula();
   if(MUZE.hazir){MUZE.ac();return;}
   $('yukleme').style.display='flex';$('yukleme').textContent=T('muzeYukle');
-  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=13')).then(()=>MUZE.kur());
+  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=14')).then(()=>MUZE.kur());
   _muzeSoz.then(()=>{$('yukleme').style.display='none';if(mod==='muze')MUZE.ac();})
     .catch(()=>{_muzeSoz=null;$('yukleme').textContent=dil==='tr'?'3B salon bu cihazda açılamadı. Tüm işler ana sayfada.':'The 3D room could not open on this device. All work is on the main page.';});
 }
@@ -540,12 +546,12 @@ document.querySelectorAll('#dil-sec button').forEach(b=>b.addEventListener('clic
 
 /* ===== Düzenleme paneli: ✎ ile iner ===== */
 (function(){try{
-  if(new URLSearchParams(location.search).get('duzenle')===GIZLI_ANAHTAR)localStorage.setItem('mv_duzenleme','1');
-  if(localStorage.getItem('mv_duzenleme')==='1')$('duzenle-btn').style.display='block';
+  // Kalem yalnız giriş ekranını açar; yetkiyi GitHub verir (panel.js)
+  if(new URLSearchParams(location.search).has('duzenle')||oturumVar())$('duzenle-btn').style.display='block';
 }catch(e){}})();
 let _panelSoz=null;
 $('duzenle-btn').addEventListener('click',()=>{
-  if(!_panelSoz)_panelSoz=betikYukle('panel.js?v=9');
+  if(!_panelSoz)_panelSoz=betikYukle('panel.js?v=10');
   _panelSoz.then(()=>PANEL.ac()).catch(()=>{_panelSoz=null;toast('Panel yüklenemedi','hata');});});
 
 dilUygula();ustGuncelle();kanonikKur();analitikYukle();
