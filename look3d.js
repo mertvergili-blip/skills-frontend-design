@@ -3,13 +3,20 @@
 (function(){
 const sozler={};let _yuk=null;
 const yukleyici=()=>_yuk||(_yuk=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>THREE.GLTFLoader||betikYukle('assets/kitaplik/GLTFLoader-r128.js')).catch(e=>{_yuk=null;throw e;}));
+/* Kıvrım kenarlarında dokunun en küçük hâli okunursa komşu parçaların rengi karışır: küçültme sınırlı */
+function dokuOku(s){
+  s.vertexShader=s.vertexShader.replace('#include <uv_pars_vertex>','#if __VERSION__>=300\ncentroid varying vec2 vUv;\n#else\nvarying vec2 vUv;\n#endif\nuniform mat3 uvTransform;');
+  s.fragmentShader=s.fragmentShader.replace('#include <uv_pars_fragment>','#if __VERSION__>=300\ncentroid varying vec2 vUv;\n#else\nvarying vec2 vUv;\n#endif')
+    .replace('#include <map_fragment>','#if __VERSION__>=300\nvec2 tx=dFdx(vUv)*2048.,ty=dFdy(vUv)*2048.;diffuseColor*=mapTexelToLinear(textureLod(map,vUv,clamp(.5*log2(max(dot(tx,tx),dot(ty,ty))+1e-9)-.3,0.,1.5)));\n#else\ndiffuseColor*=mapTexelToLinear(texture2D(map,vUv,-1.));\n#endif');
+}
 /* n: look sırası. ilerle(0..1) iniş sırasında çağrılır */
 function yukle(n,ilerle){
   return sozler[n]||(sozler[n]=yukleyici().then(()=>new Promise((ok,h)=>new THREE.GLTFLoader().load(PODYUM.lookler[n].model,ok,e=>{if(ilerle&&e.total)ilerle(e.loaded/e.total);},h))).then(v=>{
     v.scene.traverse(k=>{if(!k.isMesh)return;
       /* tüy ve ipliklerin rengi köşelerde karekök olarak durur: koyu tonlarda bantlanma olmaz */
       if(k.material.name==='tel')k.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb*vColor.rgb;');};
-      if(k.material.map)k.material.map.anisotropy=8;});
+      /* astar, kumaşın hemen altındadır: 5 mm geride sayılır ki kıvrım kenarından görünmesin */
+      if(k.material.map)k.material.onBeforeCompile=k.material.name==='astar'?s=>{dokuOku(s);s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nfloat gz=mvPosition.z-.005;gl_Position.z=(projectionMatrix[2][2]*gz+projectionMatrix[3][2])/-gz*gl_Position.w;');}:dokuOku;});
     return v.scene;}).catch(e=>{delete sozler[n];throw e;}));
 }
 /* ===== Tasarım sayfasındaki döner sahne ===== */
