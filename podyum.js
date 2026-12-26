@@ -29,7 +29,7 @@ const PODYUM_EK=(function(){
     pod.after(b);const k=b.children[1],im=k.firstElementChild,dg=[...b.firstElementChild.children],ip=b.lastElementChild;
     const olcek=()=>k.style.setProperty('--o',2.42/Math.max(2.42,2.15*k.clientHeight/Math.max(1,k.clientWidth)));
     const sec=n=>{su=n;im.src=PODYUM.lookler[n].on;k.setAttribute('aria-label',PODYUM.lookler[n].ad+', '+T('muzeCevir'));dg.forEach((x,i)=>x.setAttribute('aria-pressed',i===n));olcek();};
-    const ac=()=>{ip.textContent=T('muzeCevir');(window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=1')).then(()=>LOOK3D.goster(k,su)).catch(()=>k.classList.add('hata')).then(()=>{if(k.classList.contains('hata'))ip.textContent=T('ucBYok');});};
+    const ac=()=>{ip.textContent=T('muzeCevir');(window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=2')).then(()=>LOOK3D.goster(k,su)).catch(()=>k.classList.add('hata')).then(()=>{if(k.classList.contains('hata'))ip.textContent=T('ucBYok');});};
     dg.forEach((x,n)=>x.addEventListener('click',()=>{sec(n);ac();}));
     k.addEventListener('keydown',e=>{const y=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(y&&window.LOOK3D){e.preventDefault();LOOK3D.cevir(y);}});
     sec(0);addEventListener('resize',olcek);

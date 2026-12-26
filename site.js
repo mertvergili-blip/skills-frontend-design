@@ -422,7 +422,7 @@ function muzeAc(){
   sesYaz();sesUygula();
   if(MUZE.hazir){MUZE.ac();return;}
   const yk=$('yukleme');yk.className='';yk.style.display='flex';yk.innerHTML=`<img alt="" src="${matchMedia('(max-width:820px)').matches?'assets/salon/tanitim-dik.jpg?v=11':'assets/salon/tanitim.jpg?v=11'}"><span>${T('muzeYukle')}</span>`;
-  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=18')).then(()=>MUZE.kur());
+  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=19')).then(()=>MUZE.kur());
   _muzeSoz.then(()=>{if(mod==='muze')MUZE.ac();yk.className='bitti';setTimeout(()=>{if(yk.className==='bitti')yk.style.display='none';},700);})
     .catch(()=>{_muzeSoz=null;yk.className='';yk.style.display='flex';$('yukleme').textContent=dil==='tr'?'3B salon bu cihazda açılamadı. Tüm işler ana sayfada.':'The 3D room could not open on this device. All work is on the main page.';});
 }
@@ -436,7 +436,7 @@ function sesDegis(){_sesIste=!_sesIste;sesYaz();
 function muzeKapat(){if($('muze').hidden)return;$('muze').hidden=true;document.documentElement.style.overflow='';if(MUZE.hazir)MUZE.kapat();katmanGuncelle();sesUygula();}
 let _muzeSecili=-1;
 function muzeKunye(i){
-  _muzeSecili=i;const lk=MUZE.hazir?MUZE.look(i):null,j=lk?slugIndeksi(PODYUM.tasarim):MUZE.hazir&&i>=0?MUZE.eser(i):i,d=lk?Object.assign({},TASARIMLAR[j],{baslik:{tr:lk.ad,en:lk.ad}}):TASARIMLAR[j];
+  _muzeSecili=i;const lk=MUZE.hazir?MUZE.look(i):null,j=lk?slugIndeksi(lk.tasarim||PODYUM.tasarim):MUZE.hazir&&i>=0?MUZE.eser(i):i,d=lk&&!lk.tasarim?Object.assign({},TASARIMLAR[j],{baslik:{tr:lk.ad,en:lk.ad}}):TASARIMLAR[j];
   $('muze-kunye').innerHTML=d?`<b>${esc(cev(d.baslik))}</b><span>${esc(cev(d.kumas))} · ${esc(donem(d))}</span><a href="${esc(tasarimUrl(j))}" data-eser="${j}">${T('iseGit')}</a>${MUZE.hazir&&MUZE.halVar(i)!==null?`<button type="button" id="muze-hal">${T(MUZE.halVar(i)?'halBaslik':'halCanta')}</button>`:''}<i>${T('muzeCevir')}</i>`:`<span>${T('muzeIpucu')}</span>${MUZE.hazir&&MUZE.look()?`<button type="button" id="muze-oda">${T(MUZE.oda()?'odaBir':'odaIki')}</button>`:''}`;
   bagla($('muze-kunye'));const od=$('muze-oda');if(od)od.addEventListener('click',()=>MUZE.oda(MUZE.oda()?0:1));
   const h=$('muze-hal');if(h)h.addEventListener('click',()=>{h.textContent=T(MUZE.halDegis(i)?'halBaslik':'halCanta');});
