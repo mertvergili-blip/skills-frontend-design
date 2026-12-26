@@ -162,6 +162,8 @@ const LKL=PODYUM.lookler.filter(l=>l.model),LYER=[0,3,1,4,2,5];
 const isler=()=>TASARIMLAR.filter(t=>t.muze!==false).length,ilkLook=()=>Math.ceil(isler()/6);
 const lookNo=i=>i>=isler()&&i<isler()+LKL.length?i-isler():-1;
 const sayfasi=i=>lookNo(i)<0?Math.floor(i/6):ilkLook()+Math.floor(lookNo(i)/6);
+/* müze son koleksiyonun salonuyla açılır; look yoksa tasarımların salonuyla */
+const girisi=()=>LKL.length?ilkLook():0;
 const nisi=i=>lookNo(i)<0?yer[i%6]:LYER[lookNo(i)%6];
 function lookFoto(l,k2){const d=TASARIMLAR.find(t=>t.slug===PODYUM.tasarim),g=d&&d.galeri||[],k=g.findIndex(q=>q.tip==='baslik'&&cev(q.metin)===l.ad);return k>=0&&(k2&&g[k+2]&&g[k+2].src||g[k+1]&&g[k+1].src)||l.src+'-800.webp';}
 /* Duvardaki fotoğraf ve künye */
@@ -174,7 +176,7 @@ function tabloKur(n,s,d,i){
 const kapDoku=()=>yaziDoku(128,128,x=>{const g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'#c9c9c7');g.addColorStop(.6,'#c9c9c7');g.addColorStop(1,'rgba(201,201,199,0)');x.fillStyle=g;x.fillRect(0,0,128,128);});
 /* Model inene kadar look'un hazır resmi kaidede durur, ziyaretçiye döner. Ölçüler look3d.js çerçevesiyle aynı (2.15 x 2.867 m, orta 1.06) */
 const onDoku={};
-function onAl(l){return onDoku[l.src]||(onDoku[l.src]=new Promise((ok,h)=>new THREE.TextureLoader().load(l.model.replace(/\.glb.*$/,'.webp'),t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=4;ok(t);},undefined,h)).catch(e=>{delete onDoku[l.src];throw e;}));}
+function onAl(l){return onDoku[l.src]||(onDoku[l.src]=new Promise((ok,h)=>new THREE.TextureLoader().load(l.on||l.model.replace(/\.glb.*$/,'.webp'),t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=4;ok(t);},undefined,h)).catch(e=>{delete onDoku[l.src];throw e;}));}
 function onSil(n){if(!n.on)return;oda.remove(n.on);n.on.geometry.dispose();n.on.material.dispose();n.on=null;}
 function onKoy(l,n,s,bu){onAl(l).then(t=>{if(bu!==kurma||n.model)return;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(2.15*LOLC,2.867*LOLC),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.02}));m.position.set(s.x,.262+1.06*LOLC,s.z);oda.add(m);n.on=m;ciz();}).catch(()=>{});}
@@ -336,14 +338,16 @@ Object.assign(MUZE,{
     scene.add(new THREE.HemisphereLight('#ffffff','#777777',.75));const d=new THREE.DirectionalLight('#ffffff',.8);d.position.set(0,8,3);scene.add(d);
     const y=new Promise(ok=>{YUK=new THREE.LoadingManager(ok,undefined,()=>{});YUK.itemStart('salon');});
     await Promise.all([salonYukle().finally(()=>YUK.itemEnd('salon')),document.fonts?document.fonts.load('400 50px "Bodoni Moda"').catch(()=>{}):0]);await y;
-    sayfa=0;yaziKur();eserKur();boyut();
+    sayfa=girisi();yaziKur();eserKur();boyut();
     if(!renderer.domElement.parentNode){document.getElementById('muze').prepend(renderer.domElement);girdi(renderer.domElement);addEventListener('resize',boyut);}
     MUZE.hazir=true;
   },
-  ac(){if(acik)return;acik=true;boyut();camera.position.set(0,1.75,7.4);yaw=hYaw=0;pitch=hPitch=.12;sonT=performance.now();genel(2);requestAnimationFrame(kare);setTimeout(()=>LKL.forEach(l=>onAl(l).catch(()=>{})),1200);},
+  ac(){if(acik)return;acik=true;if(sayfa!==girisi()){sayfa=girisi();eserKur();}boyut();camera.position.set(0,1.75,7.4);yaw=hYaw=0;pitch=hPitch=.12;sonT=performance.now();/* dar ekranda kaideler kenarda kalır: ilk look'un önünde açılır */if(LKL.length&&dik())gitEser(isler());else genel(2);requestAnimationFrame(kare);setTimeout(()=>LKL.forEach(l=>onAl(l).catch(()=>{})),1200);},
   sesHava,
   kapat(){acik=false;orb=null;parmak.clear();bas=null;},
   git:gitEser,genel,yuru:yaklas,sayi:()=>isler()+LKL.length,
+  /* bulunulan salonun ilk işi: ileri oku oradan başlar */
+  ilk:()=>sayfa>=ilkLook()&&LKL.length?isler()+(sayfa-ilkLook())*6:sayfa*6,
   /* look(i): o sıradaki look ya da null; look(): ikinci salon var mı. oda(): ikinci salonda mıyız; oda(1) ya da oda(0): geç */
   look:i=>i==null?LKL.length>0:LKL[lookNo(i)]||null,
   oda(y){const s=ilkLook();if(y==null)return LKL.length>0&&sayfa>=s;/* dar ekranda kaideler kenarda kalır: doğrudan ilk look'un önüne gidilir */
