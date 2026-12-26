@@ -1007,7 +1007,7 @@ document.getElementById('dz-giris-form').addEventListener('submit',async e=>{
 document.getElementById('dz-giris-vazgec').addEventListener('click',girisKapat);
 giris.addEventListener('keydown',e=>{if(e.key==='Escape')girisKapat();});
 window.PANEL={async ac(){
-  if(window.top!==window.self)return; // başka sitenin çerçevesinde açılmaz
+  if(window.top!==window.self||!window.isSecureContext)return; // çerçeve içinde ya da şifresiz bağlantıda açılmaz
   if(yetkili&&ghVar()){panelAc();return;}
   if(!ghVar()){girisAc();return;}
   try{await yetkiSor();yetkili=true;panelAc();}
