@@ -815,15 +815,16 @@ function st_eserSayfa(d,i){
   if(uzun)g+=`<h2>Proje</h2><p>${st_esc(uzun)}</p>`;
   const tek=(d.teknik&&d.teknik.tr||'').trim();
   if(tek)g+=`<h2>Teknik notlar</h2><p>${st_esc(tek)}</p>`;
+  const lk=kardesler(d.slug);if(lk.length)g+=`<h2>Look'lar</h2><div class="kartlar">`+lk.map(x=>`<a class="kart" href="${st_kok()}works/${encodeURIComponent(x.t.slug)}/">${st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'})}<span class="a">${st_esc(x.t.baslik.tr)}</span></a>`).join('')+'</div>';
   if(foto.length){
     g+=`<h2>Görseller</h2><div class="akis">`;
     foto.forEach(f=>{const c=(f.cap&&f.cap.tr)||'';
       g+=`<figure>${st_resim(f.src,f,{alt:c||ad,sizes:'(max-width:640px) 100vw, 380px'})}${c?`<figcaption>${st_esc(c)}</figcaption>`:''}</figure>`;});
     g+=`</div>`;
   }
-  const s=TASARIMLAR[(i+1)%TASARIMLAR.length],sl=s.slug||('design-'+(((i+1)%TASARIMLAR.length)+1));
+  const sj=sonrakiIs(i),s=TASARIMLAR[sj],sl=s.slug||('design-'+(sj+1));
   if(TASARIMLAR.length>1)g+=`<h2>Sonraki tasarım</h2><div class="kartlar"><a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
-    (st_mutlak(s.kapak)?`<img loading="lazy" src="${st_esc(st_mutlak(s.kapak))}" alt="" />`:st_kumas((i+1)%TASARIMLAR.length))+
+    (st_mutlak(s.kapak)?`<img loading="lazy" src="${st_esc(st_mutlak(s.kapak))}" alt="" />`:st_kumas(sj))+
     `<span class="s">${st_esc(donem(s))}</span><span class="a">${st_esc(s.baslik.tr)}</span><span class="k">${st_esc(s.kumas.tr)}</span></a></div>`;
   return {path:'works/'+slug+'/index.html',content:st_kabuk({
     baslik:ad+' — '+donem(d)+' · '+CV.ad.tr,
@@ -846,7 +847,7 @@ function st_worksSayfa(){
     g+='</div>';});
   return {path:'works/index.html',content:st_kabuk({
     baslik:'Tasarımlar — '+CV.ad.tr+' · Fashion Design Student, Izmir',
-    aciklama:'Mert Vergili — kalıp ve drape odaklı tasarım arşivi. '+TASARIMLAR.length+' parça.',
+    aciklama:'Mert Vergili — kalıp ve drape odaklı tasarım arşivi. '+TASARIMLAR.filter(t=>!t.ust).length+' proje.',
     url:st_kok()+'works/',govde:g})};
 }
 

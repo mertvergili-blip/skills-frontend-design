@@ -185,7 +185,7 @@ function salonKur(){
 /* kendi 3B modeli, müze için hazırlanmış tasarım */
 const ozel=d=>(PODYUM.konuk||[]).find(k=>k.tasarim===d.slug)||null;
 const parca=i=>parcalar[i]||null;
-function lookFoto(l){const d=lookIsi(),g=d.galeri||[],k=g.findIndex(q=>q.tip==='baslik'&&cev(q.metin)===l.ad);return k>=0&&g[k+1]&&g[k+1].src||l.src+'-800.webp';}
+function lookFoto(l){const e=l.tasarim&&TASARIMLAR.find(t=>t.slug===l.tasarim);if(e&&e.kapak)return e.kapak;const d=lookIsi(),g=d.galeri||[],k=g.findIndex(q=>q.tip==='baslik'&&cev(q.metin)===l.ad);return k>=0&&g[k+1]&&g[k+1].src||l.src+'-800.webp';}
 /* Duvardaki fotoğraf ve künye */
 function tabloKur(n,s,d,i){
     const t=new THREE.Group(),pano=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.75,.07),new THREE.MeshBasicMaterial({color:'#0b0b0b'}));
