@@ -421,8 +421,8 @@ function muzeAc(){
   mod='muze';$('muze').hidden=false;document.documentElement.style.overflow='hidden';katmanGuncelle();$('muze').focus({preventScroll:true});muzeKunye(-1);
   sesYaz();sesUygula();
   if(MUZE.hazir){MUZE.ac();return;}
-  const yk=$('yukleme');yk.className='';yk.style.display='flex';yk.innerHTML=`<img alt="" src="${matchMedia('(max-width:820px)').matches?'assets/salon/tanitim-dik.jpg?v=10':'assets/salon/tanitim.jpg?v=10'}"><span>${T('muzeYukle')}</span>`;
-  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=16')).then(()=>MUZE.kur());
+  const yk=$('yukleme');yk.className='';yk.style.display='flex';yk.innerHTML=`<img alt="" src="${matchMedia('(max-width:820px)').matches?'assets/salon/tanitim-dik.jpg?v=11':'assets/salon/tanitim.jpg?v=11'}"><span>${T('muzeYukle')}</span>`;
+  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=17')).then(()=>MUZE.kur());
   _muzeSoz.then(()=>{if(mod==='muze')MUZE.ac();yk.className='bitti';setTimeout(()=>{if(yk.className==='bitti')yk.style.display='none';},700);})
     .catch(()=>{_muzeSoz=null;yk.className='';yk.style.display='flex';$('yukleme').textContent=dil==='tr'?'3B salon bu cihazda açılamadı. Tüm işler ana sayfada.':'The 3D room could not open on this device. All work is on the main page.';});
 }
@@ -441,7 +441,7 @@ function muzeKunye(i){
   bagla($('muze-kunye'));const od=$('muze-oda');if(od)od.addEventListener('click',()=>MUZE.oda(MUZE.oda()?0:1));
   const h=$('muze-hal');if(h)h.addEventListener('click',()=>{h.textContent=T(MUZE.halDegis(i)?'halBaslik':'halCanta');});
 }
-function muzeKomsu(y){if(!MUZE.hazir)return;const n=MUZE.sayi();if(!n)return;MUZE.git(((_muzeSecili<0?(y>0?-1:0):_muzeSecili)+y+n)%n);}
+function muzeKomsu(y){if(!MUZE.hazir)return;const n=MUZE.sayi();if(!n)return;MUZE.git(_muzeSecili<0?(y>0?MUZE.ilk():(MUZE.ilk()+n-1)%n):(_muzeSecili+y+n)%n);}
 
 /* ===== Gezinme: bütün hedefler git() üzerinden ===== */
 function katmanGuncelle(){const lb=$('lightbox').classList.contains('acik'),mz=!$('muze').hidden;
