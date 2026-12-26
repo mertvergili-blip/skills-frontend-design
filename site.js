@@ -211,7 +211,13 @@ function cvDoldur(){
   cvButonGuncelle();
 }
 function cvButonGuncelle(){[['hk-pdf',CV.pdfLink],['hk-portfolio',CV.portfolioLink]].forEach(([id,l])=>{
-  l=(l||'').trim();const u=l.startsWith('data:application/pdf')?l:guvenliBag(l);$(id).hidden=!u;if(u)$(id).href=u;});}
+  l=(l||'').trim();const u=l.startsWith('data:application/pdf')?l:guvenliBag(l);$(id).hidden=!u;if(u)$(id).href=u;});
+  /* PDF bağlantısı yoksa buton iletişim formuna götürür: portfolyo sitede durmaz, isteyene gönderilir */
+  const b=$('hk-portfolio'),iste=b.hidden;b.hidden=false;b.textContent=T(iste?'portfolyoIste':'portfolyo');b.toggleAttribute('data-iste',iste);
+  if(iste){b.href=sayfaUrl('iletisim');b.removeAttribute('target');}else b.target='_blank';}
+let portfolyoIstegi='';
+function portfolyoIste(){const m=$('f-mesaj');if(!m.value.trim()||m.value===portfolyoIstegi)m.value=portfolyoIstegi=T('portfolyoMesaj');
+  git({tip:'sayfa',id:'iletisim'},'push');m.focus({preventScroll:true});m.setSelectionRange(m.value.length,m.value.length);}
 /* Panelin çağırdığı tazeleyiciler */
 function galeriListesi(){kapakDoldur();indexDoldur();}
 function seoIcerikDoldur(){ldYapilandirilmisVeri();}
@@ -399,6 +405,7 @@ async function formGonder(){if(formGonderiliyor)return;
   const ad=document.getElementById('f-ad').value.trim(),ep=document.getElementById('f-eposta').value.trim(),ms=document.getElementById('f-mesaj').value.trim();
   const durum=document.getElementById('form-durum'),btn=document.getElementById('form-gonder');durum.className='';
   if(!ms){durum.textContent=DIL[dil].formHata;durum.classList.add('hata');document.getElementById('f-mesaj').focus();return;} // sadece mesaj zorunlu
+  if(!ep&&portfolyoIstegi&&ms.startsWith(portfolyoIstegi.split('\n')[0])){durum.textContent=T('istekEposta');durum.classList.add('hata');$('f-eposta').focus();return;} // adres olmadan portfolyo gönderilemez
   if(ep&&!epostaGecerli(ep)){durum.textContent=DIL[dil].epostaGecersiz;durum.classList.add('hata');$('f-eposta').focus();return;}      // e-posta varsa geçerli olmalı
   if(CV.formEndpoint&&CV.formEndpoint.trim()){
     formGonderiliyor=true;btn.disabled=true;btn.dataset.eski=btn.textContent;btn.textContent=DIL[dil].gonderiliyor;durum.textContent='';
@@ -555,7 +562,8 @@ $('lb-sonraki').addEventListener('click',()=>lbKaydir(1));
 $('lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox')lbKucult();});
 $('form').addEventListener('submit',e=>{e.preventDefault();formGonder();});
 $('hk-pdf').addEventListener('click',()=>izle('CV indir','/event/cv'));
-$('hk-portfolio').addEventListener('click',()=>izle('Portfolyo indir','/event/portfolyo'));
+$('hk-portfolio').addEventListener('click',e=>{const iste=e.currentTarget.hasAttribute('data-iste');izle(iste?'Portfolyo iste':'Portfolyo indir',iste?'/event/portfolyo-iste':'/event/portfolyo');
+  if(iste&&!yeniSekme(e)){e.preventDefault();portfolyoIste();}});
 addEventListener('keydown',e=>{
   if($('lightbox').classList.contains('acik')){
     if(e.key==='Escape')lbOlcek>1.02?lbSifirla():lbKucult();

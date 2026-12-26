@@ -207,7 +207,7 @@ html[data-ust]::view-transition-old(ust){animation:gc-git .15s ease both}
 @keyframes gc-gel{from{opacity:0}}
 @keyframes gc-git{to{opacity:0}}
 html[data-gecis=ac] #d-baslik{animation:gc-baslik .6s .15s var(--cik) both}
-@keyframes gc-baslik{from{clip-path:inset(-10% -10% 100% -10%);transform:translateY(.3em)}to{clip-path:inset(-10% -10% -30% -10%);transform:none}}
+@keyframes gc-baslik{from{clip-path:inset(-35% -10% 100% -10%);transform:translateY(.3em)}to{clip-path:inset(-35% -10% -30% -10%);transform:none}}
 
 /* kaydırmaya bağlı derinlik: fotoğraf çerçevesinin içinde yavaş kayar, müze perde gibi açılır */
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
@@ -303,8 +303,8 @@ html[data-gecis=ac] #d-baslik{animation:gc-baslik .6s .15s var(--cik) both}
 #imlec{position:fixed;left:18px;top:20px;z-index:60;pointer-events:none;background:#fff;color:#111;font-size:15px;font-weight:500;line-height:1;padding:9px 13px 10px;opacity:0;clip-path:inset(0 100% 0 0);transition:clip-path .35s var(--cik),opacity .15s .2s}
 #imlec.gor{opacity:1;clip-path:inset(0);transition:clip-path .35s var(--cik),opacity .05s}
 #kapak h1 span{white-space:nowrap}#kapak h1 i{font-style:normal}
-.ek-yazi.bekler{clip-path:inset(-10% -10% 100% -10%);transform:translateY(.3em)}
-.ek-yazi.acildi{clip-path:inset(-10% -10% -30% -10%);transform:none;transition:clip-path .8s var(--g,0ms) var(--cik),transform .8s var(--g,0ms) var(--cik)}
+.ek-yazi.bekler{clip-path:inset(-35% -10% 100% -10%);transform:translateY(.3em)}
+.ek-yazi.acildi{clip-path:inset(-35% -10% -30% -10%);transform:none;transition:clip-path .8s var(--g,0ms) var(--cik),transform .8s var(--g,0ms) var(--cik)}
 .ek-foto.bekler>button{clip-path:inset(0 0 100%)}.ek-foto.bekler img{transform:scale(1.08)}
 .ek-foto.acildi>button{clip-path:inset(0);transition:clip-path .9s var(--g,0ms) var(--cik)}.ek-foto.acildi img{transform:none;transition:transform 1.3s var(--g,0ms) var(--cik)}
 .ek-foto{min-height:1px}.d-akis button{overflow:hidden}
