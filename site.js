@@ -256,8 +256,9 @@ function videoBagla(){
 function paylasLink(i){const url=tasarimUrl(i),ok=()=>toast(T('linkKopyalandi'),'ok');
   if(navigator.clipboard)navigator.clipboard.writeText(url).then(ok).catch(()=>prompt('Link:',url));else prompt('Link:',url);}
 function ogSet(p,v,attr){let el=document.querySelector(`meta[${attr}="${p}"]`);if(el)el.setAttribute('content',v);}
+function kanonikYaz(u){const c=document.querySelector('link[rel="canonical"]');if(c)c.setAttribute('href',u);ogSet('og:url',u,'property');}
 function kanonikKur(){ // canonical + og:url'i site köküne (domain varsa domaine) sabitle
-  const u=siteTabani();const c=document.querySelector('link[rel="canonical"]');if(c)c.setAttribute('href',u);ogSet('og:url',u,'property');}
+  kanonikYaz(siteTabani());}
 function ogGuncelle(d,i){const t=cev(d.baslik)+' — '+cev(CV.ad);document.title=t;
   ogSet('og:title',t,'property');ogSet('twitter:title',t,'name');
   ogSet('og:description',d.konsept[dil]||'','property');ogSet('twitter:description',d.konsept[dil]||'','name');
@@ -279,6 +280,7 @@ function analitikYukle(){
     window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)};
     const s=document.createElement('script');s.defer=true;s.setAttribute('data-domain',kod);s.src='https://plausible.io/js/script.js';document.head.appendChild(s);
   }else if(a.sistem==='goatcounter'){
+    try{const r=sessionStorage.getItem('mv_ref');if(r){sessionStorage.removeItem('mv_ref');window.goatcounter={referrer:r};}}catch(e){}
     const url=kod.startsWith('http')?kod:('https://'+kod+'.goatcounter.com/count');
     const s=document.createElement('script');s.async=true;s.setAttribute('data-goatcounter',url);s.src='assets/kitaplik/sayac.js';document.head.appendChild(s);
   }
@@ -501,7 +503,7 @@ function gitYap(h,gecmis,kaydir){
   if(gecmis==='push'){
     try{history.replaceState(Object.assign({},history.state,{y:scrollY}),'');history.pushState({},'',rotaUrl(h));}catch(e){}
   }
-  const onceki=mod;lbKapat();
+  const onceki=mod;lbKapat();kanonikYaz(rotaUrl(h));
   if(h.tip==='muze'){menuAktif('muze');muzeAc();return;}
   muzeKapat();
   const evde=h.tip!=='eser';
@@ -575,7 +577,7 @@ document.querySelectorAll('#dil-sec button').forEach(b=>b.addEventListener('clic
 }catch(e){}})();
 let _panelSoz=null;
 $('duzenle-btn').addEventListener('click',()=>{
-  if(!_panelSoz)_panelSoz=betikYukle('panel.js?v=12');
+  if(!_panelSoz)_panelSoz=betikYukle('panel.js?v=13');
   _panelSoz.then(()=>PANEL.ac()).catch(()=>{_panelSoz=null;toast('Panel yüklenemedi','hata');});});
 
 dilUygula();ustGuncelle();kanonikKur();analitikYukle();
