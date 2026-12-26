@@ -419,7 +419,7 @@ function muzeAc(){
   sesYaz();sesUygula();
   if(MUZE.hazir){MUZE.ac();return;}
   $('yukleme').style.display='flex';$('yukleme').textContent=T('muzeYukle');
-  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=14')).then(()=>MUZE.kur());
+  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=15')).then(()=>MUZE.kur());
   _muzeSoz.then(()=>{$('yukleme').style.display='none';if(mod==='muze')MUZE.ac();})
     .catch(()=>{_muzeSoz=null;$('yukleme').textContent=dil==='tr'?'3B salon bu cihazda açılamadı. Tüm işler ana sayfada.':'The 3D room could not open on this device. All work is on the main page.';});
 }
@@ -433,9 +433,9 @@ function sesDegis(){_sesIste=!_sesIste;sesYaz();
 function muzeKapat(){if($('muze').hidden)return;$('muze').hidden=true;document.documentElement.style.overflow='';if(MUZE.hazir)MUZE.kapat();katmanGuncelle();sesUygula();}
 let _muzeSecili=-1;
 function muzeKunye(i){
-  _muzeSecili=i;const d=TASARIMLAR[i];
-  $('muze-kunye').innerHTML=d?`<b>${esc(cev(d.baslik))}</b><span>${esc(cev(d.kumas))} · ${esc(donem(d))}</span><a href="${esc(tasarimUrl(i))}" data-eser="${i}">${T('iseGit')}</a>${MUZE.hazir&&MUZE.halVar(i)!==null?`<button type="button" id="muze-hal">${T(MUZE.halVar(i)?'halBaslik':'halCanta')}</button>`:''}<i>${T('muzeCevir')}</i>`:`<span>${T('muzeIpucu')}</span>`;
-  bagla($('muze-kunye'));
+  _muzeSecili=i;const lk=MUZE.hazir?MUZE.look(i):null,j=lk?slugIndeksi(PODYUM.tasarim):i,d=lk?Object.assign({},TASARIMLAR[j],{baslik:{tr:lk.ad,en:lk.ad}}):TASARIMLAR[i];
+  $('muze-kunye').innerHTML=d?`<b>${esc(cev(d.baslik))}</b><span>${esc(cev(d.kumas))} · ${esc(donem(d))}</span><a href="${esc(tasarimUrl(j))}" data-eser="${j}">${T('iseGit')}</a>${MUZE.hazir&&MUZE.halVar(i)!==null?`<button type="button" id="muze-hal">${T(MUZE.halVar(i)?'halBaslik':'halCanta')}</button>`:''}<i>${T('muzeCevir')}</i>`:`<span>${T('muzeIpucu')}</span>${MUZE.hazir&&MUZE.look()?`<button type="button" id="muze-oda">${T(MUZE.oda()?'odaBir':'odaIki')}</button>`:''}`;
+  bagla($('muze-kunye'));const od=$('muze-oda');if(od)od.addEventListener('click',()=>MUZE.oda(MUZE.oda()?0:1));
   const h=$('muze-hal');if(h)h.addEventListener('click',()=>{h.textContent=T(MUZE.halDegis(i)?'halBaslik':'halCanta');});
 }
 function muzeKomsu(y){if(!MUZE.hazir)return;const n=MUZE.sayi();if(!n)return;MUZE.git(((_muzeSecili<0?(y>0?-1:0):_muzeSecili)+y+n)%n);}

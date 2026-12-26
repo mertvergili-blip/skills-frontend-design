@@ -664,7 +664,7 @@ document.getElementById('dz-sifirla').addEventListener('click',()=>{
 });
 
 function dz_veriBlogu(){
-  return `let KISI=${JSON.stringify(KISI)};\nlet KOLEKSIYONLAR=${JSON.stringify(KOLEKSIYONLAR)};\nlet TASARIMLAR=${JSON.stringify(TASARIMLAR)};\nlet CV=${JSON.stringify(CV)};\nconst DIL=${JSON.stringify(DIL)};\nlet SITE_SURUM=${Date.now()};`;
+  return `let KISI=${JSON.stringify(KISI)};\nlet KOLEKSIYONLAR=${JSON.stringify(KOLEKSIYONLAR)};\nlet TASARIMLAR=${JSON.stringify(TASARIMLAR)};\nconst PODYUM=${JSON.stringify(PODYUM)};\nlet CV=${JSON.stringify(CV)};\nconst DIL=${JSON.stringify(DIL)};\nlet SITE_SURUM=${Date.now()};`;
 }
 async function dz_kaynakHtml(){
   // DOM klonlamak yerine sunucudaki temiz index.html'i al: panel/3B kalıntısı bulaşmaz

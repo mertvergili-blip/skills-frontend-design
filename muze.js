@@ -157,26 +157,53 @@ function formSec(liste){
 }
 /* her form, ışığının ve gölgesinin hazırlandığı nişte durur; yer[tasarım] = niş */
 let yer=[];
-function eserKur(){
-  const liste=TASARIMLAR.slice(sayfa*6,sayfa*6+6),f=yer=formSec(liste);
-  nisler.forEach((n,q)=>{
-    sil(n.tablo);sil(n.model);if(n.form)oda.remove(n.form);n.tablo=n.model=n.form=n.resim=null;const j=f.indexOf(q),d=liste[j],s=NIS[q];if(!d)return;
-    const i=sayfa*6+j;
-    const g=new THREE.Group();formlar[q].forEach(m=>g.add(m));
-    /* geometri kendi kaidesinin merkezinde durur */
-    g.position.set(s.x,.26,s.z);g.rotation.y=-s.s*62*Math.PI/180;g.scale.setScalar(1.14);oda.add(g);n.form=g;
-    /* tablo ve künye */
+/* İkinci salon: son koleksiyonun look'ları (PODYUM). Sıra numaraları tasarımlardan sonra gelir */
+const LKL=PODYUM.lookler.filter(l=>l.model),LYER=[0,3,1,4,2,5];
+const isler=()=>TASARIMLAR.filter(t=>t.muze!==false).length,ilkLook=()=>Math.ceil(isler()/6);
+const lookNo=i=>i>=isler()&&i<isler()+LKL.length?i-isler():-1;
+const sayfasi=i=>lookNo(i)<0?Math.floor(i/6):ilkLook()+Math.floor(lookNo(i)/6);
+const nisi=i=>lookNo(i)<0?yer[i%6]:LYER[lookNo(i)%6];
+function lookFoto(l,k2){const d=TASARIMLAR.find(t=>t.slug===PODYUM.tasarim),g=d&&d.galeri||[],k=g.findIndex(q=>q.tip==='baslik'&&cev(q.metin)===l.ad);return k>=0&&(k2&&g[k+2]&&g[k+2].src||g[k+1]&&g[k+1].src)||l.src+'-800.webp';}
+/* Duvardaki fotoğraf ve künye */
+function tabloKur(n,s,d,i){
     const t=new THREE.Group(),pano=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.75,.07),new THREE.MeshBasicMaterial({color:'#0b0b0b'}));
     const r=new THREE.Mesh(new THREE.PlaneGeometry(2.14,2.69),new THREE.MeshBasicMaterial({color:'#dcdcdc'}));r.position.z=.037;r.userData.i=i;
     const k=new THREE.Mesh(new THREE.PlaneGeometry(.44,.258),new THREE.MeshBasicMaterial({map:kunyeDoku(d)}));k.position.set(1.42,-.86,-.025);
     t.add(pano,r,k);t.position.set(s.s*(8-.045),2.225,s.z-2.6);t.rotation.y=-s.s*Math.PI/2;oda.add(t);n.tablo=t;n.resim=r;
+}
+const kapDoku=()=>yaziDoku(128,128,x=>{const g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'#c9c9c7');g.addColorStop(.6,'#c9c9c7');g.addColorStop(1,'rgba(201,201,199,0)');x.fillStyle=g;x.fillRect(0,0,128,128);});
+let kurma=0;
+function lookKur(){
+  const bu=++kurma,ana=TASARIMLAR.find(t=>t.slug===PODYUM.tasarim)||TASARIMLAR[0],bas=(sayfa-ilkLook())*6,L=LKL.slice(bas,bas+6);yer=[];
+  nisler.forEach(n=>{sil(n.tablo);if(n.form)oda.remove(n.form);if(n.model)n.look?oda.remove(n.model):sil(n.model);n.tablo=n.model=n.form=n.resim=null;n.look=false;});
+  L.forEach((l,j)=>{const q=LYER[j],n=nisler[q],i=isler()+bas+j;tabloKur(n,NIS[q],Object.assign({},ana,{baslik:{tr:l.ad,en:l.ad},kumas:ana.baslik}),i);doku(i,lookFoto(l));});
+  /* boş kalan nişler: aynı look'ların başka fotoğrafı; kaidede eski mankenin gölgesi kalmasın */
+  LYER.slice(L.length).forEach((q,j)=>{const l=L[L.length-(6-L.length)+j]||L[0],n=nisler[q],i=isler()+bas+L.indexOf(l);tabloKur(n,NIS[q],Object.assign({},ana,{baslik:{tr:l.ad,en:l.ad},kumas:ana.baslik}),i);doku(i,lookFoto(l,true),n);
+    const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CircleGeometry(.62,48),new THREE.MeshBasicMaterial({map:kapDoku(),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;g.add(m);g.position.set(NIS[q].x,.266,NIS[q].z);oda.add(g);n.model=g;n.look=true;});
+  /* modeller sırayla iner, önünde durulan önce gelir */
+  const kalan=L.map((l,j)=>j);
+  const sira=()=>{if(bu!==kurma||!kalan.length)return;const on=kalan.findIndex(j=>isler()+bas+j===secili),j=kalan.splice(Math.max(0,on),1)[0],q=LYER[j],n=nisler[q],s=NIS[q];
+    LOOK3D.yukle(PODYUM.lookler.indexOf(L[j])).then(v=>{if(bu!==kurma)return;const g=new THREE.Group(),m=v.clone();m.scale.setScalar(LOLC);g.add(m);g.position.set(s.x,.262,s.z);g.rotation.y=-s.s*62*Math.PI/180;oda.add(g);n.model=g;n.look=true;ciz();}).catch(e=>console.warn('3B look açılamadı:',e)).then(sira);};
+  (window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=1')).then(sira).catch(e=>console.warn(e));ciz();
+}
+const LOLC=1.1;
+function eserKur(){
+  if(LKL.length&&sayfa>=ilkLook())return lookKur();kurma++;
+  const liste=TASARIMLAR.filter(t=>t.muze!==false).slice(sayfa*6,sayfa*6+6),f=yer=formSec(liste);
+  nisler.forEach((n,q)=>{
+    sil(n.tablo);if(n.look&&n.model)oda.remove(n.model);else sil(n.model);n.look=false;if(n.form)oda.remove(n.form);n.tablo=n.model=n.form=n.resim=null;const j=f.indexOf(q),d=liste[j],s=NIS[q];if(!d)return;
+    const i=sayfa*6+j;
+    const g=new THREE.Group();formlar[q].forEach(m=>g.add(m));
+    /* geometri kendi kaidesinin merkezinde durur */
+    g.position.set(s.x,.26,s.z);g.rotation.y=-s.s*62*Math.PI/180;g.scale.setScalar(1.14);oda.add(g);n.form=g;
+    tabloKur(n,s,d,i);
     g.userData.i=i;doku(i,kapakUrl(d,i));
     if(d.model)modelKur(n,d.model,s,i);
   });
   ciz();
 }
-function doku(i,url){
-  const n=nisler[yer[i-sayfa*6]];if(!n||!n.resim)return;const r=n.resim;
+function doku(i,url,ek){
+  const n=ek||nisler[nisi(i)];if(!n||!n.resim||sayfasi(i)!==sayfa)return;const r=n.resim;
   const uygula=t=>{if(n.resim!==r){t.dispose();return;}sigdir(t);t.anisotropy=8;if(r.material.map)r.material.map.dispose();r.material.map=t;r.material.needsUpdate=true;ciz();};
   const L=new THREE.TextureLoader();L.setCrossOrigin('anonymous');L.load(url,uygula,undefined,()=>L.load(yerTutucu(i),uygula));
 }
@@ -212,21 +239,28 @@ function genel(sn){orb=null;secili=-1;muzeKunye(-1);sesHava();gecis(V3(0,1.7,7.2
 const DON=1.25;
 function formDon(){nisler.forEach((n,q)=>{const e=orb&&orb.n===NIS[q]?orb.az-kis(orb.az,-DON,DON):0,y=-NIS[q].s*62*Math.PI/180-e;[n.form,n.model].forEach(g=>{if(g)g.rotation.y=y;});});}
 function orbKonum(o){
-  const s=o.n,az=kis(o.az,-DON,DON),y=-s.s*Math.PI/2+az,c=Math.cos(o.el),h=V3(s.x,s===NIS[4]?1.47+Math.max(0,3.3-o.d)*.42:1.38,s.z);
+  const s=o.n,az=kis(o.az,-DON,DON),y=-s.s*Math.PI/2+az,c=Math.cos(o.el),h=V3(s.x,s===NIS[4]&&sayfa<ilkLook()?1.47+Math.max(0,3.3-o.d)*.42:1.38,s.z);
   const p=V3(h.x+Math.sin(y)*o.d*c,h.y+Math.sin(o.el)*o.d,h.z+Math.cos(y)*o.d*c);
   const sag=V3(Math.cos(y),0,-Math.sin(y)),kay=dik()?0:o.kay*Math.max(0,Math.cos(az));
   h.addScaledVector(sag,kay);if(dik())h.y-=.12;return {p,b:bakis(p,h)};
 }
 function gitEser(i){
-  if(!TASARIMLAR[i])return;const sy=Math.floor(i/6);if(sy!==sayfa){sayfa=sy;eserKur();}
-  secili=i;muzeKunye(i);const n=NIS[yer[i%6]];
+  if(i<0||i>=MUZE.sayi())return;const sy=sayfasi(i);
+  if(sy!==sayfa){odaGec(sy,()=>gitEser(i),i);return;}
+  secili=i;muzeKunye(i);const n=NIS[nisi(i)];
   const ters=n.s>0?-1:1; /* tablo sol duvarda formun sağında, sağ duvarda solunda kalır */
   orb={n,az:ters*.0,hAz:0,el:.05,hEl:.05,d:uzak(),hD:uzak(),kay:ters*.95};
   sesHava();const k=orbKonum(orb);gecis(k.p,k.b[0],k.b[1],1.5);
 }
+/* Salon değişimi: görüntü kararır, girişte açılır */
+let gecZ=0;
+function odaGec(sy,sonra,i){
+  clearTimeout(gecZ);const el=renderer.domElement;el.style.opacity=0;if(i>=0)secili=i;
+  gecZ=setTimeout(()=>{sayfa=sy;orb=null;gec=null;hedefP=null;eserKur();camera.position.set(0,1.7,7.2);yaw=hYaw=0;pitch=hPitch=.03;sonra();el.style.opacity=1;},azHareket?0:300);
+}
 /* Ses: hangi işin önündeyiz, ne kadar yakınız, kıyafet ne hızla dönüyor (ses.js, yalnızca açılınca) */
 let sesY=-1,sesH=0;
-function sesHava(){const m=window.MUZE_SES;if(!m)return;sesY=orb?kis((4.6-orb.d)/2.7,0,1):0;m.hava(orb&&TASARIMLAR[secili]?TASARIMLAR[secili].slug:'',sesY);}
+function sesHava(){const m=window.MUZE_SES;if(!m)return;sesY=orb?kis((4.6-orb.d)/2.7,0,1):0;m.hava(orb&&secili>=0?lookNo(secili)>=0?PODYUM.tasarim:(TASARIMLAR[secili]||{}).slug:'',sesY);}
 function sesKare(){const m=window.MUZE_SES;if(!m||!m.acik)return;
   const v=orb&&!gec?Math.abs(orb.hAz-orb.az)*.16:0;if(Math.abs(v-sesH)>.002||(!v&&sesH)){sesH=v;m.hisirti(v);}
   if(orb&&Math.abs(kis((4.6-orb.d)/2.7,0,1)-sesY)>.04)sesHava();}
@@ -302,12 +336,15 @@ Object.assign(MUZE,{
   ac(){if(acik)return;acik=true;boyut();camera.position.set(0,1.75,7.4);yaw=hYaw=0;pitch=hPitch=.12;sonT=performance.now();genel(2);requestAnimationFrame(kare);},
   sesHava,
   kapat(){acik=false;orb=null;parmak.clear();bas=null;},
-  git:gitEser,genel,yuru:yaklas,sayi:()=>TASARIMLAR.filter(t=>t.muze!==false).length, /* 3B modeli olmayan proje (muze:false) listenin sonunda durur, müzede gezilmez */
+  git:gitEser,genel,yuru:yaklas,sayi:()=>isler()+LKL.length,
+  /* look(i): o sıradaki look ya da null; look(): ikinci salon var mı. oda(): ikinci salonda mıyız; oda(1) ya da oda(0): geç */
+  look:i=>i==null?LKL.length>0:LKL[lookNo(i)]||null,
+  oda(y){const s=ilkLook();if(y==null)return LKL.length>0&&sayfa>=s;odaGec(y?s:0,()=>genel(1.2));}, /* 3B modeli olmayan proje (muze:false) listenin sonunda durur, müzede gezilmez */
   /* seçili tasarımın ikinci hâli varsa: true/false; yoksa null */
-  halVar(i){const f=formlar[yer[i%6]]||[],c=f.find(m=>m.userData.hal==='c');return c?c.visible:null;},
+  halVar(i){const f=lookNo(i)<0&&formlar[yer[i%6]]||[],c=f.find(m=>m.userData.hal==='c');return c?c.visible:null;},
   halDegis(i){const c=!MUZE.halVar(i);(formlar[yer[i%6]]||[]).forEach(m=>{if(m.userData.hal)m.visible=(m.userData.hal==='c')===c;});ciz();return c;},
   yenile(){eserKur();if(acik)muzeKunye(secili);},
   plakaYenile(){eserKur();},
-  eserDokusu:doku
+  eserDokusu:(i,u)=>{if(i<isler())doku(i,u);}
 });
 })();
