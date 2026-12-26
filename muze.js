@@ -172,18 +172,24 @@ function tabloKur(n,s,d,i){
     t.add(pano,r,k);t.position.set(s.s*(8-.045),2.225,s.z-2.6);t.rotation.y=-s.s*Math.PI/2;oda.add(t);n.tablo=t;n.resim=r;
 }
 const kapDoku=()=>yaziDoku(128,128,x=>{const g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'#c9c9c7');g.addColorStop(.6,'#c9c9c7');g.addColorStop(1,'rgba(201,201,199,0)');x.fillStyle=g;x.fillRect(0,0,128,128);});
+/* Model inene kadar look'un hazır resmi kaidede durur, ziyaretçiye döner. Ölçüler look3d.js çerçevesiyle aynı (2.15 x 2.867 m, orta 1.06) */
+const onDoku={};
+function onAl(l){return onDoku[l.src]||(onDoku[l.src]=new Promise((ok,h)=>new THREE.TextureLoader().load(l.model.replace(/\.glb.*$/,'.webp'),t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=4;ok(t);},undefined,h)).catch(e=>{delete onDoku[l.src];throw e;}));}
+function onSil(n){if(!n.on)return;oda.remove(n.on);n.on.geometry.dispose();n.on.material.dispose();n.on=null;}
+function onKoy(l,n,s,bu){onAl(l).then(t=>{if(bu!==kurma||n.model)return;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(2.15*LOLC,2.867*LOLC),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.02}));m.position.set(s.x,.262+1.06*LOLC,s.z);oda.add(m);n.on=m;ciz();}).catch(()=>{});}
 let kurma=0;
 function lookKur(){
   const bu=++kurma,ana=TASARIMLAR.find(t=>t.slug===PODYUM.tasarim)||TASARIMLAR[0],bas=(sayfa-ilkLook())*6,L=LKL.slice(bas,bas+6);yer=[];
-  nisler.forEach(n=>{sil(n.tablo);if(n.form)oda.remove(n.form);if(n.model)n.look?oda.remove(n.model):sil(n.model);n.tablo=n.model=n.form=n.resim=null;n.look=false;});
-  L.forEach((l,j)=>{const q=LYER[j],n=nisler[q],i=isler()+bas+j;tabloKur(n,NIS[q],Object.assign({},ana,{baslik:{tr:l.ad,en:l.ad},kumas:ana.baslik}),i);doku(i,lookFoto(l));});
+  nisler.forEach(n=>{onSil(n);sil(n.tablo);if(n.form)oda.remove(n.form);if(n.model)n.look?oda.remove(n.model):sil(n.model);n.tablo=n.model=n.form=n.resim=null;n.look=false;});
+  L.forEach((l,j)=>{const q=LYER[j],n=nisler[q],i=isler()+bas+j;tabloKur(n,NIS[q],Object.assign({},ana,{baslik:{tr:l.ad,en:l.ad},kumas:ana.baslik}),i);doku(i,lookFoto(l));onKoy(l,n,NIS[q],bu);});
   /* boş kalan nişler: aynı look'ların başka fotoğrafı; kaidede eski mankenin gölgesi kalmasın */
   LYER.slice(L.length).forEach((q,j)=>{const l=L[L.length-(6-L.length)+j]||L[0],n=nisler[q],i=isler()+bas+L.indexOf(l);tabloKur(n,NIS[q],Object.assign({},ana,{baslik:{tr:l.ad,en:l.ad},kumas:ana.baslik}),i);doku(i,lookFoto(l,true),n);
     const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CircleGeometry(.62,48),new THREE.MeshBasicMaterial({map:kapDoku(),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;g.add(m);g.position.set(NIS[q].x,.266,NIS[q].z);oda.add(g);n.model=g;n.look=true;});
   /* modeller sırayla iner, önünde durulan önce gelir */
   const kalan=L.map((l,j)=>j);
   const sira=()=>{if(bu!==kurma||!kalan.length)return;const on=kalan.findIndex(j=>isler()+bas+j===secili),j=kalan.splice(Math.max(0,on),1)[0],q=LYER[j],n=nisler[q],s=NIS[q];
-    LOOK3D.yukle(PODYUM.lookler.indexOf(L[j])).then(v=>{if(bu!==kurma)return;const g=new THREE.Group(),m=v.clone();m.scale.setScalar(LOLC);g.add(m);g.position.set(s.x,.262,s.z);g.rotation.y=-s.s*62*Math.PI/180;oda.add(g);n.model=g;n.look=true;ciz();}).catch(e=>console.warn('3B look açılamadı:',e)).then(sira);};
+    LOOK3D.yukle(PODYUM.lookler.indexOf(L[j])).then(v=>{if(bu!==kurma)return;const g=new THREE.Group(),m=v.clone();m.scale.setScalar(LOLC);g.add(m);g.position.set(s.x,.262,s.z);g.rotation.y=-s.s*62*Math.PI/180;oda.add(g);onSil(n);n.model=g;n.look=true;ciz();}).catch(e=>console.warn('3B look açılamadı:',e)).then(sira);};
   (window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=1')).then(sira).catch(e=>console.warn(e));ciz();
 }
 const LOLC=1.1;
@@ -191,7 +197,7 @@ function eserKur(){
   if(LKL.length&&sayfa>=ilkLook())return lookKur();kurma++;
   const liste=TASARIMLAR.filter(t=>t.muze!==false).slice(sayfa*6,sayfa*6+6),f=yer=formSec(liste);
   nisler.forEach((n,q)=>{
-    sil(n.tablo);if(n.look&&n.model)oda.remove(n.model);else sil(n.model);n.look=false;if(n.form)oda.remove(n.form);n.tablo=n.model=n.form=n.resim=null;const j=f.indexOf(q),d=liste[j],s=NIS[q];if(!d)return;
+    onSil(n);sil(n.tablo);if(n.look&&n.model)oda.remove(n.model);else sil(n.model);n.look=false;if(n.form)oda.remove(n.form);n.tablo=n.model=n.form=n.resim=null;const j=f.indexOf(q),d=liste[j],s=NIS[q];if(!d)return;
     const i=sayfa*6+j;
     const g=new THREE.Group();formlar[q].forEach(m=>g.add(m));
     /* geometri kendi kaidesinin merkezinde durur */
@@ -237,7 +243,8 @@ function genel(sn){orb=null;secili=-1;muzeKunye(-1);sesHava();gecis(V3(0,1.7,7.2
 /* Seçili işin çevresinde dönüş */
 /* kamera duvara dayanınca dönüşün kalanını mankenin kendisi yapar: arka da görünür */
 const DON=1.25;
-function formDon(){nisler.forEach((n,q)=>{const e=orb&&orb.n===NIS[q]?orb.az-kis(orb.az,-DON,DON):0,y=-NIS[q].s*62*Math.PI/180-e;[n.form,n.model].forEach(g=>{if(g)g.rotation.y=y;});});}
+function formDon(){nisler.forEach((n,q)=>{const e=orb&&orb.n===NIS[q]?orb.az-kis(orb.az,-DON,DON):0,y=-NIS[q].s*62*Math.PI/180-e;[n.form,n.model].forEach(g=>{if(g)g.rotation.y=y;});
+  if(n.on)n.on.rotation.y=Math.atan2(camera.position.x-NIS[q].x,camera.position.z-NIS[q].z);});}
 function orbKonum(o){
   const s=o.n,az=kis(o.az,-DON,DON),y=-s.s*Math.PI/2+az,c=Math.cos(o.el),h=V3(s.x,s===NIS[4]&&sayfa<ilkLook()?1.47+Math.max(0,3.3-o.d)*.42:1.38,s.z);
   const p=V3(h.x+Math.sin(y)*o.d*c,h.y+Math.sin(o.el)*o.d,h.z+Math.cos(y)*o.d*c);
@@ -333,13 +340,14 @@ Object.assign(MUZE,{
     if(!renderer.domElement.parentNode){document.getElementById('muze').prepend(renderer.domElement);girdi(renderer.domElement);addEventListener('resize',boyut);}
     MUZE.hazir=true;
   },
-  ac(){if(acik)return;acik=true;boyut();camera.position.set(0,1.75,7.4);yaw=hYaw=0;pitch=hPitch=.12;sonT=performance.now();genel(2);requestAnimationFrame(kare);},
+  ac(){if(acik)return;acik=true;boyut();camera.position.set(0,1.75,7.4);yaw=hYaw=0;pitch=hPitch=.12;sonT=performance.now();genel(2);requestAnimationFrame(kare);setTimeout(()=>LKL.forEach(l=>onAl(l).catch(()=>{})),1200);},
   sesHava,
   kapat(){acik=false;orb=null;parmak.clear();bas=null;},
   git:gitEser,genel,yuru:yaklas,sayi:()=>isler()+LKL.length,
   /* look(i): o sıradaki look ya da null; look(): ikinci salon var mı. oda(): ikinci salonda mıyız; oda(1) ya da oda(0): geç */
   look:i=>i==null?LKL.length>0:LKL[lookNo(i)]||null,
-  oda(y){const s=ilkLook();if(y==null)return LKL.length>0&&sayfa>=s;odaGec(y?s:0,()=>genel(1.2));}, /* 3B modeli olmayan proje (muze:false) listenin sonunda durur, müzede gezilmez */
+  oda(y){const s=ilkLook();if(y==null)return LKL.length>0&&sayfa>=s;/* dar ekranda kaideler kenarda kalır: doğrudan ilk look'un önüne gidilir */
+    if(y&&dik())gitEser(isler());else odaGec(y?s:0,()=>genel(1.2));}, /* 3B modeli olmayan proje (muze:false) listenin sonunda durur, müzede gezilmez */
   /* seçili tasarımın ikinci hâli varsa: true/false; yoksa null */
   halVar(i){const f=lookNo(i)<0&&formlar[yer[i%6]]||[],c=f.find(m=>m.userData.hal==='c');return c?c.visible:null;},
   halDegis(i){const c=!MUZE.halVar(i);(formlar[yer[i%6]]||[]).forEach(m=>{if(m.userData.hal)m.visible=(m.userData.hal==='c')===c;});ciz();return c;},
