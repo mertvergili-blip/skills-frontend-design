@@ -390,7 +390,7 @@ function ldYapilandirilmisVeri(){try{const el=document.getElementById('ld-works'
       "@type":"CreativeWork",name:d.baslik[dil],headline:d.baslik[dil]+" — "+donem(d),
       description:(d.konsept[dil]||"").slice(0,300),genre:"Fashion design",inLanguage:dil,
       material:d.kumas[dil],image:mutlak(d,i),url:tasarimUrl(i),
-      creator:{"@type":"Person",name:CV.ad[dil],jobTitle:"Fashion Design Student"}}}))};
+      creator:{"@type":"Person",name:CV.ad[dil],jobTitle:"Fashion Designer"}}}))};
   el.textContent=JSON.stringify(veri);
 }catch(e){}}
 /* javascript:/data: gibi şemaları engelle — panele yanlış bir şey yapıştırılsa bile çalışmasın */
@@ -576,7 +576,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ===== Dil ===== */
-function baslikVarsayilan(){document.title=cev(CV.ad)+' — '+(dil==='tr'?'Moda tasarım öğrencisi, kalıp ve drape':'Fashion design student, patternmaking and draping');}
+function baslikVarsayilan(){document.title=cev(CV.ad)+' — '+(dil==='tr'?'Moda tasarımcısı, kalıp ve drape':'Fashion designer, patternmaking and draping');}
 function dilUygula(){
   document.documentElement.lang=dil;
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=T(el.dataset.i18n)||el.textContent;});
