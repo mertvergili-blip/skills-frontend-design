@@ -243,11 +243,10 @@ function doldurDetay(i){
     (ku?`<section class="d-metin"><h2>${T('hikaye')}</h2><p>${esc(ku)}</p></section>`:'')+
     (tk?`<section class="d-metin"><h2>${T('teknik')}</h2><p>${esc(tk)}</p></section>`:'')+
     (akis&&!d.fotoOnce?`<div class="d-akis${d.fotoOnce||d.ust?' esit':''}">${akis}</div>`:'')+
-    (us<0&&kd.length?`<section id="looklar" aria-label="${esc(T('looklar'))}">`+kd.map((x,n)=>`<a href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}" aria-label="${esc(cev(x.t.baslik))}"><div class="si-gorsel">${kapakHTML(x.t,x.i,{sizes:'(max-width:820px) 50vw, 25vw'})}</div><b>${n+1}</b></a>`).join('')+'</section>':'')+
     (TASARIMLAR.length>1?`<a id="d-sonraki" href="${esc(tasarimUrl(j))}" data-eser="${j}"><span>${T('sonrakiProje')}<b>${esc(cev(s.baslik))}</b></span><div class="si-gorsel">${kapakHTML(s,j,{sizes:'50vw'})}</div></a>`:'');
   if(typeof PODYUM_EK!=='undefined')PODYUM_EK(i);
   bagla($('detay'));
-  $('detay').querySelector('.d-geri').addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();if(us<0)git({tip:'sayfa',id:'index',geri:true},'push');else{git({tip:'eser',i:us},'push');requestAnimationFrame(()=>setTimeout(()=>{const l=$('looklar');if(l)l.scrollIntoView();},60));}});
+  $('detay').querySelector('.d-geri').addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();if(us<0)git({tip:'sayfa',id:'index',geri:true},'push');else{git({tip:'eser',i:us},'push');requestAnimationFrame(()=>setTimeout(()=>{const l=$('podyum');if(l)l.scrollIntoView();},60));}});
   $('d-paylas').addEventListener('click',()=>paylasLink(i));
   videoBagla();
   $('detay').querySelectorAll('[data-ac]').forEach(b=>b.addEventListener('click',()=>gecisYap('buyut',b,()=>lightboxAc(foto,+b.dataset.ac),()=>$('lb-img'))));
