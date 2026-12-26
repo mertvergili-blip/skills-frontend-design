@@ -9,9 +9,10 @@ function dokuOku(s){
   s.fragmentShader=s.fragmentShader.replace('#include <uv_pars_fragment>','#if __VERSION__>=300\ncentroid varying vec2 vUv;\n#else\nvarying vec2 vUv;\n#endif')
     .replace('#include <map_fragment>','#if __VERSION__>=300\nvec2 tx=dFdx(vUv)*2048.,ty=dFdy(vUv)*2048.;diffuseColor*=mapTexelToLinear(textureLod(map,vUv,clamp(.5*log2(max(dot(tx,tx),dot(ty,ty))+1e-9)-.3,0.,1.5)));\n#else\ndiffuseColor*=mapTexelToLinear(texture2D(map,vUv,-1.));\n#endif');
 }
-/* n: look sırası. ilerle(0..1) iniş sırasında çağrılır */
-function yukle(n,ilerle){
-  return sozler[n]||(sozler[n]=yukleyici().then(()=>new Promise((ok,h)=>new THREE.GLTFLoader().load(PODYUM.lookler[n].model,ok,e=>{if(ilerle&&e.total)ilerle(e.loaded/e.total);},h))).then(v=>{
+/* l: look ya da {model} kaydı, veya look sırası. ilerle(0..1) iniş sırasında çağrılır */
+function yukle(l,ilerle){
+  const n=(typeof l==='number'?PODYUM.lookler[l]:l).model;
+  return sozler[n]||(sozler[n]=yukleyici().then(()=>new Promise((ok,h)=>new THREE.GLTFLoader().load(n,ok,e=>{if(ilerle&&e.total)ilerle(e.loaded/e.total);},h))).then(v=>{
     v.scene.traverse(k=>{if(!k.isMesh)return;
       /* tüy ve ipliklerin rengi köşelerde karekök olarak durur: koyu tonlarda bantlanma olmaz */
       if(k.material.name==='tel')k.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb*vColor.rgb;');};

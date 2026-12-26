@@ -158,7 +158,7 @@ function formSec(liste){
 /* her form, ışığının ve gölgesinin hazırlandığı nişte durur; yer[tasarım] = niş */
 let yer=[];
 /* İkinci salon: son koleksiyonun look'ları (PODYUM). Sıra numaraları tasarımlardan sonra gelir */
-const LKL=PODYUM.lookler.filter(l=>l.model),LYER=[0,3,1,4,2,5];
+const LKL=PODYUM.lookler.concat(PODYUM.konuk||[]).filter(l=>l.model),LYER=[0,3,1,4,2,5];
 const isler=()=>TASARIMLAR.filter(t=>t.muze!==false).length,ilkLook=()=>Math.ceil(isler()/6);
 /* müzedeki sıra, TASARIMLAR sırası değildir: muze:false olanlar atlanır */
 const eserNo=i=>TASARIMLAR.indexOf(TASARIMLAR.filter(t=>t.muze!==false)[i]);
@@ -167,7 +167,10 @@ const sayfasi=i=>lookNo(i)<0?Math.floor(i/6):ilkLook()+Math.floor(lookNo(i)/6);
 /* müze son koleksiyonun salonuyla açılır; look yoksa tasarımların salonuyla */
 const girisi=()=>LKL.length?ilkLook():0;
 const nisi=i=>lookNo(i)<0?yer[i%6]:LYER[lookNo(i)%6];
-function lookFoto(l,k2){const d=TASARIMLAR.find(t=>t.slug===PODYUM.tasarim),g=d&&d.galeri||[],k=g.findIndex(q=>q.tip==='baslik'&&cev(q.metin)===l.ad);return k>=0&&(k2&&g[k+2]&&g[k+2].src||g[k+1]&&g[k+1].src)||l.src+'-800.webp';}
+/* konuk: kendi modeli olan başka bir proje, aynı salonun boş kaidesinde durur ve kendi adıyla, kendi sayfasına bağlanır */
+const lookIsi=l=>TASARIMLAR.find(t=>t.slug===(l.tasarim||PODYUM.tasarim))||TASARIMLAR[0];
+const lookEser=l=>l.tasarim?lookIsi(l):Object.assign({},lookIsi(l),{baslik:{tr:l.ad,en:l.ad},kumas:lookIsi(l).baslik});
+function lookFoto(l,k2){if(l.tasarim)return kapakUrl(lookIsi(l),TASARIMLAR.indexOf(lookIsi(l)));const d=TASARIMLAR.find(t=>t.slug===PODYUM.tasarim),g=d&&d.galeri||[],k=g.findIndex(q=>q.tip==='baslik'&&cev(q.metin)===l.ad);return k>=0&&(k2&&g[k+2]&&g[k+2].src||g[k+1]&&g[k+1].src)||l.src+'-800.webp';}
 /* Duvardaki fotoğraf ve künye */
 function tabloKur(n,s,d,i){
     const t=new THREE.Group(),pano=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.75,.07),new THREE.MeshBasicMaterial({color:'#0b0b0b'}));
@@ -184,17 +187,17 @@ function onKoy(l,n,s,bu){onAl(l).then(t=>{if(bu!==kurma||n.model)return;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(2.15*LOLC,2.867*LOLC),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.02}));m.position.set(s.x,.262+1.06*LOLC,s.z);oda.add(m);n.on=m;ciz();}).catch(()=>{});}
 let kurma=0;
 function lookKur(){
-  const bu=++kurma,ana=TASARIMLAR.find(t=>t.slug===PODYUM.tasarim)||TASARIMLAR[0],bas=(sayfa-ilkLook())*6,L=LKL.slice(bas,bas+6);yer=[];
+  const bu=++kurma,bas=(sayfa-ilkLook())*6,L=LKL.slice(bas,bas+6);yer=[];
   nisler.forEach(n=>{onSil(n);sil(n.tablo);if(n.form)oda.remove(n.form);if(n.model)n.look?oda.remove(n.model):sil(n.model);n.tablo=n.model=n.form=n.resim=null;n.look=false;});
-  L.forEach((l,j)=>{const q=LYER[j],n=nisler[q],i=isler()+bas+j;tabloKur(n,NIS[q],Object.assign({},ana,{baslik:{tr:l.ad,en:l.ad},kumas:ana.baslik}),i);doku(i,lookFoto(l));onKoy(l,n,NIS[q],bu);});
+  L.forEach((l,j)=>{const q=LYER[j],n=nisler[q],i=isler()+bas+j;tabloKur(n,NIS[q],lookEser(l),i);doku(i,lookFoto(l));onKoy(l,n,NIS[q],bu);});
   /* boş kalan nişler: aynı look'ların başka fotoğrafı; kaidede eski mankenin gölgesi kalmasın */
-  LYER.slice(L.length).forEach((q,j)=>{const l=L[L.length-(6-L.length)+j]||L[0],n=nisler[q],i=isler()+bas+L.indexOf(l);tabloKur(n,NIS[q],Object.assign({},ana,{baslik:{tr:l.ad,en:l.ad},kumas:ana.baslik}),i);doku(i,lookFoto(l,true),n);
+  LYER.slice(L.length).forEach((q,j)=>{const K=L.filter(l=>!l.tasarim),l=K[K.length-(6-L.length)+j]||L[0],n=nisler[q],i=isler()+bas+L.indexOf(l);tabloKur(n,NIS[q],lookEser(l),i);doku(i,lookFoto(l,true),n);
     const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CircleGeometry(.62,48),new THREE.MeshBasicMaterial({map:kapDoku(),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;g.add(m);g.position.set(NIS[q].x,.266,NIS[q].z);oda.add(g);n.model=g;n.look=true;});
   /* modeller sırayla iner, önünde durulan önce gelir */
   const kalan=L.map((l,j)=>j);
   const sira=()=>{if(bu!==kurma||!kalan.length)return;const on=kalan.findIndex(j=>isler()+bas+j===secili),j=kalan.splice(Math.max(0,on),1)[0],q=LYER[j],n=nisler[q],s=NIS[q];
-    LOOK3D.yukle(PODYUM.lookler.indexOf(L[j])).then(v=>{if(bu!==kurma)return;const g=new THREE.Group(),m=v.clone();m.scale.setScalar(LOLC);g.add(m);g.position.set(s.x,.262,s.z);g.rotation.y=-s.s*62*Math.PI/180;oda.add(g);onSil(n);n.model=g;n.look=true;ciz();}).catch(e=>console.warn('3B look açılamadı:',e)).then(sira);};
-  (window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=1')).then(sira).catch(e=>console.warn(e));ciz();
+    LOOK3D.yukle(L[j]).then(v=>{if(bu!==kurma)return;const g=new THREE.Group(),m=v.clone();m.scale.setScalar(LOLC);g.add(m);g.position.set(s.x,.262,s.z);g.rotation.y=-s.s*62*Math.PI/180;oda.add(g);onSil(n);n.model=g;n.look=true;ciz();}).catch(e=>console.warn('3B look açılamadı:',e)).then(sira);};
+  (window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=2')).then(sira).catch(e=>console.warn(e));ciz();
 }
 const LOLC=1.1;
 function eserKur(){
@@ -271,7 +274,7 @@ function odaGec(sy,sonra,i){
 }
 /* Ses: hangi işin önündeyiz, ne kadar yakınız, kıyafet ne hızla dönüyor (ses.js, yalnızca açılınca) */
 let sesY=-1,sesH=0;
-function sesHava(){const m=window.MUZE_SES;if(!m)return;sesY=orb?kis((4.6-orb.d)/2.7,0,1):0;m.hava(orb&&secili>=0?lookNo(secili)>=0?PODYUM.tasarim:(TASARIMLAR[eserNo(secili)]||{}).slug:'',sesY);}
+function sesHava(){const m=window.MUZE_SES;if(!m)return;sesY=orb?kis((4.6-orb.d)/2.7,0,1):0;m.hava(orb&&secili>=0?lookNo(secili)>=0?LKL[lookNo(secili)].tasarim||PODYUM.tasarim:(TASARIMLAR[eserNo(secili)]||{}).slug:'',sesY);}
 function sesKare(){const m=window.MUZE_SES;if(!m||!m.acik)return;
   const v=orb&&!gec?Math.abs(orb.hAz-orb.az)*.16:0;if(Math.abs(v-sesH)>.002||(!v&&sesH)){sesH=v;m.hisirti(v);}
   if(orb&&Math.abs(kis((4.6-orb.d)/2.7,0,1)-sesY)>.04)sesHava();}
