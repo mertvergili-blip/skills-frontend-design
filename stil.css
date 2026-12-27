@@ -170,7 +170,7 @@ footer a{margin:-10px 0 -10px auto;padding:10px 0;text-underline-offset:5px;text
 .d-akis button{display:block;width:100%;cursor:zoom-in}
 .d-akis img{width:100%;height:auto;background-size:cover}
 .d-video{position:relative}.d-video video{display:block;width:100%;height:auto;background:var(--hat)}
-.d-akis .vd{position:absolute;left:12px;top:12px;width:48px;height:48px;background:var(--murekkep);cursor:pointer}
+:is(.d-akis,#film) .vd{position:absolute;left:12px;top:12px;width:48px;height:48px;background:var(--murekkep);cursor:pointer}
 .vd::before{content:'';position:absolute;left:18px;top:15px;border:solid transparent;border-width:9px 0 9px 15px;border-left-color:#fff}
 .vd.oynuyor::before{left:17px;top:16px;width:14px;height:16px;border:solid #fff;border-width:0 5px;box-sizing:border-box}
 .d-akis figcaption{color:var(--soluk);font-size:15px;margin-top:8px}
@@ -355,3 +355,8 @@ body.aciliste #ust{background:transparent;color:#fff}
   .tam #d-looklar{padding:0}
   .d-akis.yapim figure,.d-akis.yapim figure:nth-of-type(4n+1),.d-akis.yapim figure:nth-of-type(4n){grid-column:1/-1}}
 @media print{.d-ust.tam{position:relative}}
+/* look sayfasındaki defile filmi */
+#film{background:#101010;display:flex;justify-content:center}
+#film .d-video{margin:0;width:min(100%,calc((100svh - 66px)*9/16))}
+#film video{aspect-ratio:9/16;background:#101010}
+#alt-veri{font-size:.8rem;color:#a3a39d}body:not(:has(#film)) #alt-veri{display:none}

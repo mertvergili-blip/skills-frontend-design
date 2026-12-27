@@ -270,8 +270,8 @@ function videoBagla(){
     if(!e.isIntersecting)v.pause();else if(!azHareket&&!v.dataset.dur)v.play().catch(()=>{});}),{threshold:.25});
   l.forEach(f=>{const v=f.querySelector('video'),b=f.querySelector('.vd');v.muted=true;
     const yaz=()=>{b.classList.toggle('oynuyor',!v.paused);b.setAttribute('aria-label',T(v.paused?'oynat':'durdur'));};
-    v.addEventListener('play',yaz);v.addEventListener('pause',yaz);
-    b.addEventListener('click',()=>{if(v.paused){delete v.dataset.dur;v.play().catch(()=>{});}else{v.dataset.dur=1;v.pause();}});
+    v.onplay=v.onpause=yaz;
+    b.onclick=()=>{if(v.paused){delete v.dataset.dur;v.play().catch(()=>{});}else{v.dataset.dur=1;v.pause();}};
     if(_videoGoz)_videoGoz.observe(v);});
 }
 function paylasLink(i){const url=tasarimUrl(i),ok=()=>toast(T('linkKopyalandi'),'ok');
