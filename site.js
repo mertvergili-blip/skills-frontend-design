@@ -212,7 +212,7 @@ function cvDoldur(){
   $('alt-ad').textContent='© '+new Date().getFullYear()+' '+cev(CV.ad);
   cvButonGuncelle();
 }
-function cvButonGuncelle(){[['hk-pdf',CV.pdfLink],['hk-portfolio',CV.portfolioLink]].forEach(([id,l])=>{
+function cvButonGuncelle(){[['hk-pdf',dil==='en'&&CV.pdfLinkEn||CV.pdfLink],['hk-portfolio',CV.portfolioLink]].forEach(([id,l])=>{
   l=(l||'').trim();const u=l.startsWith('data:application/pdf')?l:guvenliBag(l);$(id).hidden=!u;if(u)$(id).href=u;});
   /* PDF bağlantısı yoksa buton iletişim formuna götürür: portfolyo sitede durmaz, isteyene gönderilir */
   const b=$('hk-portfolio'),iste=b.hidden;b.hidden=false;b.textContent=T(iste?'portfolyoIste':'portfolyo');b.toggleAttribute('data-iste',iste);
