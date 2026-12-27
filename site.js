@@ -239,7 +239,7 @@ function doldurDetay(i){
     if(g.tip==='video'){const c=cev(g.cap).trim(),ad=c||cev(d.baslik);
       return `<figure class="d-video${g.genis?' genis':''}"><video src="${esc(new URL(g.src.trim(),document.baseURI).href)}" poster="${esc(new URL(g.poster||'',document.baseURI).href)}" width="${+g.w||720}" height="${+g.h||1280}" aria-label="${esc(ad)}" muted loop playsinline preload="none"></video><button type="button" class="vd" aria-label="${T('oynat')}"></button>${c?`<figcaption>${esc(c)}</figcaption>`:''}</figure>`;}
     const n=fi++,cap=cev(g.cap).trim();
-    return `<figure class="${g.genis?'genis':g.dar?'dar':''}"><button type="button" data-ac="${n}">${resimEtiketi(g.src.trim(),g,{alt:cev(g.alt).trim()||cap||cev(d.baslik)+' '+(n+1),veri:` data-lb="${n}"`,sizes:g.genis?'100vw':g.dar?'(max-width:560px) 50vw, 25vw':'(max-width:560px) 100vw, 50vw'})}</button>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;});
+    return `<figure class="${g.genis?'genis':g.dar?'dar':g.uzun?'uzun':''}"><button type="button" data-ac="${n}">${resimEtiketi(g.src.trim(),g,{alt:cev(g.alt).trim()||cap||cev(d.baslik)+' '+(n+1),veri:` data-lb="${n}"`,sizes:g.genis?'100vw':g.dar?'(max-width:560px) 50vw, 25vw':'(max-width:560px) 100vw, 50vw'})}</button>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;});
   /* look sayfaları: tam ekran çekim fotoğrafıyla açılır; başlıktan sonraki atölye kareleri sayfayı kapatır */
   const ay=lk?parca.findIndex(x=>x.startsWith('<h2')):-1,akis=(ay<0?parca:parca.slice(0,ay)).join(''),yapim=ay<0?'':parca.slice(ay).join(''),
     /* fotoOnce: açılış fotoğrafı, hikâye, sonra kalan kareler */
