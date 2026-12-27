@@ -249,7 +249,7 @@ function doldurDetay(i){
     `<dl class="d-kunye">${kunye.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl><button type="button" class="bag" id="d-paylas">${T('linkKopya')}</button>${us<0?'':`<nav id="d-looklar" aria-label="${esc(T('looklar'))}">`+kd.map((x,n)=>`<a href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}" aria-label="${esc(cev(x.t.baslik))}"${x.i===i?' aria-current="page"':''}>${n+1}</a>`).join('')+'</nav>'}</div></div>`+
     (d.fotoOnce?izgara(parca[0]):'')+
     (ku?`<section class="d-metin"><h2>${T('hikaye')}</h2><p>${esc(ku)}</p></section>`:'')+
-    (tk?`<section class="d-metin"><h2>${T(d.ust?'yapilis':'teknik')}</h2><p>${esc(tk)}</p></section>`:'')+
+    (tk?`<section class="d-metin"><h2>${T('teknik')}</h2><p>${esc(tk)}</p></section>`:'')+
     izgara(d.fotoOnce?parca.slice(1).join(''):akis)+
     (yapim?`<div class="d-akis yapim">${yapim}</div>`:'')+
     (TASARIMLAR.length>1?`<a id="d-sonraki" href="${esc(tasarimUrl(j))}" data-eser="${j}"><span>${T('sonrakiProje')}<b>${esc(cev(s.baslik))}</b></span><div class="si-gorsel">${kapakHTML(s,j,{sizes:'50vw'})}</div></a>`:'');

@@ -163,7 +163,6 @@ footer a{margin:-10px 0 -10px auto;padding:10px 0;text-underline-offset:5px;text
 #d-paylas{align-self:start}
 .d-metin{display:grid;grid-template-columns:1fr 1fr;padding:clamp(60px,8vw,130px) var(--kenar) 0;gap:20px 40px}
 .d-metin h2,.d-akis h2{font-size:clamp(2rem,3.4vw,3.4rem)}
-.d-metin:has(+#don){padding-bottom:clamp(40px,5vw,80px)}
 .d-metin p{max-width:60ch;white-space:pre-line;font-size:1.12rem}
 .d-akis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,20px);align-items:start;padding:clamp(60px,8vw,130px) var(--kenar) 0}
 .d-akis h2,.d-akis .genis{grid-column:1/-1}

@@ -824,7 +824,7 @@ function st_eserSayfa(d,i){
   const uzun=cev(d.konseptUzun).trim();
   if(uzun)g+=`<h2>${T('hikaye')}</h2><p>${st_esc(uzun)}</p>`;
   const tek=cev(d.teknik).trim();
-  if(tek)g+=`<h2>${T(d.ust?'yapilis':'teknik')}</h2><p>${st_esc(tek)}</p>`;
+  if(tek)g+=`<h2>${T('teknik')}</h2><p>${st_esc(tek)}</p>`;
   const lk=kardesler(d.slug);if(lk.length)g+=`<h2>${T('looklar')}</h2><div class="kartlar">`+lk.map(x=>`<a class="kart" href="${st_bag()}works/${encodeURIComponent(x.t.slug)}/">${st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'})}<span class="a">${st_esc(cev(x.t.baslik))}</span></a>`).join('')+'</div>';
   if(foto.length){
     g+=`<h2>${S_('gorsel')}</h2><div class="akis">`;
