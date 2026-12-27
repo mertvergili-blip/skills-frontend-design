@@ -1,97 +1,306 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://mertvergili.com/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/" />
     <lastmod>2026-12-27</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/works/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/works/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/museum/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/museum/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/museum/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/museum/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/museum/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/museum/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/museum/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/museum/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/about/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/about/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/about/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/about/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/about/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/about/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/contact/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/contact/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/contact/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/contact/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/collections/until-it-passes/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/collections/until-it-passes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/collections/until-it-passes/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/collections/until-it-passes/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/collections/until-it-passes/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/collections/until-it-passes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/collections/until-it-passes/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/collections/until-it-passes/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/collections/third-year-3/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/collections/third-year-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/collections/third-year-3/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/collections/third-year-3/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/collections/third-year-3/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/collections/third-year-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/collections/third-year-3/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/collections/third-year-3/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/collections/third-year/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/collections/third-year/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/collections/third-year/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/collections/third-year/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/collections/third-year/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/collections/third-year/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/collections/third-year/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/collections/third-year/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/collections/third-year-2/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/collections/third-year-2/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/collections/third-year-2/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/collections/third-year-2/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/collections/third-year-2/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/collections/third-year-2/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/collections/third-year-2/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/collections/third-year-2/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/collections/third-year-4/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/collections/third-year-4/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/collections/third-year-4/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/collections/third-year-4/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/collections/third-year-4/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/collections/third-year-4/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/collections/third-year-4/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/collections/third-year-4/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/works/until-it-passes/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/until-it-passes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/until-it-passes/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/until-it-passes/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/works/until-it-passes/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/until-it-passes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/until-it-passes/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/until-it-passes/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/works/until-it-passes-look-1/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/until-it-passes-look-1/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/until-it-passes-look-1/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/until-it-passes-look-1/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/works/until-it-passes-look-1/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/until-it-passes-look-1/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/until-it-passes-look-1/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/until-it-passes-look-1/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/works/until-it-passes-look-2/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/until-it-passes-look-2/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/until-it-passes-look-2/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/until-it-passes-look-2/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/works/until-it-passes-look-2/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/until-it-passes-look-2/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/until-it-passes-look-2/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/until-it-passes-look-2/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/works/until-it-passes-look-3/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/until-it-passes-look-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/until-it-passes-look-3/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/until-it-passes-look-3/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/works/until-it-passes-look-3/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/until-it-passes-look-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/until-it-passes-look-3/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/until-it-passes-look-3/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/works/until-it-passes-look-4/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/until-it-passes-look-4/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/until-it-passes-look-4/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/until-it-passes-look-4/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/works/until-it-passes-look-4/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/until-it-passes-look-4/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/until-it-passes-look-4/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/until-it-passes-look-4/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/works/sacred-void/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/sacred-void/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/sacred-void/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/sacred-void/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/works/sacred-void/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/sacred-void/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/sacred-void/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/sacred-void/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/works/the-weight-of-silence/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/the-weight-of-silence/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/the-weight-of-silence/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/the-weight-of-silence/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/works/the-weight-of-silence/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/the-weight-of-silence/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/the-weight-of-silence/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/the-weight-of-silence/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/works/nature-reclaims/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/nature-reclaims/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/nature-reclaims/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/nature-reclaims/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/works/nature-reclaims/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/nature-reclaims/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/nature-reclaims/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/nature-reclaims/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mertvergili.com/works/silent-persona/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/silent-persona/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/silent-persona/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/silent-persona/" />
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mertvergili.com/en/works/silent-persona/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://mertvergili.com/works/silent-persona/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mertvergili.com/en/works/silent-persona/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mertvergili.com/works/silent-persona/" />
     <lastmod>2026-12-27</lastmod>
     <priority>0.8</priority>
   </url>
