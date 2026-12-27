@@ -135,7 +135,7 @@ function resimEtiketi(src,meta,o){
 }
 /* ===== Koleksiyon yardımcıları ===== */
 function koleksiyon(id){return KOLEKSIYONLAR.find(k=>k.id===id)||null;}
-const donem=d=>d.sezon||koleksiyonAdi(d.koleksiyon);
+const donem=d=>[koleksiyonAdi(d.koleksiyon),d.sezon].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ');
 function koleksiyonAdi(id){const k=koleksiyon(id);return k?(k.ad[dil]||k.ad.tr||k.sezon||id):'';}
 function koleksiyonTasarimlari(id){return TASARIMLAR.map((t,i)=>({t,i})).filter(x=>x.t.koleksiyon===id&&!x.t.ust);}
 /* ust: bir koleksiyonun içindeki look sayfası; listelerde ayrı iş olarak görünmez */
@@ -223,26 +223,31 @@ function galeriListesi(){kapakDoldur();indexDoldur();}
 function seoIcerikDoldur(){ldYapilandirilmisVeri();}
 
 /* ===== Tasarım sayfası ===== */
+const acilisHTML=(l,alt)=>`<picture><source type="image/webp" media="(max-aspect-ratio:1/1)" srcset="${l.ac}-d-900.webp 900w, ${l.ac}-d-1500.webp 1500w" sizes="max(100vw, 67vh)"><source type="image/webp" srcset="${l.ac}-g-1600.webp 1600w, ${l.ac}-g-2400.webp 2400w" sizes="max(100vw, 150vh)"><img src="${l.ac}-g-1600.jpg" width="1600" height="1067" fetchpriority="high" decoding="async" alt="${esc(alt)}"></picture>`;
 function doldurDetay(i){
   const d=TASARIMLAR[i],kr=d.kredi||{},ku=cev(d.konseptUzun).trim(),tk=cev(d.teknik).trim();
   const kol=koleksiyonAdi(d.koleksiyon);
   const kunye=[[T('sezon'),d.sezon],...(kol&&kol!==d.sezon?[[T('koleksiyon'),kol]]:[]),[T('kumasLabel'),cev(d.kumas)],...['foto','model','stil','diger'].map(a=>[T(a),(kr[a]||'').trim()])].filter(x=>x[1]);
   const j=sonrakiIs(i),us=d.ust?slugIndeksi(d.ust):-1,kd=kardesler(d.ust||d.slug);
   const s=TASARIMLAR[j],foto=akisFotolari(d);let fi=0;
-  const akis=(d.galeri||[]).map(g=>{
+  const lk=typeof PODYUM!=='undefined'&&PODYUM.lookler.find(l=>l.tasarim===d.slug&&l.ac)||null;
+  const parca=(d.galeri||[]).map(g=>{
     if(g.tip==='baslik'){const m=cev(g.metin).trim();return m?`<h2 id="${esc(slugYap(m))}">${esc(m)}</h2>`:'';}
     if(!g.src||!g.src.trim())return '';
     if(g.tip==='video'){const c=cev(g.cap).trim(),ad=c||cev(d.baslik);
       return `<figure class="d-video${g.genis?' genis':''}"><video src="${esc(new URL(g.src.trim(),document.baseURI).href)}" poster="${esc(new URL(g.poster||'',document.baseURI).href)}" width="${+g.w||720}" height="${+g.h||1280}" aria-label="${esc(ad)}" muted loop playsinline preload="none"></video><button type="button" class="vd" aria-label="${T('oynat')}"></button>${c?`<figcaption>${esc(c)}</figcaption>`:''}</figure>`;}
     const n=fi++,cap=cev(g.cap).trim();
-    return `<figure class="${g.genis?'genis':g.dar?'dar':''}"><button type="button" data-ac="${n}">${resimEtiketi(g.src.trim(),g,{alt:cap||cev(d.baslik)+' '+(n+1),veri:` data-lb="${n}"`,sizes:g.genis?'100vw':g.dar?'(max-width:560px) 50vw, 25vw':'(max-width:560px) 100vw, 50vw'})}</button>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;}).join('');
-  $('detay').innerHTML=`<div class="d-ust"><figure class="d-kapak">${kapakHTML(d,i,{oncelik:true,alt:cev(d.baslik),sizes:'(max-width:820px) 100vw, 50vw'})}${gorNot(d)}</figure>`+
+    return `<figure class="${g.genis?'genis':g.dar?'dar':''}"><button type="button" data-ac="${n}">${resimEtiketi(g.src.trim(),g,{alt:cap||cev(d.baslik)+' '+(n+1),veri:` data-lb="${n}"`,sizes:g.genis?'100vw':g.dar?'(max-width:560px) 50vw, 25vw':'(max-width:560px) 100vw, 50vw'})}</button>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;});
+  /* look sayfaları: tam ekran çekim fotoğrafıyla açılır; başlıktan sonraki atölye kareleri sayfayı kapatır */
+  const ay=lk?parca.findIndex(x=>x.startsWith('<h2')):-1,akis=(ay<0?parca:parca.slice(0,ay)).join(''),yapim=ay<0?'':parca.slice(ay).join('');
+  $('detay').innerHTML=`<div class="d-ust${lk?' tam':''}"><figure class="d-kapak">${lk?acilisHTML(lk,cev(d.baslik)):kapakHTML(d,i,{oncelik:true,alt:cev(d.baslik),sizes:'(max-width:820px) 100vw, 50vw'})}${gorNot(d)}</figure>`+
     `<div class="d-bilgi"><a class="d-geri bag" href="${esc(us<0?sayfaUrl('index'):tasarimUrl(us))}">${us<0?T('tumIsler'):esc(cev(TASARIMLAR[us].baslik))}</a><h1 id="d-baslik">${esc(cev(d.baslik))}</h1><p id="d-konsept">${esc(cev(d.konsept))}</p>`+
     `<dl class="d-kunye">${kunye.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl><button type="button" class="bag" id="d-paylas">${T('linkKopya')}</button>${us<0?'':`<nav id="d-looklar" aria-label="${esc(T('looklar'))}">`+kd.map((x,n)=>`<a href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}" aria-label="${esc(cev(x.t.baslik))}"${x.i===i?' aria-current="page"':''}>${n+1}</a>`).join('')+'</nav>'}</div></div>`+
     (akis&&d.fotoOnce?`<div class="d-akis${d.fotoOnce||d.ust?' esit':''}">${akis}</div>`:'')+
     (ku?`<section class="d-metin"><h2>${T('hikaye')}</h2><p>${esc(ku)}</p></section>`:'')+
     (tk?`<section class="d-metin"><h2>${T('teknik')}</h2><p>${esc(tk)}</p></section>`:'')+
     (akis&&!d.fotoOnce?`<div class="d-akis${d.fotoOnce||d.ust?' esit':''}">${akis}</div>`:'')+
+    (yapim?`<div class="d-akis yapim">${yapim}</div>`:'')+
     (TASARIMLAR.length>1?`<a id="d-sonraki" href="${esc(tasarimUrl(j))}" data-eser="${j}"><span>${T('sonrakiProje')}<b>${esc(cev(s.baslik))}</b></span><div class="si-gorsel">${kapakHTML(s,j,{sizes:'50vw'})}</div></a>`:'');
   if(typeof PODYUM_EK!=='undefined')PODYUM_EK(i);
   bagla($('detay'));
@@ -528,7 +533,7 @@ function gitYap(h,gecmis,kaydir){
   $('ev').hidden=!evde;$('detay').hidden=evde;
   document.documentElement.classList.toggle('yumusak',evde&&onceki==='ev'&&gecmis==='push');
   if(!evde){
-    mod='eser';aktifEser=h.i;doldurDetay(h.i);ustGuncelle();scrollTo(0,kaydir||0);menuAktif('index');
+    mod='eser';aktifEser=h.i;doldurDetay(h.i);scrollTo(0,kaydir||0);ustGuncelle();menuAktif('index');
     if(gecmis==='push')$('detay').focus({preventScroll:true});izleTasarim(tasarimSlug(h.i));return;
   }
   mod='ev';aktifEser=-1;baslikVarsayilan();ustGuncelle();
@@ -547,7 +552,8 @@ document.querySelectorAll('[data-git]').forEach(a=>a.addEventListener('click',e=
 const _gozcu=new IntersectionObserver(es=>{if(mod!=='ev')return;es.forEach(e=>{if(e.isIntersecting)menuAktif(({index:'index',galeri:'muze',hakkimda:'hakkimda',iletisim:'iletisim'})[e.target.id]||'');});},{rootMargin:'-45% 0px -50% 0px'});
 ['kapak','index','galeri','hakkimda','iletisim'].forEach(id=>_gozcu.observe($(id)));
 /* üst çubuk kapağın üstünde saydam */
-function ustGuncelle(){document.body.classList.toggle('kapakta',mod!=='eser'&&scrollY<$('kapak').offsetHeight-80);}
+function ustGuncelle(){document.body.classList.toggle('kapakta',mod!=='eser'&&scrollY<$('kapak').offsetHeight-80);
+  document.body.classList.toggle('aciliste',mod==='eser'&&!!document.querySelector('.d-ust.tam')&&scrollY<innerHeight-90);}
 addEventListener('scroll',ustGuncelle,{passive:true});addEventListener('resize',ustGuncelle);
 
 document.querySelector('.atla').addEventListener('click',e=>{e.preventDefault();$('icerik').focus();});
