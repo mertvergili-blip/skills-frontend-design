@@ -166,7 +166,7 @@ function formSec(liste){/* sonuç: her tasarımın form numarası */
    İlk salon: son koleksiyonun look'ları (PODYUM). Sonrakiler: müzede gezilen tasarımlar (muze:false olmayanlar), altışar altışar.
    Salonda en çok dört parça varsa dipteki iki kaide kalkar, duvarlarına MUZE_FOTO'daki fotoğraflar gelir.
    parca: {tur:'look'|'is'|'foto', q: niş, l: look ya da kendi modeli, d: tasarım, f: fotoğraf}. Sıra numarası bütün salonlarda tektir */
-const LYER=[0,3,1,4,2,5],IYER=[4,3,0,1,2,5];
+const LYER=[0,4,1,3,2,5],IYER=[4,3,0,1,2,5];
 const LKL=PODYUM.lookler.filter(l=>l.model);
 const lookIsi=()=>TASARIMLAR.find(t=>t.slug===PODYUM.tasarim)||TASARIMLAR[0];
 const lookEser=l=>Object.assign({},lookIsi(),{baslik:{tr:l.ad,en:l.ad},kumas:lookIsi().baslik});
