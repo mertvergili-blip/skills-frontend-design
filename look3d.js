@@ -2,7 +2,7 @@
    Modellerde ışık ve kumaş dokusu yüzeye işlidir (assets/podyum/3d), sahnede ayrıca ışık yoktur. */
 (function(){
 const sozler={};let _yuk=null;
-const yukleyici=()=>_yuk||(_yuk=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>THREE.GLTFLoader||betikYukle('assets/kitaplik/GLTFLoader-r128.js')).catch(e=>{_yuk=null;throw e;}));
+const yukleyici=()=>_yuk||(_yuk=Promise.all([(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>THREE.GLTFLoader||betikYukle('assets/kitaplik/GLTFLoader-r128.js')),typeof PAKET==='undefined'?betikYukle('paket.js?v=1'):0]).catch(e=>{_yuk=null;throw e;}));
 /* Kıvrım kenarlarında dokunun en küçük hâli okunursa komşu parçaların rengi karışır: küçültme sınırlı */
 function dokuOku(s){
   s.vertexShader=s.vertexShader.replace('#include <uv_pars_vertex>','#if __VERSION__>=300\ncentroid varying vec2 vUv;\n#else\nvarying vec2 vUv;\n#endif\nuniform mat3 uvTransform;');
@@ -12,7 +12,7 @@ function dokuOku(s){
 /* l: look ya da {model} kaydı, veya look sırası. ilerle(0..1) iniş sırasında çağrılır */
 function yukle(l,ilerle){
   const n=(typeof l==='number'?PODYUM.lookler[l]:l).model;
-  return sozler[n]||(sozler[n]=yukleyici().then(()=>new Promise((ok,h)=>new THREE.GLTFLoader().load(n,ok,e=>{if(ilerle&&e.total)ilerle(e.loaded/e.total);},h))).then(v=>{
+  return sozler[n]||(sozler[n]=yukleyici().then(()=>PAKET.al(n,ilerle)).then(b=>new Promise((ok,h)=>new THREE.GLTFLoader().parse(b,'',ok,h))).then(v=>{
     v.scene.traverse(k=>{if(!k.isMesh)return;
       /* tüy ve ipliklerin rengi köşelerde karekök olarak durur: koyu tonlarda bantlanma olmaz */
       if(k.material.name==='tel')k.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb*vColor.rgb;');};
