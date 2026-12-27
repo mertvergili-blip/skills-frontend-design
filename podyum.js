@@ -38,7 +38,7 @@ const PODYUM_EK=(function(){
     akis.before(b);const k=b.firstElementChild,im=k.firstElementChild,ip=b.lastElementChild;
     const olcek=()=>k.style.setProperty('--o',2.42/Math.max(2.42,2.15*k.clientHeight/Math.max(1,k.clientWidth)));
     const sec=n=>{su=n;im.src=PODYUM.lookler[n].on;k.setAttribute('aria-label',PODYUM.lookler[n].ad+', '+T('muzeCevir'));olcek();};
-    const ac=()=>{ip.textContent=T('muzeCevir');(window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=2')).then(()=>LOOK3D.goster(k,su)).catch(()=>k.classList.add('hata')).then(()=>{if(k.classList.contains('hata'))ip.textContent=T('ucBYok');});};
+    const ac=()=>{ip.textContent=T('muzeCevir');(window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=3')).then(()=>LOOK3D.goster(k,su)).catch(()=>k.classList.add('hata')).then(()=>{if(k.classList.contains('hata'))ip.textContent=T('ucBYok');});};
     k.addEventListener('keydown',e=>{const y=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(y&&window.LOOK3D){e.preventDefault();LOOK3D.cevir(y);}});
     sec(n0);addEventListener('resize',olcek);
     yak=new IntersectionObserver(e=>{if(e.some(q=>q.isIntersecting)){yak.disconnect();olcek();ac();}},{rootMargin:'60% 0px'});yak.observe(k);

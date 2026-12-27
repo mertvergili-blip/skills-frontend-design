@@ -115,9 +115,12 @@ function malzeme(ad,k){
     lm:{value:dokuAl(k.lm)},dk:{value:m.d?dokuAl('doku-'+m.d,true):null},yans:{value:null},M:{value:k.M},a:{value:m.a},k:{value:m.k||0},r:{value:m.r||1},p:{value:m.p||0},s:{value:m.s||20},t:{value:m.t||0},
     dn:{value:m.dn||0},nmt:{value:m.nm?dokuAl(m.nm):null},nv_:{value:m.nm?1:0},o:{value:say&&m.o||1},dv:{value:m.d?1:0},zm:{value:m.zemin||0},mk:{value:m.mk?dokuAl(m.mk):null},mv:{value:m.mk?m.md||1:0},bm:{value:m.bm||0},rk:{value:new THREE.Vector3(...(m.renk||[1,1,1]))},ur:{value:new THREE.Vector2(...(m.uv||[0,0]))},px:{value:new THREE.Vector2(.001,.001)},kut:{value:new THREE.Vector4(...k.kut)}}});
 }
-async function salonYukle(){
-  const y=await fetch(YOL+'salon.bin'+SR);if(!y.ok)throw new Error('salon');
-  const b=await y.arrayBuffer(),n=new Uint32Array(b,0,1)[0],L=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),bas=4+n;
+/* oda.paket: salonun kendisi · form-N.paket: kumaş formlar, yalnız durdukları salona yaklaşınca iner */
+async function salonYukle(ad){
+  if(typeof PAKET==='undefined')await betikYukle('paket.js?v=1');
+  const b=await PAKET.al(YOL+ad+'.paket?v=1');let bitti;
+  const soz=new Promise(ok=>{bitti=ok;}),yk=YUK=new THREE.LoadingManager(bitti,undefined,()=>{});yk.itemStart(ad);
+  const n=new Uint32Array(b,0,1)[0],L=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),bas=4+n;
   L.forEach(k=>{
     const g=new THREE.BufferGeometry();let o=bas+k.o;const ham=new Uint16Array(b,o,k.nv*4),poz=new Float32Array(k.nv*3);o+=k.nv*8;
     for(let i=0;i<k.nv;i++)for(let e=0;e<3;e++)poz[i*3+e]=k.min[e]+ham[i*4+e]/65535*k.boy[e];
@@ -135,7 +138,11 @@ async function salonYukle(){
     else if(k.ad==='zemin'){zemin=m;scene.add(m);}
     else oda.add(m);
   });
+  yk.itemEnd(ad);return soz;
 }
+const formSoz=[];
+const formYukle=f=>formSoz[f]||(formSoz[f]=salonYukle('form-'+f).catch(e=>{formSoz[f]=null;throw e;}));
+const formHazirla=()=>parcalar.reduce((s,p)=>p.form>=0?s.then(()=>formYukle(p.form)).catch(()=>{}):s,Promise.resolve());
 /* altı kaide tek parça gelir; boş kalan gizlenebilsin diye ayrılır */
 function kaideBol(m){
   const p=m.geometry.attributes.position,x=m.geometry.index.array,L=NIS.map(()=>[]);
@@ -223,7 +230,7 @@ function onAl(l){return onDoku[l.model]||(onDoku[l.model]=new Promise((ok,h)=>ne
 function onSil(n){if(!n.on)return;oda.remove(n.on);n.on.geometry.dispose();n.on.material.dispose();n.on=null;}
 function onKoy(l,n,s,bu){onAl(l).then(t=>{if(bu!==kurma||n.model)return;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(2.15*LOLC,2.867*LOLC),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.02}));m.position.set(s.x,.262+1.06*LOLC,s.z);oda.add(m);n.on=m;ciz();}).catch(()=>{});}
-let kurma=0;
+let kurma=0,siraDevam=()=>{};
 const LOLC=1.1;
 function eserKur(){
   salonKur();const bu=++kurma,S=salonlar[sayfa],P=S.p.filter(p=>p.tur!=='foto'),dolu=P.map(p=>p.q);
@@ -234,17 +241,21 @@ function eserKur(){
   P.forEach(p=>{
     const n=nisler[p.q],s=NIS[p.q];n.p=p;tabloKur(n,s,p.d,p.i);doku(p,p.tur==='look'?lookFoto(p.l):kapakUrl(p.d,TASARIMLAR.indexOf(p.d)));
     if(p.l){onKoy(p.l,n,s,bu);return;}
-    const g=new THREE.Group();formlar[p.form].forEach(m=>g.add(m));
+    const g=new THREE.Group();formYukle(p.form).then(()=>{if(bu!==kurma)return;formlar[p.form].forEach(m=>g.add(m));ciz();if(acik&&p.i===secili)muzeKunye(secili);}).catch(e=>console.warn(e));
     /* geometri kendi kaidesinin merkezinde durur */
     g.position.set(s.x,.26,s.z);g.rotation.y=-s.s*62*Math.PI/180;g.scale.setScalar(1.14);oda.add(g);n.form=g;
     if(p.d.model)modelKur(n,p.d.model,s,p.i);
   });
   S.p.filter(p=>p.tur==='foto').forEach(fotoKur);baslikKur(S);
   /* hazır modeller sırayla iner, önünde durulan önce gelir */
-  const kalan=P.filter(p=>p.l);
-  const sira=()=>{if(bu!==kurma||!kalan.length)return;const p=kalan.splice(Math.max(0,kalan.findIndex(p=>p.i===secili)),1)[0],n=nisler[p.q],s=NIS[p.q];
-    LOOK3D.yukle(p.l).then(v=>{if(bu!==kurma)return;const g=new THREE.Group(),m=v.clone();m.scale.setScalar(LOLC);g.add(m);g.position.set(s.x,.262,s.z);g.rotation.y=-s.s*62*Math.PI/180;oda.add(g);onSil(n);n.model=g;n.look=true;ciz();}).catch(e=>console.warn('3B look açılamadı:',e)).then(sira);};
-  if(kalan.length)(window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=2')).then(sira).catch(e=>console.warn(e));
+  const kalan=P.filter(p=>p.l);let iniyor=false;
+  /* telefonda yalnız önünde durulan ve bir sonraki iner; ötekiler hazır resmiyle bekler */
+  const sira=()=>{if(bu!==kurma||iniyor||!window.LOOK3D)return;if(!kalan.length){if(!dik())formHazirla();return;}
+    let k=kalan.findIndex(p=>p.i===secili);if(k<0&&dik()){k=kalan.findIndex(p=>p.i===(secili<0?S.bas:secili+1));if(k<0)return;}
+    iniyor=true;const p=kalan.splice(Math.max(0,k),1)[0],n=nisler[p.q],s=NIS[p.q];
+    LOOK3D.yukle(p.l).then(v=>{if(bu!==kurma)return;const g=new THREE.Group(),m=v.clone();m.scale.setScalar(LOLC);g.add(m);g.position.set(s.x,.262,s.z);g.rotation.y=-s.s*62*Math.PI/180;oda.add(g);onSil(n);n.model=g;n.look=true;ciz();}).catch(e=>console.warn('3B look açılamadı:',e)).then(()=>{iniyor=false;sira();});};
+  siraDevam=sira;
+  if(kalan.length)(window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=3')).then(sira).catch(e=>console.warn(e));
   ciz();
 }
 function doku(p,url){
@@ -296,7 +307,7 @@ function orbKonum(o){
 function gitEser(i){
   const p=parca(i);if(!p)return;const sy=p.s;
   if(sy!==sayfa){odaGec(sy,()=>gitEser(i),i);return;}
-  secili=i;muzeKunye(i);if(p.tur==='foto'){fotoGit(p);return;}const n=NIS[p.q];
+  secili=i;muzeKunye(i);siraDevam();if(dik()&&i>1)formHazirla();if(p.tur==='foto'){fotoGit(p);return;}const n=NIS[p.q];
   const ters=n.s>0?-1:1; /* tablo sol duvarda formun sağında, sağ duvarda solunda kalır */
   orb={n,yuk:p.form===4,az:ters*.0,hAz:0,el:.05,hEl:.05,d:uzak(),hD:uzak(),kay:ters*.95};
   sesHava();const k=orbKonum(orb);gecis(k.p,k.b[0],k.b[1],1.5);
@@ -310,7 +321,9 @@ function fotoGit(p){
 let gecZ=0;
 function odaGec(sy,sonra,i){
   clearTimeout(gecZ);const el=renderer.domElement;el.style.opacity=0;if(i>=0)secili=i;
-  gecZ=setTimeout(()=>{sayfa=sy;orb=null;gec=null;hedefP=null;eserKur();camera.position.set(0,1.7,7.2);yaw=hYaw=0;pitch=hPitch=.03;sonra();el.style.opacity=1;},azHareket?0:300);
+  gecZ=setTimeout(()=>{sayfa=sy;orb=null;gec=null;hedefP=null;eserKur();camera.position.set(0,1.7,7.2);yaw=hYaw=0;pitch=hPitch=.03;sonra();const h=parca(secili>=0?secili:salonlar[sy].bas);
+    /* kıyafet inmediyse karartma biraz daha sürer */
+    Promise.race([h&&h.form>=0?formYukle(h.form).catch(()=>{}):0,new Promise(k=>setTimeout(k,3500))]).then(()=>{if(sayfa===sy)el.style.opacity=1;});},azHareket?0:300);
 }
 /* Ses: hangi işin önündeyiz, ne kadar yakınız, kıyafet ne hızla dönüyor (ses.js, yalnızca açılınca) */
 let sesY=-1,sesH=0;
@@ -379,11 +392,10 @@ Object.assign(MUZE,{
       renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,dik()?1.75:2));renderer.outputEncoding=THREE.sRGBEncoding;
       camera=new THREE.PerspectiveCamera(fov(),1,.1,70);rt=new THREE.WebGLRenderTarget(8,8,{encoding:THREE.sRGBEncoding});
     }
-    scene=new THREE.Scene();scene.background=new THREE.Color('#ffffff');oda=new THREE.Group();scene.add(oda);formlar.forEach(f=>f.length=0);
+    scene=new THREE.Scene();scene.background=new THREE.Color('#ffffff');oda=new THREE.Group();scene.add(oda);formlar.forEach(f=>f.length=0);formSoz.length=0;
     /* yalnızca yüklenen GLB modelleri aydınlatır */
     scene.add(new THREE.HemisphereLight('#ffffff','#777777',.75));const d=new THREE.DirectionalLight('#ffffff',.8);d.position.set(0,8,3);scene.add(d);
-    const y=new Promise(ok=>{YUK=new THREE.LoadingManager(ok,undefined,()=>{});YUK.itemStart('salon');});
-    await Promise.all([salonYukle().finally(()=>YUK.itemEnd('salon')),document.fonts?document.fonts.load('400 50px "Bodoni Moda"').catch(()=>{}):0]);await y;
+    await Promise.all([salonYukle('oda'),document.fonts?document.fonts.load('400 50px "Bodoni Moda"').catch(()=>{}):0]);
     sayfa=0;eserKur();boyut();
     if(!renderer.domElement.parentNode){document.getElementById('muze').prepend(renderer.domElement);girdi(renderer.domElement);addEventListener('resize',boyut);}
     MUZE.hazir=true;
