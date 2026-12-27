@@ -82,6 +82,7 @@ body.kapakta #logo{opacity:0;pointer-events:none}
 
 /* look'ları 3B çevirme */
 #don{position:relative;padding:clamp(40px,6vw,96px) 0 clamp(30px,4vw,60px);border-top:1px solid var(--hat)}
+.d-metin+#don{border-top:0}
 #don-kutu{position:relative;height:min(100svh - 190px,1000px);min-height:440px;cursor:grab;touch-action:pan-y;overflow:hidden;-webkit-user-select:none;user-select:none}
 #don-kutu:active{cursor:grabbing}
 #don-kutu img{position:absolute;left:50%;top:50%;height:100%;width:auto;max-width:none;transform:translate(-50%,-50%) scale(var(--o,1));transition:opacity .35s;pointer-events:none}
