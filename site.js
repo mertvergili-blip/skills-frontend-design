@@ -135,7 +135,7 @@ function resimEtiketi(src,meta,o){
 }
 /* ===== Koleksiyon yardımcıları ===== */
 function koleksiyon(id){return KOLEKSIYONLAR.find(k=>k.id===id)||null;}
-const donem=d=>d.sezon||koleksiyonAdi(d.koleksiyon);
+const donem=d=>[koleksiyonAdi(d.koleksiyon),d.sezon].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ');
 function koleksiyonAdi(id){const k=koleksiyon(id);return k?(k.ad[dil]||k.ad.tr||k.sezon||id):'';}
 function koleksiyonTasarimlari(id){return TASARIMLAR.map((t,i)=>({t,i})).filter(x=>x.t.koleksiyon===id&&!x.t.ust);}
 /* ust: bir koleksiyonun içindeki look sayfası; listelerde ayrı iş olarak görünmez */
