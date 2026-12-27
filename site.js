@@ -440,7 +440,7 @@ function muzeAc(){
   sesYaz();sesUygula();
   if(MUZE.hazir){MUZE.ac();return;}
   const yk=$('yukleme');yk.className='';yk.style.display='flex';yk.innerHTML=`<img alt="" src="${matchMedia('(max-width:820px)').matches?'assets/salon/tanitim-dik.jpg?v=12':'assets/salon/tanitim.jpg?v=12'}"><span>${T('muzeYukle')}</span>`;
-  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=21')).then(()=>MUZE.kur());
+  if(!_muzeSoz)_muzeSoz=(window.THREE?Promise.resolve():betikYukle(THREE_URL)).then(()=>betikYukle('muze.js?v=23')).then(()=>MUZE.kur());
   _muzeSoz.then(()=>{if(mod==='muze')MUZE.ac();yk.className='bitti';setTimeout(()=>{if(yk.className==='bitti')yk.style.display='none';},700);})
     .catch(()=>{_muzeSoz=null;yk.className='';yk.style.display='flex';$('yukleme').textContent=dil==='tr'?'3B salon bu cihazda açılamadı. Tüm işler ana sayfada.':'The 3D room could not open on this device. All work is on the main page.';});
 }
