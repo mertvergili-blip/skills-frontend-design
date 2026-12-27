@@ -48,7 +48,7 @@
 </script>
 <script type="application/ld+json" id="ld-works"></script>
 <link rel="preload" href="assets/fonts/bodoni-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="stil.css?v=19" />
+<link rel="stylesheet" href="stil.css?v=20" />
 </head>
 <body>
 <a class="atla" href="#icerik" data-i18n="icerigeGec">İçeriğe geç</a>
@@ -151,10 +151,10 @@ let TASARIMLAR=[
 ];
 /* Podyum: tasarım sayfasında, fotoğrafların üstünde yürüyen look'lar. model: döndürülen 3B hâli (sayfada ve müzenin ilk salonunda), on: model inene kadar duran görsel */
 const PODYUM={tasarim:"until-it-passes",lookler:[
-  {ad:"Look 1",tasarim:"until-it-passes-look-1",src:"assets/podyum/look-1",w:685,h:1500,model:"assets/podyum/3d/look-1.glb?v=1",on:"assets/podyum/3d/look-1.webp?v=1",prova:"assets/podyum/prova/look-1"},
-  {ad:"Look 2",tasarim:"until-it-passes-look-2",src:"assets/podyum/look-2",w:636,h:1500,model:"assets/podyum/3d/look-2.glb?v=2",on:"assets/podyum/3d/look-2.webp?v=2",prova:"assets/podyum/prova/look-2"},
-  {ad:"Look 3",tasarim:"until-it-passes-look-3",src:"assets/podyum/look-3",w:634,h:1500,model:"assets/podyum/3d/look-3.glb?v=1",on:"assets/podyum/3d/look-3.webp?v=1",prova:"assets/podyum/prova/look-3"},
-  {ad:"Look 4",tasarim:"until-it-passes-look-4",src:"assets/podyum/look-4",w:717,h:1500,model:"assets/podyum/3d/look-4.glb?v=1",on:"assets/podyum/3d/look-4.webp?v=1",prova:"assets/podyum/prova/look-4"}
+  {ad:"Look 1",tasarim:"until-it-passes-look-1",src:"assets/podyum/look-1",w:685,h:1500,model:"assets/podyum/3d/look-1.glb?v=1",on:"assets/podyum/3d/look-1.webp?v=1",ac:"assets/podyum/acilis/look-1"},
+  {ad:"Look 2",tasarim:"until-it-passes-look-2",src:"assets/podyum/look-2",w:636,h:1500,model:"assets/podyum/3d/look-2.glb?v=2",on:"assets/podyum/3d/look-2.webp?v=2",ac:"assets/podyum/acilis/look-2"},
+  {ad:"Look 3",tasarim:"until-it-passes-look-3",src:"assets/podyum/look-3",w:634,h:1500,model:"assets/podyum/3d/look-3.glb?v=1",on:"assets/podyum/3d/look-3.webp?v=1",ac:"assets/podyum/acilis/look-3"},
+  {ad:"Look 4",tasarim:"until-it-passes-look-4",src:"assets/podyum/look-4",w:717,h:1500,model:"assets/podyum/3d/look-4.glb?v=1",on:"assets/podyum/3d/look-4.webp?v=1",ac:"assets/podyum/acilis/look-4"}
 ],
 /* kendi 3B modeli olan diğer projeler: müzenin ikinci salonunda dururlar */
 konuk:[
@@ -185,7 +185,7 @@ let CV={
   siteKok:"", analitik:{sistem:"goatcounter",kod:"mertvergili"}, // siteKok: domain aktifleşince "https://mertvergili.com" · analitik kod 'mertvergili' → https://mertvergili.goatcounter.com/count (panelden değiştirilebilir, boşsa yüklenmez)
 };
 const DIL={
-  tr:{provaAd:"Prova",provaAlt:"atölyedeki prova hali",bitmisAlt:"bitmiş hali",imBuyut:"Büyüt",imIncele:"İncele",imCevir:"Çevir",imGir:"Gir",icerigeGec:"İçeriğe geç",kapakBag:"Son koleksiyon: Until It Passes",kapakAlt:"Until It Passes koleksiyonu, manken üzerinde",isler:"İşler",podyumBak:"Look'u incele",looklar:"Look'lar",hakkimda:"Hakkımda",iletisim:"İletişim",muze:"Müze",muzeGir:"Müzeye gir",muzeTanit:"Tasarımları 3B galeride, manken üzerinde gez.",
+  tr:{imBuyut:"Büyüt",imIncele:"İncele",imCevir:"Çevir",imGir:"Gir",icerigeGec:"İçeriğe geç",kapakBag:"Son koleksiyon: Until It Passes",kapakAlt:"Until It Passes koleksiyonu, manken üzerinde",isler:"İşler",podyumBak:"Look'u incele",looklar:"Look'lar",hakkimda:"Hakkımda",iletisim:"İletişim",muze:"Müze",muzeGir:"Müzeye gir",muzeTanit:"Tasarımları 3B galeride, manken üzerinde gez.",
     altSatir:"Moda tasarımcısı, İzmir.",
     muzeYukle:"Salon hazırlanıyor…",muzeCik:"Müzeden çık",sesAc:"Sesi aç",sesKapat:"Sesi kapat",oynat:"Videoyu oynat",durdur:"Videoyu durdur",muzeIpucu:"Sürükleyerek bak, bir tasarıma tıkla",muzeCevir:"Sürükleyerek çevir",salonIs:"Üçüncü sınıf projeleri",odaIki:"Until It Passes salonu",odaBir:"Üçüncü sınıf salonu",ucB:"Look'ları çevir",ucBYok:"3B görünüm bu cihazda açılamadı.",halCanta:"Kapüşonu çanta yap",halBaslik:"Çantayı kapüşon yap",iseGit:"Tasarımı incele",
     yetenekler:"Yetenekler",deneyim:"Deneyim ve eğitim",pdf:"CV'yi indir",portfolyo:"Portfolyoyu indir",portfolyoIste:"Portfolyo iste",portfolyoMesaj:"Merhaba, portfolyonu görmek istiyorum.\nOkul / kurum: ",istekEposta:"Portfolyoyu gönderebilmem için e-posta adresini yaz.",
@@ -193,7 +193,7 @@ const DIL={
     foto:"Fotoğraf",model:"Model",stil:"Stil",diger:"Ekip",
     adPlace:"Adın (isteğe bağlı)",epostaPlace:"E-postan (yanıt için)",mesajPlace:"Mesajın",gonder:"Mesajı gönder",gonderMail:"E-posta ile gönder",gonderiliyor:"Gönderiliyor…",formOk:"Mesajın ulaştı. En kısa sürede dönerim.",formMail:"E-posta uygulaman açılıyor…",formHata:"Göndermek için bir mesaj yaz.",formHataNet:"Mesaj gönderilemedi. Tekrar dene ya da doğrudan e-posta yaz.",epostaGecersiz:"E-posta adresi eksik görünüyor. Düzelt ya da alanı boş bırak.",
     kapat:"Kapat",onceki:"Önceki",sonraki:"Sonraki"},
-  en:{provaAd:"Fitting",provaAlt:"in the studio, being fitted",bitmisAlt:"finished",imBuyut:"Enlarge",imIncele:"View",imCevir:"Turn",imGir:"Enter",icerigeGec:"Skip to content",kapakBag:"Latest collection: Until It Passes",kapakAlt:"The Until It Passes collection, worn by models",isler:"Work",podyumBak:"See this look",looklar:"The looks",hakkimda:"About",iletisim:"Contact",muze:"Museum",muzeGir:"Enter the museum",muzeTanit:"Walk through the designs on dress forms in a 3D gallery.",
+  en:{imBuyut:"Enlarge",imIncele:"View",imCevir:"Turn",imGir:"Enter",icerigeGec:"Skip to content",kapakBag:"Latest collection: Until It Passes",kapakAlt:"The Until It Passes collection, worn by models",isler:"Work",podyumBak:"See this look",looklar:"The looks",hakkimda:"About",iletisim:"Contact",muze:"Museum",muzeGir:"Enter the museum",muzeTanit:"Walk through the designs on dress forms in a 3D gallery.",
     altSatir:"Fashion designer, Izmir.",
     muzeYukle:"Preparing the room…",muzeCik:"Leave the museum",sesAc:"Sound on",sesKapat:"Sound off",oynat:"Play video",durdur:"Pause video",muzeIpucu:"Drag to look, click a design",muzeCevir:"Drag to turn it",salonIs:"Third-year projects",odaIki:"Until It Passes room",odaBir:"Third-year room",ucB:"Turn the looks",ucBYok:"The 3D view could not open on this device.",halCanta:"Turn the hood into a bag",halBaslik:"Turn the bag into a hood",iseGit:"View this design",
     yetenekler:"Skills",deneyim:"Experience and education",pdf:"Download CV",portfolyo:"Download portfolio",portfolyoIste:"Request portfolio",portfolyoMesaj:"Hello, I would like to see your portfolio.\nSchool / company: ",istekEposta:"Add your email so I can send you the portfolio.",
@@ -205,8 +205,8 @@ const DIL={
 let SITE_SURUM=1798329603630; // yayın damgası: bundan eski yerel taslaklar yedeğe alınır
 /* ===================== ★ İÇERİK SONU ★ ===================== */
 </script>
-<script src="site.js?v=36"></script>
-<script src="podyum.js?v=6"></script>
+<script src="site.js?v=37"></script>
+<script src="podyum.js?v=7"></script>
 <script src="ek.js?v=2"></script>
 </body>
 </html>

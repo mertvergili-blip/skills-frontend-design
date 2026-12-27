@@ -7,7 +7,7 @@ const PODYUM_EK=(function(){
     goz.disconnect();pod=null;boy=null;on=-1;
     const akis=$('detay').querySelector('.d-akis');
     if(yak){yak.disconnect();yak=null;}const tek=PODYUM.lookler.findIndex(l=>l.tasarim===TASARIMLAR[i].slug);
-    gecis=null;if(akis&&tek>=0){donKur(akis,tek);provaKur(akis,PODYUM.lookler[tek]);return;}
+    if(akis&&tek>=0){donKur(akis,tek);return;}
     if(!akis||TASARIMLAR[i].slug!==PODYUM.tasarim||!PODYUM.lookler.length)return;
     pod=document.createElement('section');pod.id='podyum';pod.classList.toggle('duz',duz);
     pod.style.setProperty('--n',PODYUM.lookler.length);pod.setAttribute('aria-label',cev(TASARIMLAR[i].baslik));
@@ -36,23 +36,6 @@ const PODYUM_EK=(function(){
     sec(n0);addEventListener('resize',olcek);
     yak=new IntersectionObserver(e=>{if(e.some(q=>q.isIntersecting)){yak.disconnect();olcek();ac();}},{rootMargin:'60% 0px'});yak.observe(k);
   }
-  /* PROVA: aynı kadrajdaki prova fotoğrafının üstüne, kaydırdıkça yukarıdan aşağı bitmiş kıyafet iner */
-  let gecis=null,gBekle=0;
-  function provaKur(akis,l){
-    if(!l.prova)return;
-    const b=document.createElement('section');b.id='prova';b.classList.toggle('duz',duz);b.setAttribute('aria-label',T('provaAd')+', '+l.ad);
-    const im=(h,alt)=>`<img src="${l.prova}-${h}-700.webp" srcset="${l.prova}-${h}-700.webp 700w, ${l.prova}-${h}-1260.webp 1260w" sizes="(max-width:820px) 90vw, 70vh" width="700" height="1000" loading="lazy" decoding="async" draggable="false" alt="${esc(l.ad+', '+T(alt))}">`;
-    b.innerHTML=`<div id="pr-sahne"><p id="pr-ad" aria-hidden="true"><span>${esc(T('provaAd'))}</span><span>${esc(l.ad)}</span></p><div id="pr-kare">${im('a','provaAlt')}${im('b','bitmisAlt')}</div></div>`;
-    akis.before(b);if(duz)return;gecis={b,s:b.firstElementChild,k:b.querySelector('#pr-kare')};gecisCiz();
-  }
-  function gecisCiz(){
-    gBekle=0;if(!gecis||!gecis.b.isConnected)return;const {b,s,k}=gecis,yol=b.offsetHeight-s.offsetHeight;if(yol<=0)return;
-    /* başta ve sonda kısa bir duraklama: iki hal de tek başına görülebilsin */
-    const p=clamp(((66-b.getBoundingClientRect().top)/yol-.1)/.76,0,1);
-    k.style.setProperty('--p',(p*100).toFixed(2)+'%');b.classList.toggle('bitti',p>.5);k.classList.toggle('arada',p>0&&p<1);
-  }
-  const gecisIste=()=>{if(!gBekle&&gecis)gBekle=requestAnimationFrame(gecisCiz);};
-  addEventListener('scroll',gecisIste,{passive:true});addEventListener('resize',gecisIste);
   function in_(n){const j=slugIndeksi(PODYUM.lookler[n].tasarim);if(j>=0)git({tip:'eser',i:j},'push');}
   const adim=()=>(pod.offsetHeight-sahne.offsetHeight)/Math.max(1,fig.length-1);
   function olc(){if(!pod||duz||!sahne.offsetHeight)return;boy={g:sahne.clientWidth,y:sahne.clientHeight};ciz();}
