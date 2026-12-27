@@ -203,8 +203,20 @@ function fotoKur(p){
   if(pas){const k=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:'#e6e6e4'}));k.position.z=.037;t.add(k);}
   t.add(new THREE.Mesh(new THREE.BoxGeometry(w+.06,h+.06,.07),new THREE.MeshBasicMaterial({color:'#0b0b0b'})),r);t.position.set(y.x,y.y,y.z);t.rotation.y=y.r;oda.add(t);
   p.olcu={w,h,y};const n={tablo:t,resim:r,i:p.i};duvar.push(n);
-  new THREE.TextureLoader().load(p.f.src,x=>{if(!duvar.includes(n)){x.dispose();return;}x.encoding=THREE.sRGBEncoding;x.anisotropy=8;r.material.map=x;r.material.color.set('#ffffff');r.material.needsUpdate=true;ciz();});
+  new THREE.TextureLoader().load(p.f.src,x=>{if(!duvar.includes(n)){x.dispose();return;}x.encoding=THREE.sRGBEncoding;x.anisotropy=8;r.material.map=x;r.material.color.set('#ffffff');r.material.needsUpdate=true;ciz();
+    if(p.f.sira&&!azHareket)gosteriKur(n,p.f.sira,rw,rh);});
 }
+/* Dipteki büyük fotoğraf: sıradaki kare üstünde yavaşça belirir, tamamlanınca alttakinin yerine geçer. Yalnız bir sonraki kare önden iner */
+const BEKLE=5.5,GECIS=2.6;
+function gosteriKur(n,L,w,h){
+  const u=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));u.position.z=.046;u.visible=false;n.tablo.add(u);
+  n.gos={u,L,no:0,t:0,hata:0,hazir:false};siradaki(n);
+}
+function siradaki(n){const g=n.gos;g.no=(g.no+1)%g.L.length;g.hazir=false;
+  new THREE.TextureLoader().load(g.L[g.no],x=>{if(!duvar.includes(n)){x.dispose();return;}x.encoding=THREE.sRGBEncoding;x.anisotropy=8;g.u.material.map=x;g.u.material.needsUpdate=true;g.hazir=true;},undefined,()=>{if(++g.hata<4&&duvar.includes(n))siradaki(n);});}
+function gosteri(dt){duvar.forEach(n=>{const g=n.gos;if(!g)return;g.t+=dt;if(g.t<BEKLE)return;if(!g.hazir){g.t=BEKLE;return;}
+  const k=Math.min(1,(g.t-BEKLE)/GECIS),a=n.resim.material,b=g.u.material;g.u.visible=true;b.opacity=k*k*(3-2*k);ciz();
+  if(k>=1){const e=a.map;a.map=b.map;b.map=null;b.opacity=0;g.u.visible=false;if(e)e.dispose();g.t=0;siradaki(n);}});}
 /* Model inene kadar look'un hazır resmi kaidede durur, ziyaretçiye döner. Ölçüler look3d.js çerçevesiyle aynı (2.15 x 2.867 m, orta 1.06) */
 const onDoku={};
 function onAl(l){return onDoku[l.model]||(onDoku[l.model]=new Promise((ok,h)=>new THREE.TextureLoader().load(l.on||l.model.replace(/\.glb.*$/,'.webp'),t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=4;ok(t);},undefined,h)).catch(e=>{delete onDoku[l.model];throw e;}));}
@@ -316,7 +328,7 @@ function yuru(m){
 const yumusa=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function kare(t){
   if(!acik)return;requestAnimationFrame(kare);
-  const dt=Math.min((t-sonT)/1000,.05);sonT=t;const y=1-Math.exp(-dt*11);
+  const gdt=Math.min((t-sonT)/1000,.25),dt=Math.min(gdt,.05);sonT=t;const y=1-Math.exp(-dt*11);
   if(gec){gec.t=Math.min(1,gec.t+dt/gec.sn);const e=yumusa(gec.t);
     camera.position.lerpVectors(gec.p0,gec.p1,e);yaw=hYaw=gec.y0+(gec.y1-gec.y0)*e;pitch=hPitch=gec.q0+(gec.q1-gec.q0)*e;kirli=true;if(gec.t>=1)gec=null;}
   else if(orb){const f=Math.abs(orb.hAz-orb.az)+Math.abs(orb.hEl-orb.el)+Math.abs(orb.hD-orb.d);
@@ -324,7 +336,7 @@ function kare(t){
   else{
     if(Math.abs(hYaw-yaw)+Math.abs(hPitch-pitch)>.0004){yaw+=(hYaw-yaw)*y;pitch+=(hPitch-pitch)*y;kirli=true;}
     if(hedefP){camera.position.lerp(hedefP,y*.6);kirli=true;if(camera.position.distanceTo(hedefP)<.004)hedefP=null;}}
-  kadraj();sesKare();
+  kadraj();sesKare();gosteri(gdt);
   if(!kirli)return;kirli=false;
   const p=camera.position,c=Math.cos(pitch);camera.lookAt(p.x+Math.sin(yaw)*c,p.y+Math.sin(pitch),p.z-Math.cos(yaw)*c);camera.updateMatrixWorld();
   formDon();yansit();renderer.render(scene,camera);
