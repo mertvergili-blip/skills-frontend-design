@@ -90,7 +90,7 @@ body.kapakta #logo{opacity:0;pointer-events:none}
 #don-kutu i{position:absolute;left:50%;bottom:0;width:180px;height:2px;margin-left:-90px;background:var(--hat);opacity:0;transition:opacity .3s}
 #don-kutu i::after{content:"";position:absolute;inset:0;background:var(--murekkep);transform:scaleX(var(--y,0));transform-origin:0 50%}
 #don-kutu.yukleniyor i{opacity:1}
-#don-ipucu{text-align:center;color:var(--soluk);margin-top:16px}
+#don-ipucu{text-align:center;color:var(--soluk);margin-top:16px}#don-hal{display:block;margin:14px auto 0}#don-hal[hidden]{display:none}
 @media(max-width:820px){#don-kutu{height:calc(100svh - 230px)}}
 /* podyum */
 #podyum{position:relative;margin-top:clamp(60px,8vw,130px);height:calc(100svh - 66px + (var(--n,4) - 1)*80svh);background:var(--kagit)}

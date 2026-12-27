@@ -11,7 +11,9 @@ function dokuOku(s){
 }
 /* l: look ya da {model} kaydı, veya look sırası. ilerle(0..1) iniş sırasında çağrılır */
 function yukle(l,ilerle){
-  const n=(typeof l==='number'?PODYUM.lookler[l]:l).model;
+  if(typeof l==='number')l=PODYUM.lookler[l];
+  if(l.form>=0){const a='form'+l.form;return sozler[a]||(sozler[a]=muzeBetik().then(()=>MUZE.figur(l.form)).catch(e=>{delete sozler[a];throw e;}));}
+  const n=l.model;
   return sozler[n]||(sozler[n]=yukleyici().then(()=>PAKET.al(n,ilerle)).then(b=>new Promise((ok,h)=>new THREE.GLTFLoader().parse(b,'',ok,h))).then(v=>{
     v.scene.traverse(k=>{if(!k.isMesh)return;
       /* tüy ve ipliklerin rengi köşelerde karekök olarak durur: koyu tonlarda bantlanma olmaz */
@@ -21,7 +23,7 @@ function yukle(l,ilerle){
     return v.scene;}).catch(e=>{delete sozler[n];throw e;}));
 }
 /* ===== Tasarım sayfasındaki döner sahne ===== */
-const FOV=24,ORTA=1.06,BOY=2.42,EN=2.15,ILK=.18;
+const FOV=24,ILK=.18;let BOY=2.42,ORTA=1.06,EN=2.15; // kadraj: görünen boy, orta yükseklik, en az görünen en (m); kayıtta l.kadraj varsa o
 let R=null,cam,sahne,kutu,secili=-1,model=null,aci=ILK,hiz=0,tasi=null,dokundu=false,gorunur=false,dongu=0,son=0,egim=.05,istek=0;
 function sahneKur(){
   R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.outputEncoding=THREE.sRGBEncoding;R.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -57,9 +59,11 @@ function goster(k,n){
   return yukle(n,o=>{if(bu===istek)k.style.setProperty('--y',o);}).then(m=>{
     if(bu!==istek||!k.isConnected)return;
     if(!R)sahneKur();if(R.domElement.parentNode!==k){k.append(R.domElement);goz.disconnect();goz.observe(k);olc.disconnect();olc.observe(k);}
-    if(model)sahne.remove(model);model=m;m.position.set(0,0,0);m.scale.setScalar(1);sahne.add(m);aci=ILK;hiz=0;egim=.05;boyut();ciz();
+    if(model)sahne.remove(model);model=m;m.position.set(0,0,0);m.scale.setScalar(1);sahne.add(m);aci=ILK;hiz=0;egim=.05;[BOY,ORTA,EN]=n.kadraj||[2.42,1.06,2.15];boyut();ciz();
     k.classList.remove('yukleniyor');k.classList.add('hazir');son=performance.now();calis();
   }).catch(e=>{if(bu!==istek)return;console.warn('3B look açılamadı:',e);k.classList.remove('yukleniyor');k.classList.add('hata');});
 }
-window.LOOK3D={yukle,goster,cevir(a){dokundu=true;hiz=a*.06;calis();},_aci(a){dokundu=true;hiz=0;aci=a;calis();}};
+/* iki hâlli model (kapüşon / çanta): c verilirse o hâle geçer */
+function hal(c){if(!model)return;model.traverse(m=>{if(m.userData.hal)m.visible=(m.userData.hal==='c')===c;});calis();}
+window.LOOK3D={yukle,goster,hal,cevir(a){dokundu=true;hiz=a*.06;calis();},_aci(a){dokundu=true;hiz=0;aci=a;calis();}};
 })();

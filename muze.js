@@ -107,7 +107,7 @@ function dokuAl(ad,tekrar){
   if(dokular[ad])return dokular[ad];
   const t=new THREE.TextureLoader(YUK).load(YOL+ad+'.jpg'+SR,ciz);
   if(tekrar){t.wrapS=t.wrapT=THREE.RepeatWrapping;}else t.generateMipmaps=true;
-  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return dokular[ad]=t;
+  t.anisotropy=Math.min(8,renderer?renderer.capabilities.getMaxAnisotropy():8);return dokular[ad]=t;
 }
 function malzeme(ad,k){
   const m=MALZ[ad]||{a:.5},say=(m.o||m.dn)&&!/_ic$/.test(k.ad);
@@ -255,7 +255,7 @@ function eserKur(){
     iniyor=true;const p=kalan.splice(Math.max(0,k),1)[0],n=nisler[p.q],s=NIS[p.q];
     LOOK3D.yukle(p.l).then(v=>{if(bu!==kurma)return;const g=new THREE.Group(),m=v.clone();m.scale.setScalar(LOLC);g.add(m);g.position.set(s.x,.262,s.z);g.rotation.y=-s.s*62*Math.PI/180;oda.add(g);onSil(n);n.model=g;n.look=true;ciz();}).catch(e=>console.warn('3B look açılamadı:',e)).then(()=>{iniyor=false;sira();});};
   siraDevam=sira;
-  if(kalan.length)(window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=3')).then(sira).catch(e=>console.warn(e));
+  if(kalan.length)(window.LOOK3D?Promise.resolve():betikYukle('look3d.js?v=4')).then(sira).catch(e=>console.warn(e));
   ciz();
 }
 function doku(p,url){
@@ -387,6 +387,8 @@ function boyut(){if(!renderer)return;camera.fov=fov();camera.aspect=innerWidth/i
   if(orb&&!gec){orb.d=orb.hD=uzak();const k=orbKonum(orb);camera.position.copy(k.p);yaw=hYaw=k.b[0];pitch=hPitch=k.b[1];}ciz();}
 
 Object.assign(MUZE,{
+  /* proje sayfasındaki döner sahne için: formun kendi kopyası, müzedekiyle aynı kumaş ve ışık */
+  figur:f=>formYukle(f).then(()=>{const g=new THREE.Group();formlar[f].forEach(m=>{const k=m.clone();if(k.userData.hal)k.visible=k.userData.hal==='h';g.add(k);});return g;}),
   async kur(){
     if(!renderer){
       renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,dik()?1.75:2));renderer.outputEncoding=THREE.sRGBEncoding;
