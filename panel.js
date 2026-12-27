@@ -695,6 +695,14 @@ async function dz_indir(){
    botları için asıl içerik buradadır.
    ============================================================================ */
 function st_kok(){return siteKoku()+'/';}
+/* Her sayfa iki dilde üretilir: Türkçesi /works/…, İngilizcesi /en/works/… */
+const st_yer=()=>dil==='en'?'en/':'';
+function st_bag(){return st_kok()+st_yer();}
+const ST={tr:{isler:'İşler',tum:'Tüm tasarımlar',kumas:'Kumaş',kapak:'kapak fotoğrafı',kumasG:'Kumaş görseli',foto:'Fotoğraf',model:'Model',stil:'Stil',diger:'Ekip',gorsel:'Görseller',sonraki:'Sonraki tasarım',kol:'Koleksiyon',menu:'Ana menü',rol:'Moda tasarımcısı, İzmir',deneyim:'Deneyim ve eğitim',yetenek:'Yetenekler',
+    yaz:'İşbirliği, staj ve proje talepleri için doğrudan yazabilirsin.',yazK:'Mert Vergili ile iletişime geç: işbirliği, staj ve proje talepleri.',isTanim:'Mert Vergili’nin kalıp ve drape odaklı tasarım arşivi.'},
+  en:{isler:'Work',tum:'All designs',kumas:'Fabric',kapak:'cover photo',kumasG:'Fabric image',foto:'Photography',model:'Model',stil:'Styling',diger:'Team',gorsel:'Images',sonraki:'Next design',kol:'Collection',menu:'Main menu',rol:'Fashion designer, Izmir',deneyim:'Experience and education',yetenek:'Skills',
+    yaz:'Write to me directly about collaborations, internships and projects.',yazK:'Get in touch with Mert Vergili about collaborations, internships and projects.',isTanim:'Designs by Mert Vergili, built on patternmaking and draping.'}};
+const S_=k=>ST[dil][k];
 const st_kumasUrl=i=>st_kok()+yerTutucu(i).slice(yerTutucu(i).indexOf('assets/'));
 const st_kumas=i=>`<img loading="lazy" src="${st_esc(st_kumasUrl(i))}" width="1200" height="1500" alt="" />`;
 function st_mutlak(u){
@@ -723,7 +731,7 @@ function st_resim(src,meta,o){
 function st_kabuk(o){
   const kapak=o.gorsel||(st_kok()+'og-cover.jpg');
   return `<!DOCTYPE html>
-<html lang="${o.dil||'tr'}">
+<html lang="${dil}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -732,6 +740,7 @@ function st_kabuk(o){
 <meta name="description" content="${st_esc(o.aciklama)}" />
 <meta name="theme-color" content="#F3F3F2" />
 <link rel="canonical" href="${st_esc(o.url)}" />
+${[['tr',''],['en','en/'],['x-default','']].map(x=>`<link rel="alternate" hreflang="${x[0]}" href="${st_esc(st_kok()+x[1]+o.url.slice(st_bag().length))}" />`).join('\n')}
 <link rel="icon" href="${st_kok()}assets/icon.svg" />
 <link rel="apple-touch-icon" href="${st_kok()}apple-touch-icon.png" />
 <meta property="og:type" content="${o.ogTip||'website'}" />
@@ -739,7 +748,7 @@ function st_kabuk(o){
 <meta property="og:description" content="${st_esc(o.aciklama)}" />
 <meta property="og:url" content="${st_esc(o.url)}" />
 <meta property="og:image" content="${st_esc(kapak)}" />
-<meta property="og:locale" content="tr_TR" />
+<meta property="og:locale" content="${dil==='tr'?'tr_TR':'en_US'}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${st_esc(o.baslik)}" />
 <meta name="twitter:description" content="${st_esc(o.aciklama)}" />
@@ -768,16 +777,16 @@ ${o.ld?`<script type="application/ld+json">${String(o.ld).split('<').join(String
 </head>
 <body>
 <header id="ust">
-  <a id="logo" href="${st_kok()}">${st_esc(CV.ad.tr)}</a>
-  <nav id="ana-menu" aria-label="Ana menü"><a href="${st_kok()}?sayfa=index">İşler</a><a href="${st_kok()}?sayfa=muze">Müze</a><a href="${st_kok()}?sayfa=hakkimda">Hakkımda</a><a href="${st_kok()}?sayfa=iletisim">İletişim</a></nav>
+  <a id="logo" href="${st_bag()}">${st_esc(cev(CV.ad))}</a>
+  <nav id="ana-menu" aria-label="${S_('menu')}"><a href="${st_bag()}works/">${S_('isler')}</a><a href="${st_bag()}museum/">${st_esc(T('muze'))}</a><a href="${st_bag()}about/">${st_esc(T('hakkimda'))}</a><a href="${st_bag()}contact/">${st_esc(T('iletisim'))}</a></nav>
 </header>
 <main>
 ${o.govde}
 <div class="alt">
-  <span>© ${new Date().getFullYear()} ${st_esc(CV.ad.tr)}</span>
-  <a href="${st_kok()}works/">Tüm tasarımlar</a>
-  <a href="${st_kok()}about/">Hakkımda</a>
-  <a href="${st_kok()}contact/">İletişim</a>
+  <span>© ${new Date().getFullYear()} ${st_esc(cev(CV.ad))}</span>
+  <a href="${st_bag()}works/">${S_('tum')}</a>
+  <a href="${st_bag()}about/">${st_esc(T('hakkimda'))}</a>
+  <a href="${st_bag()}contact/">${st_esc(T('iletisim'))}</a>
 </div>
 </main>
 </body>
@@ -786,147 +795,153 @@ ${o.govde}
 
 /* Tek tasarım sayfası */
 function st_eserSayfa(d,i){
-  const ad=d.baslik.tr||d.baslik.en||('Tasarım '+(i+1));
+  const ad=cev(d.baslik)||('Design '+(i+1));
   const slug=d.slug||('design-'+(i+1));
-  const url=st_kok()+'works/'+encodeURIComponent(slug)+'/';
+  const url=st_bag()+'works/'+encodeURIComponent(slug)+'/';
   const kapak=st_mutlak(d.kapak)||'';
-  const ozet=(d.konsept.tr||d.konsept.en||'').trim();
+  const ozet=cev(d.konsept).trim();
   const foto=(d.galeri||[]).filter(g=>g.tip==='foto'&&g.src&&g.src.trim());
   const ld=JSON.stringify({"@context":"https://schema.org","@type":"CreativeWork",
     name:ad,headline:ad+' — '+donem(d),description:ozet.slice(0,300),genre:'Fashion design',
-    inLanguage:'tr',material:d.kumas.tr||'',image:kapak||st_kumasUrl(i),url,
-    creator:{"@type":"Person",name:CV.ad.tr,jobTitle:'Fashion Designer',url:st_kok()}});
+    inLanguage:dil,material:cev(d.kumas)||undefined,image:kapak||st_kumasUrl(i),url,
+    creator:{"@type":"Person",name:cev(CV.ad),jobTitle:'Fashion Designer',url:st_kok()}});
   let g='';
   g+=`<div class="sezon">${st_esc(donem(d))}</div>`;
   g+=`<h1>${st_esc(ad)}</h1>`;
   const kol=koleksiyon(d.koleksiyon);
-  g+=`<div class="meta">Kumaş: ${st_esc(d.kumas.tr||d.kumas.en||'')}`+
-     (kol?` &nbsp;·&nbsp; <a href="${st_kok()}collections/${encodeURIComponent(kol.id)}/">${st_esc(kol.ad.tr||kol.sezon)}</a>`:'')+
-     `${d.baslik.en&&d.baslik.en!==ad?' &nbsp;·&nbsp; '+st_esc(d.baslik.en):''}</div>`;
+  const kum=cev(d.kumas);
+  g+=`<div class="meta">${kum?S_('kumas')+': '+st_esc(kum)+(kol?' &nbsp;·&nbsp; ':''):''}`+
+     (kol?`<a href="${st_bag()}collections/${encodeURIComponent(kol.id)}/">${st_esc(cev(kol.ad)||kol.sezon)}</a>`:'')+
+     '</div>';
   if(ozet)g+=`<p class="ozet">${st_esc(ozet)}</p>`;
   if(kapak)g+=st_resim(d.kapak,Object.assign({},d.kapakB,{b:d.kapakB&&d.kapakB.b}),
-    {sinif:'kapak',alt:ad+' — kapak görseli',oncelik:true,sizes:'(max-width:900px) 100vw, 900px'});
-  else g+=`<img class="kapak" src="${st_esc(st_kumasUrl(i))}" width="1200" height="1500" alt="" /><p class="meta">Kumaş görseli</p>`;
+    {sinif:'kapak',alt:ad+', '+S_('kapak'),oncelik:true,sizes:'(max-width:900px) 100vw, 900px'});
+  else g+=`<img class="kapak" src="${st_esc(st_kumasUrl(i))}" width="1200" height="1500" alt="" /><p class="meta">${S_('kumasG')}</p>`;
   const kr=d.kredi||{};
-  const krEt={foto:'Fotoğraf',model:'Model',stil:'Stil',diger:'Ekip'};
+  const krEt={foto:S_('foto'),model:S_('model'),stil:S_('stil'),diger:S_('diger')};
   const krPar=Object.keys(krEt).filter(a=>kr[a]&&kr[a].trim()).map(a=>`<span>${krEt[a]}: <b>${st_esc(kr[a].trim())}</b></span>`);
   if(krPar.length)g+=`<div class="kredi">${krPar.join('')}</div>`;
-  const uzun=(d.konseptUzun&&d.konseptUzun.tr||'').trim();
-  if(uzun)g+=`<h2>Proje</h2><p>${st_esc(uzun)}</p>`;
-  const tek=(d.teknik&&d.teknik.tr||'').trim();
-  if(tek)g+=`<h2>Teknik notlar</h2><p>${st_esc(tek)}</p>`;
-  const lk=kardesler(d.slug);if(lk.length)g+=`<h2>Look'lar</h2><div class="kartlar">`+lk.map(x=>`<a class="kart" href="${st_kok()}works/${encodeURIComponent(x.t.slug)}/">${st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'})}<span class="a">${st_esc(x.t.baslik.tr)}</span></a>`).join('')+'</div>';
+  const uzun=cev(d.konseptUzun).trim();
+  if(uzun)g+=`<h2>${T('hikaye')}</h2><p>${st_esc(uzun)}</p>`;
+  const tek=cev(d.teknik).trim();
+  if(tek)g+=`<h2>${T(d.ust?'yapilis':'teknik')}</h2><p>${st_esc(tek)}</p>`;
+  const lk=kardesler(d.slug);if(lk.length)g+=`<h2>${T('looklar')}</h2><div class="kartlar">`+lk.map(x=>`<a class="kart" href="${st_bag()}works/${encodeURIComponent(x.t.slug)}/">${st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'})}<span class="a">${st_esc(cev(x.t.baslik))}</span></a>`).join('')+'</div>';
   if(foto.length){
-    g+=`<h2>Görseller</h2><div class="akis">`;
-    foto.forEach(f=>{const c=(f.cap&&f.cap.tr)||'';
-      g+=`<figure>${st_resim(f.src,f,{alt:c||ad,sizes:'(max-width:640px) 100vw, 380px'})}${c?`<figcaption>${st_esc(c)}</figcaption>`:''}</figure>`;});
+    g+=`<h2>${S_('gorsel')}</h2><div class="akis">`;
+    foto.forEach(f=>{const c=cev(f.cap);
+      g+=`<figure>${st_resim(f.src,f,{alt:cev(f.alt)||c||ad,sizes:'(max-width:640px) 100vw, 380px'})}${c?`<figcaption>${st_esc(c)}</figcaption>`:''}</figure>`;});
     g+=`</div>`;
   }
   const sj=sonrakiIs(i),s=TASARIMLAR[sj],sl=s.slug||('design-'+(sj+1));
-  if(TASARIMLAR.length>1)g+=`<h2>Sonraki tasarım</h2><div class="kartlar"><a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
+  if(TASARIMLAR.length>1)g+=`<h2>${S_('sonraki')}</h2><div class="kartlar"><a class="kart" href="${st_bag()}works/${encodeURIComponent(sl)}/">`+
     (st_mutlak(s.kapak)?`<img loading="lazy" src="${st_esc(st_mutlak(s.kapak))}" alt="" />`:st_kumas(sj))+
-    `<span class="s">${st_esc(donem(s))}</span><span class="a">${st_esc(s.baslik.tr)}</span><span class="k">${st_esc(s.kumas.tr)}</span></a></div>`;
-  return {path:'works/'+slug+'/index.html',content:st_kabuk({
-    baslik:ad+' — '+donem(d)+' · '+CV.ad.tr,
-    aciklama:ozet||(ad+' — '+donem(d)+', '+(d.kumas.tr||'')+'. '+CV.ad.tr+', fashion designer, Izmir.'),
+    `<span class="s">${st_esc(donem(s))}</span><span class="a">${st_esc(cev(s.baslik))}</span><span class="k">${st_esc(cev(s.kumas))}</span></a></div>`;
+  return {path:st_yer()+'works/'+slug+'/index.html',content:st_kabuk({
+    baslik:(d.ust?ad+', '+cev(TASARIMLAR[slugIndeksi(d.ust)].baslik):ad+' — '+donem(d))+' · '+cev(CV.ad),
+    aciklama:ozet||(ad+', '+donem(d)+'. '+cev(CV.ad)+', '+S_('rol')+'.'),
     url,gorsel:kapak||st_kumasUrl(i),ogTip:'article',ld,govde:g})};
 }
 
 /* Tüm tasarımlar dizini */
 function st_worksSayfa(){
-  let g='<h1>Tüm tasarımlar</h1>'+
-    `<p class="ozet">${st_esc(CV.bio.tr)}</p>`;
-  KOLEKSIYONLAR.forEach(k=>{
+  let g=`<h1>${S_('tum')}</h1>`+
+    `<p class="ozet">${st_esc(cev(CV.bio))}</p>`;
+  const bas=g.length;KOLEKSIYONLAR.forEach(k=>{
     const liste=koleksiyonTasarimlari(k.id);if(!liste.length)return;
-    g+=`<h2><a href="${st_kok()}collections/${encodeURIComponent(k.id)}/">${st_esc(k.ad.tr||k.sezon||k.id)}</a></h2><div class="kartlar">`;
+    g+=`<h2><a href="${st_bag()}collections/${encodeURIComponent(k.id)}/">${st_esc(cev(k.ad)||k.sezon||k.id)}</a></h2><div class="kartlar">`;
     liste.forEach(x=>{
       const sl=x.t.slug||('design-'+(x.i+1)),kk=st_mutlak(x.t.kapak);
-      g+=`<a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
+      g+=`<a class="kart" href="${st_bag()}works/${encodeURIComponent(sl)}/">`+
          (kk?st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):st_kumas(x.i))+
-         `<span class="s">${st_esc(donem(x.t))}</span><span class="a">${st_esc(x.t.baslik.tr)}</span><span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;});
+         `<span class="s">${st_esc(donem(x.t))}</span><span class="a">${st_esc(cev(x.t.baslik))}</span><span class="k">${st_esc(cev(x.t.kumas))}</span></a>`;});
     g+='</div>';});
-  return {path:'works/index.html',content:st_kabuk({
-    baslik:'Tasarımlar — '+CV.ad.tr+' · Fashion Designer, Izmir',
-    aciklama:'Mert Vergili — kalıp ve drape odaklı tasarım arşivi. '+TASARIMLAR.filter(t=>!t.ust).length+' proje.',
-    url:st_kok()+'works/',govde:g})};
+  return {liste:g.slice(bas),path:st_yer()+'works/index.html',content:st_kabuk({
+    baslik:S_('isler')+' — '+cev(CV.ad)+' · '+S_('rol'),
+    aciklama:S_('isTanim'),
+    url:st_bag()+'works/',govde:g})};
 }
 
 /* Koleksiyon sayfası */
 function st_koleksiyonSayfa(k){
   const liste=koleksiyonTasarimlari(k.id);
-  const ad=k.ad.tr||k.sezon||k.id;
-  const not=(k.not&&k.not.tr||'').trim();
-  const url=st_kok()+'collections/'+encodeURIComponent(k.id)+'/';
+  const ad=cev(k.ad)||k.sezon||k.id;
+  const not=cev(k.not).trim();
+  const url=st_bag()+'collections/'+encodeURIComponent(k.id)+'/';
   const kap=koleksiyonKapagi(k);
-  let g=`<div class="sezon">Koleksiyon</div><h1>${st_esc(ad)}</h1>`;
+  let g=`<div class="sezon">${S_('kol')}</div><h1>${st_esc(ad)}</h1>`;
   if(not)g+=`<p class="ozet">${st_esc(not)}</p>`;
   g+='<div class="kartlar">'+liste.map(x=>{
     const sl=x.t.slug||('design-'+(x.i+1)),kk=st_mutlak(x.t.kapak);
-    return `<a class="kart" href="${st_kok()}works/${encodeURIComponent(sl)}/">`+
+    return `<a class="kart" href="${st_bag()}works/${encodeURIComponent(sl)}/">`+
       (kk?st_resim(x.t.kapak,x.t.kapakB,{alt:'',sizes:'(max-width:640px) 50vw, 260px'}):st_kumas(x.i))+
-      `<span class="s">${st_esc(donem(x.t))}</span><span class="a">${st_esc(x.t.baslik.tr)}</span>`+
-      `<span class="k">${st_esc(x.t.kumas.tr)}</span></a>`;}).join('')+'</div>';
-  const ld=JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage",name:ad,description:not||(ad+' — '+CV.ad.tr),url,
-    hasPart:liste.map(x=>({"@type":"CreativeWork",name:x.t.baslik.tr,url:st_kok()+'works/'+encodeURIComponent(x.t.slug||('design-'+(x.i+1)))+'/'}))});
-  return {path:'collections/'+k.id+'/index.html',content:st_kabuk({
-    baslik:ad+' — Koleksiyon · '+CV.ad.tr,
-    aciklama:not||(ad+' koleksiyonu — '+liste.length+' parça. '+CV.ad.tr+', fashion designer, Izmir.'),
+      `<span class="s">${st_esc(donem(x.t))}</span><span class="a">${st_esc(cev(x.t.baslik))}</span>`+
+      `<span class="k">${st_esc(cev(x.t.kumas))}</span></a>`;}).join('')+'</div>';
+  const ld=JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage",name:ad,description:not||(ad+' — '+cev(CV.ad)),url,
+    hasPart:liste.map(x=>({"@type":"CreativeWork",name:cev(x.t.baslik),url:st_bag()+'works/'+encodeURIComponent(x.t.slug||('design-'+(x.i+1)))+'/'}))});
+  return {path:st_yer()+'collections/'+k.id+'/index.html',content:st_kabuk({
+    baslik:ad+' — '+S_('kol')+' · '+cev(CV.ad),
+    aciklama:not||(ad+' — '+cev(CV.ad)+', '+S_('rol')+'.'),
     url,gorsel:st_mutlak(kap.src),ld,govde:g})};
 }
 /* Hakkımda */
 function st_aboutSayfa(){
-  let g=`<div class="sezon">${st_esc(KISI.rol.tr)}</div><h1>${st_esc(CV.ad.tr)}</h1>`+
-        `<p class="ozet">${st_esc(CV.bio.tr)}</p>`;
-  g+='<h2>Yetenekler</h2><div class="rozet">'+CV.skills.map(x=>`<span>${st_esc(yetenekMetni(x))}</span>`).join('')+'</div>';
-  g+='<h2>Deneyim &amp; Eğitim</h2>'+CV.deneyim.map(x=>{
-    const y=(x.yil&&typeof x.yil==='object')?(x.yil.tr||''):(x.yil||'');
-    return `<div class="satir"><div class="y">${st_esc(y)}</div><div><h3>${st_esc(x.tr.b)}</h3>${doldurulmamis(x.tr.p)?'':`<p>${st_esc(x.tr.p)}</p>`}</div></div>`;}).join('');
-  const ld=JSON.stringify({"@context":"https://schema.org","@type":"Person",name:CV.ad.tr,
-    jobTitle:'Fashion Designer',description:CV.bio.tr,url:st_kok()+'about/',
+  let g=`<div class="sezon">${st_esc(cev(KISI.rol))}</div><h1>${st_esc(cev(CV.ad))}</h1>`+
+        `<p class="ozet">${st_esc(cev(CV.bio))}</p>`;
+  g+=`<h2>${S_('yetenek')}</h2>`+'<div class="rozet">'+CV.skills.map(x=>`<span>${st_esc(yetenekMetni(x))}</span>`).join('')+'</div>';
+  g+=`<h2>${S_('deneyim')}</h2>`+CV.deneyim.map(x=>{
+    const y=yilMetni(x);
+    return `<div class="satir"><div class="y">${st_esc(y)}</div><div><h3>${st_esc((x[dil]||x.tr).b)}</h3>${doldurulmamis((x[dil]||x.tr).p)?'':`<p>${st_esc((x[dil]||x.tr).p)}</p>`}</div></div>`;}).join('');
+  const ld=JSON.stringify({"@context":"https://schema.org","@type":"Person",name:cev(CV.ad),
+    jobTitle:'Fashion Designer',description:cev(CV.bio),url:st_bag()+'about/',
     address:{"@type":"PostalAddress",addressLocality:'Izmir',addressCountry:'TR'},
     knowsAbout:CV.skills.map(x=>typeof x==='object'?(x.en||x.tr):x),
     sameAs:CV.iletisim.filter(c=>/^https?:/.test(c.link)).map(c=>c.link)});
-  return {path:'about/index.html',content:st_kabuk({
-    baslik:'Hakkımda — '+CV.ad.tr+' · Fashion Designer, Izmir',
-    aciklama:CV.bio.tr.slice(0,300),url:st_kok()+'about/',ld,govde:g})};
+  return {path:st_yer()+'about/index.html',content:st_kabuk({
+    baslik:T('hakkimda')+' — '+cev(CV.ad)+' · '+S_('rol'),
+    aciklama:cev(CV.bio).slice(0,300),url:st_bag()+'about/',ld,govde:g})};
 }
 
 /* İletişim */
 function st_contactSayfa(){
-  let g='<h1>İletişim</h1>'+
-    '<p class="ozet">İşbirliği, staj ve proje talepleri için doğrudan yazabilirsin.</p><div class="baglar">'+
-    CV.iletisim.map(c=>`<a href="${st_esc(c.link)}"${/^https?:/.test(c.link)?' target="_blank" rel="noopener"':''}>${st_esc(c.etiket)} — ${st_esc(c.deger)}</a>`).join('')+
+  let g=`<h1>${st_esc(T('iletisim'))}</h1>`+
+    `<p class="ozet">${S_('yaz')}</p><div class="baglar">`+
+    CV.iletisim.map(c=>`<a href="${st_esc(c.link)}"${/^https?:/.test(c.link)?' target="_blank" rel="noopener"':''}>${st_esc(dil==='en'&&c.etiket==='E-posta'?'Email':c.etiket)} — ${st_esc(c.deger)}</a>`).join('')+
     '</div>';
-  return {path:'contact/index.html',content:st_kabuk({
-    baslik:'İletişim — '+CV.ad.tr+' · Fashion Designer, Izmir',
-    aciklama:'Mert Vergili ile iletişime geç — işbirliği, staj ve proje talepleri.',
-    url:st_kok()+'contact/',govde:g})};
+  return {path:st_yer()+'contact/index.html',content:st_kabuk({
+    baslik:T('iletisim')+' — '+cev(CV.ad)+' · '+S_('rol'),
+    aciklama:S_('yazK'),
+    url:st_bag()+'contact/',govde:g})};
 }
 
 /* Müze: 3B salon uygulamada açılır, bu sayfa önizleme ve arama içindir */
 function st_muzeSayfa(){
-  return {path:'museum/index.html',content:st_kabuk({
-    baslik:'3B Müze — '+CV.ad.tr,
-    aciklama:DIL.tr.muzeTanit,url:st_kok()+'museum/',gorsel:st_kok()+'assets/salon/tanitim.jpg',
-    govde:`<h1>${st_esc(DIL.tr.muze)}</h1><p class="ozet">${st_esc(DIL.tr.muzeTanit)}</p><a href="${st_kok()}?sayfa=muze"><img class="kapak" src="${st_kok()}assets/salon/tanitim.jpg" width="1920" height="1080" alt="" /></a>`})};
+  return {path:st_yer()+'museum/index.html',content:st_kabuk({
+    baslik:T('muze')+' — '+cev(CV.ad),
+    aciklama:T('muzeTanit'),url:st_bag()+'museum/',gorsel:st_kok()+'assets/salon/tanitim.jpg',
+    govde:`<h1>${st_esc(T('muze'))}</h1><p class="ozet">${st_esc(T('muzeTanit'))}</p><a href="${st_kok()}?sayfa=muze${dil==='en'?'&lang=en':''}"><img class="kapak" src="${st_kok()}assets/salon/tanitim.jpg" width="1920" height="1080" alt="" /></a>`})};
 }
 
+/* İngilizce ana sayfa: arama ve paylaşım için; ziyaretçi uygulamanın İngilizcesine geçer */
+function st_evSayfa(){const w=st_worksSayfa();
+  return {path:st_yer()+'index.html',content:st_kabuk({baslik:cev(CV.ad)+' — Fashion designer, patternmaking and draping',aciklama:T('siteTanim'),url:st_bag(),
+    govde:`<h1>${st_esc(cev(CV.ad))}</h1><p class="ozet">${st_esc(cev(CV.bio))}</p>`+w.liste})};}
+
 function st_sitemap(){
-  const bugun=new Date().toISOString().slice(0,10);
-  const gir=(u,p)=>`  <url>\n    <loc>${u}</loc>\n    <lastmod>${bugun}</lastmod>\n    <priority>${p}</priority>\n  </url>`;
-  const satir=[gir(st_kok(),'1.0'),gir(st_kok()+'works/','0.9'),gir(st_kok()+'museum/','0.9'),gir(st_kok()+'about/','0.7'),gir(st_kok()+'contact/','0.6')]
-    .concat(KOLEKSIYONLAR.map(k=>gir(st_kok()+'collections/'+encodeURIComponent(k.id)+'/','0.85')))
-    .concat(TASARIMLAR.map((d,i)=>gir(st_kok()+'works/'+encodeURIComponent(d.slug||('design-'+(i+1)))+'/','0.8')));
-  return {path:'sitemap.xml',content:'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+satir.join('\n')+'\n</urlset>\n'};
+  const bugun=new Date().toISOString().slice(0,10),k=st_kok();
+  const gir=(y,p)=>['','en/'].map(d=>`  <url>\n    <loc>${k+d+y}</loc>\n`+[['tr',''],['en','en/'],['x-default','']].map(x=>`    <xhtml:link rel="alternate" hreflang="${x[0]}" href="${k+x[1]+y}" />\n`).join('')+`    <lastmod>${bugun}</lastmod>\n    <priority>${p}</priority>\n  </url>`).join('\n');
+  const satir=[gir('','1.0'),gir('works/','0.9'),gir('museum/','0.9'),gir('about/','0.7'),gir('contact/','0.6')]
+    .concat(KOLEKSIYONLAR.map(x=>gir('collections/'+encodeURIComponent(x.id)+'/','0.85')))
+    .concat(TASARIMLAR.map((d,i)=>gir('works/'+encodeURIComponent(d.slug||('design-'+(i+1)))+'/','0.8')));
+  return {path:'sitemap.xml',content:'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+satir.join('\n')+'\n</urlset>\n'};
 }
 
 /* Yayınlanacak tüm dosyalar */
 function st_tumDosyalar(indexHtml){
-  const eski=dil;dil='tr'; // sabit sayfalar Türkçedir, panel hangi dilde açık olursa olsun
-  try{return [{path:'index.html',content:indexHtml}]
-    .concat(TASARIMLAR.map((d,i)=>st_eserSayfa(d,i)))
-    .concat(KOLEKSIYONLAR.map(k=>st_koleksiyonSayfa(k)))
-    .concat([st_worksSayfa(),st_aboutSayfa(),st_contactSayfa(),st_muzeSayfa(),st_sitemap()]);}finally{dil=eski;}
+  const eski=dil,cik=[{path:'index.html',content:indexHtml}]; // her dil kendi klasörüne yazılır, panel hangi dilde açık olursa olsun
+  try{['tr','en'].forEach(x=>{dil=x;
+    cik.push(...TASARIMLAR.map((d,i)=>st_eserSayfa(d,i)),...KOLEKSIYONLAR.map(k=>st_koleksiyonSayfa(k)),st_worksSayfa(),st_aboutSayfa(),st_contactSayfa(),st_muzeSayfa());
+    if(x==='en')cik.push(st_evSayfa());});
+    cik.push(st_sitemap());return cik.map(x=>({path:x.path,content:x.content}));}finally{dil=eski;}
 }
 
 /* ---- Git Data API: hepsini TEK atomik commit'te gönder ---- */
