@@ -7,7 +7,7 @@ const PODYUM_EK=(function(){
     goz.disconnect();pod=null;boy=null;on=-1;
     const akis=$('detay').querySelector('.d-akis');
     if(yak){yak.disconnect();yak=null;}const tek=PODYUM.lookler.findIndex(l=>l.tasarim===TASARIMLAR[i].slug);
-    if(akis&&tek>=0){donKur(akis,tek);return;}
+    if(akis&&tek>=0){filmKur(akis,PODYUM.lookler[tek]);donKur(akis,tek);return;}
     if(!akis||TASARIMLAR[i].slug!==PODYUM.tasarim||!PODYUM.lookler.length)return;
     pod=document.createElement('section');pod.id='podyum';pod.classList.toggle('duz',duz);
     pod.style.setProperty('--n',PODYUM.lookler.length);pod.setAttribute('aria-label',cev(TASARIMLAR[i].baslik));
@@ -21,6 +21,13 @@ const PODYUM_EK=(function(){
     $('pd-no').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||yeniSekme(e))return;e.preventDefault();in_(+a.dataset.n);});
     $('pd-git').addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();in_(Math.max(0,on));});
     goz.observe(sahne);olc();
+  }
+  /* defile filmi: açılış fotoğrafından hemen sonra; oynatma site.js'teki videoBagla'da */
+  function filmKur(akis,l){
+    if(!l.film)return;const y=x=>esc(new URL(l.film+x,document.baseURI).href);
+    const b=document.createElement('section');b.id='film';
+    b.innerHTML=`<figure class="d-video"><video src="${y('.mp4?v=1')}" poster="${y('.webp?v=1')}" width="810" height="1440" aria-label="${esc(l.ad+', '+T('defile'))}" muted loop playsinline preload="none"></video><button type="button" class="vd" aria-label="${esc(T('oynat'))}"></button></figure>`;
+    akis.before(b);
   }
   /* 3B: look'u parmakla ya da fareyle çevirme. Kod ve model, bölüm ekrana yaklaşınca iner */
   let yak=null;
@@ -54,4 +61,4 @@ const PODYUM_EK=(function(){
   addEventListener('scroll',()=>{if(!bekle&&boy)bekle=requestAnimationFrame(ciz);},{passive:true});
   return kur;
 })();
-if(mod==='eser')PODYUM_EK(aktifEser);
+if(mod==='eser'){PODYUM_EK(aktifEser);videoBagla();} // sayfa doğrudan açıldıysa film sonradan eklenir

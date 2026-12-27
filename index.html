@@ -48,7 +48,7 @@
 </script>
 <script type="application/ld+json" id="ld-works"></script>
 <link rel="preload" href="assets/fonts/bodoni-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="stil.css?v=21" />
+<link rel="stylesheet" href="stil.css?v=22" />
 </head>
 <body>
 <a class="atla" href="#icerik" data-i18n="icerigeGec">İçeriğe geç</a>
@@ -107,7 +107,7 @@
 </div>
 <article id="detay" tabindex="-1" hidden></article>
 </main>
-<footer id="alt"><span id="alt-ad">© Mert Vergili</span><a href="museum/" data-git="muze" data-i18n="muze">Müze</a></footer>
+<footer id="alt"><span id="alt-ad">© Mert Vergili</span><a id="alt-veri" href="https://zenodo.org/records/8127870" rel="license noopener" target="_blank" data-i18n="yuruyusVeri">Yürüyüş verisi 100STYLE (Mason, Starke, Komura), uyarlandı, CC BY 4.0</a><a href="museum/" data-git="muze" data-i18n="muze">Müze</a></footer>
 
 <div id="muze" role="dialog" aria-modal="true" aria-label="Müze" tabindex="-1" hidden>
   <div id="yukleme"></div>
@@ -151,10 +151,10 @@ let TASARIMLAR=[
 ];
 /* Podyum: tasarım sayfasında, fotoğrafların üstünde yürüyen look'lar. model: döndürülen 3B hâli (sayfada ve müzenin ilk salonunda), on: model inene kadar duran görsel */
 const PODYUM={tasarim:"until-it-passes",lookler:[
-  {ad:"Look 1",tasarim:"until-it-passes-look-1",src:"assets/podyum/look-1",w:685,h:1500,model:"assets/podyum/3d/look-1.glb?v=1",on:"assets/podyum/3d/look-1.webp?v=1",ac:"assets/podyum/acilis/look-1"},
-  {ad:"Look 2",tasarim:"until-it-passes-look-2",src:"assets/podyum/look-4",w:717,h:1500,model:"assets/podyum/3d/look-4.glb?v=1",on:"assets/podyum/3d/look-4.webp?v=1",ac:"assets/podyum/acilis/look-4"},
-  {ad:"Look 3",tasarim:"until-it-passes-look-3",src:"assets/podyum/look-3",w:634,h:1500,model:"assets/podyum/3d/look-3.glb?v=1",on:"assets/podyum/3d/look-3.webp?v=1",ac:"assets/podyum/acilis/look-3"},
-  {ad:"Look 4",tasarim:"until-it-passes-look-4",src:"assets/podyum/look-2",w:636,h:1500,model:"assets/podyum/3d/look-2.glb?v=2",on:"assets/podyum/3d/look-2.webp?v=2",ac:"assets/podyum/acilis/look-2"}
+  {ad:"Look 1",tasarim:"until-it-passes-look-1",film:"assets/podyum/film/look-1",src:"assets/podyum/look-1",w:685,h:1500,model:"assets/podyum/3d/look-1.glb?v=1",on:"assets/podyum/3d/look-1.webp?v=1",ac:"assets/podyum/acilis/look-1"},
+  {ad:"Look 2",tasarim:"until-it-passes-look-2",film:"assets/podyum/film/look-2",src:"assets/podyum/look-4",w:717,h:1500,model:"assets/podyum/3d/look-4.glb?v=1",on:"assets/podyum/3d/look-4.webp?v=1",ac:"assets/podyum/acilis/look-4"},
+  {ad:"Look 3",tasarim:"until-it-passes-look-3",film:"assets/podyum/film/look-3",src:"assets/podyum/look-3",w:634,h:1500,model:"assets/podyum/3d/look-3.glb?v=1",on:"assets/podyum/3d/look-3.webp?v=1",ac:"assets/podyum/acilis/look-3"},
+  {ad:"Look 4",tasarim:"until-it-passes-look-4",film:"assets/podyum/film/look-4",src:"assets/podyum/look-2",w:636,h:1500,model:"assets/podyum/3d/look-2.glb?v=2",on:"assets/podyum/3d/look-2.webp?v=2",ac:"assets/podyum/acilis/look-2"}
 ],
 /* kendi 3B modeli olan diğer projeler: müzenin ikinci salonunda dururlar */
 konuk:[
@@ -187,7 +187,7 @@ let CV={
 const DIL={
   tr:{imBuyut:"Büyüt",imIncele:"İncele",imCevir:"Çevir",imGir:"Gir",icerigeGec:"İçeriğe geç",kapakBag:"Son koleksiyon: Until It Passes",kapakAlt:"Until It Passes koleksiyonu, manken üzerinde",cekimAlt:"Mert Vergili, Until It Passes çekiminde Look 1'i düzenlerken",siteTanim:"İzmir merkezli moda tasarımcısı Mert Vergili’nin portfolyosu: kalıp ve drape üzerine kurulu tasarımlar.",isler:"İşler",podyumBak:"Look'u incele",looklar:"Look'lar",hakkimda:"Hakkımda",iletisim:"İletişim",muze:"Müze",muzeGir:"Müzeye gir",muzeTanit:"Tasarımları 3B galeride, manken üzerinde gez.",
     altSatir:"Moda tasarımcısı, İzmir.",
-    muzeYukle:"Salon hazırlanıyor…",muzeCik:"Müzeden çık",sesAc:"Sesi aç",sesKapat:"Sesi kapat",oynat:"Videoyu oynat",durdur:"Videoyu durdur",muzeIpucu:"Sürükleyerek bak, bir tasarıma tıkla",muzeCevir:"Sürükleyerek çevir",salonIs:"Üçüncü sınıf projeleri",odaIki:"Until It Passes salonu",odaBir:"Üçüncü sınıf salonu",ucB:"Look'ları çevir",ucBYok:"3B görünüm bu cihazda açılamadı.",halCanta:"Kapüşonu çanta yap",halBaslik:"Çantayı kapüşon yap",iseGit:"Tasarımı incele",
+    muzeYukle:"Salon hazırlanıyor…",muzeCik:"Müzeden çık",sesAc:"Sesi aç",sesKapat:"Sesi kapat",defile:"defile filmi",yuruyusVeri:"Yürüyüş verisi 100STYLE (Mason, Starke, Komura), uyarlandı, CC BY 4.0",oynat:"Videoyu oynat",durdur:"Videoyu durdur",muzeIpucu:"Sürükleyerek bak, bir tasarıma tıkla",muzeCevir:"Sürükleyerek çevir",salonIs:"Üçüncü sınıf projeleri",odaIki:"Until It Passes salonu",odaBir:"Üçüncü sınıf salonu",ucB:"Look'ları çevir",ucBYok:"3B görünüm bu cihazda açılamadı.",halCanta:"Kapüşonu çanta yap",halBaslik:"Çantayı kapüşon yap",iseGit:"Tasarımı incele",
     yetenekler:"Yetenekler",deneyim:"Deneyim ve eğitim",pdf:"CV'yi indir",portfolyo:"Portfolyoyu indir",portfolyoIste:"Portfolyo iste",portfolyoMesaj:"Merhaba, portfolyonu görmek istiyorum.\nOkul / kurum: ",istekEposta:"Portfolyoyu gönderebilmem için e-posta adresini yaz.",
     tumIsler:"Tüm işler",koleksiyon:"Koleksiyon",kumasLabel:"Kumaş",sezon:"Yıl",hikaye:"Proje",teknik:"Teknik notlar",temsili:"Kumaş görseli",sonrakiProje:"Sonraki tasarım",linkKopya:"Linki kopyala",linkKopyalandi:"Link kopyalandı",
     foto:"Fotoğraf",model:"Model",stil:"Stil",diger:"Ekip",
@@ -195,18 +195,18 @@ const DIL={
     kapat:"Kapat",onceki:"Önceki",sonraki:"Sonraki"},
   en:{imBuyut:"Enlarge",imIncele:"View",imCevir:"Turn",imGir:"Enter",icerigeGec:"Skip to content",kapakBag:"Latest collection: Until It Passes",kapakAlt:"The Until It Passes collection, worn by models",cekimAlt:"Mert Vergili adjusting Look 1 at the Until It Passes shoot",siteTanim:"Portfolio of Mert Vergili, a fashion designer based in Izmir. Designs built on patternmaking and draping.",isler:"Work",podyumBak:"See this look",looklar:"The looks",hakkimda:"About",iletisim:"Contact",muze:"Museum",muzeGir:"Enter the museum",muzeTanit:"Walk through the designs on dress forms in a 3D gallery.",
     altSatir:"Fashion designer, Izmir.",
-    muzeYukle:"Preparing the room…",muzeCik:"Leave the museum",sesAc:"Sound on",sesKapat:"Sound off",oynat:"Play video",durdur:"Pause video",muzeIpucu:"Drag to look, click a design",muzeCevir:"Drag to turn it",salonIs:"Third-year projects",odaIki:"Until It Passes room",odaBir:"Third-year room",ucB:"Turn the looks",ucBYok:"The 3D view could not open on this device.",halCanta:"Turn the hood into a bag",halBaslik:"Turn the bag into a hood",iseGit:"View this design",
+    muzeYukle:"Preparing the room…",muzeCik:"Leave the museum",sesAc:"Sound on",sesKapat:"Sound off",defile:"runway film",yuruyusVeri:"Walk data 100STYLE (Mason, Starke, Komura), adapted, CC BY 4.0",oynat:"Play video",durdur:"Pause video",muzeIpucu:"Drag to look, click a design",muzeCevir:"Drag to turn it",salonIs:"Third-year projects",odaIki:"Until It Passes room",odaBir:"Third-year room",ucB:"Turn the looks",ucBYok:"The 3D view could not open on this device.",halCanta:"Turn the hood into a bag",halBaslik:"Turn the bag into a hood",iseGit:"View this design",
     yetenekler:"Skills",deneyim:"Experience and education",pdf:"Download CV",portfolyo:"Download portfolio",portfolyoIste:"Request portfolio",portfolyoMesaj:"Hello, I would like to see your portfolio.\nSchool / company: ",istekEposta:"Add your email so I can send you the portfolio.",
     tumIsler:"All work",koleksiyon:"Collection",kumasLabel:"Fabric",sezon:"Year",hikaye:"Project",teknik:"Technical notes",temsili:"Fabric image",sonrakiProje:"Next design",linkKopya:"Copy link",linkKopyalandi:"Link copied",
     foto:"Photography",model:"Model",stil:"Styling",diger:"Team",
     adPlace:"Your name (optional)",epostaPlace:"Your email (for a reply)",mesajPlace:"Your message",gonder:"Send message",gonderMail:"Send via email",gonderiliyor:"Sending…",formOk:"Your message arrived. I'll reply soon.",formMail:"Opening your email app…",formHata:"Write a message to send.",formHataNet:"The message wasn't sent. Try again or email me directly.",epostaGecersiz:"That email looks incomplete. Fix it or leave the field empty.",
     kapat:"Close",onceki:"Previous",sonraki:"Next"}
 };
-let SITE_SURUM=1798366330873; // yayın damgası: bundan eski yerel taslaklar yedeğe alınır
+let SITE_SURUM=1798371055879; // yayın damgası: bundan eski yerel taslaklar yedeğe alınır
 /* ===================== ★ İÇERİK SONU ★ ===================== */
 </script>
-<script src="site.js?v=41"></script>
-<script src="podyum.js?v=8"></script>
+<script src="site.js?v=42"></script>
+<script src="podyum.js?v=9"></script>
 <script src="ek.js?v=2"></script>
 </body>
 </html>
