@@ -226,6 +226,8 @@ function seoIcerikDoldur(){ldYapilandirilmisVeri();}
 
 /* ===== Tasarım sayfası ===== */
 const acilisHTML=(l,alt)=>`<picture><source type="image/webp" media="(max-aspect-ratio:1/1)" srcset="${l.ac}-d-900.webp 900w, ${l.ac}-d-1500.webp 1500w" sizes="max(100vw, 67vh)"><source type="image/webp" srcset="${l.ac}-g-1600.webp 1600w, ${l.ac}-g-2400.webp 2400w" sizes="max(100vw, 150vh)"><img src="${l.ac}-g-1600.jpg" width="1600" height="1067" fetchpriority="high" decoding="async" alt="${esc(alt)}"></picture>`;
+/* proje açılışı: her projenin kendi fotoğrafı ve düzeni (d.ac) */
+const projeAcilisHTML=a=>`<picture><source type="image/webp" media="(max-width:820px)" srcset="${a.yol}-d-800.webp 800w, ${a.yol}-d-1200.webp 1200w" sizes="max(100vw, 70vh)"><source type="image/webp" srcset="${a.g.map(w=>`${a.yol}-g-${w}.webp ${w}w`).join(', ')}" sizes="100vh"><img src="${a.yol}-g-${a.g[0]}.jpg" width="${a.b[0]}" height="${a.b[1]}" fetchpriority="high" decoding="async" alt="${esc(cev(a.alt))}"></picture>`;
 function doldurDetay(i){
   const d=TASARIMLAR[i],kr=d.kredi||{},ku=cev(d.konseptUzun).trim(),tk=cev(d.teknik).trim();
   const kol=koleksiyonAdi(d.koleksiyon);
@@ -233,6 +235,7 @@ function doldurDetay(i){
   const j=sonrakiIs(i),us=d.ust?slugIndeksi(d.ust):-1,kd=kardesler(d.ust||d.slug);
   const s=TASARIMLAR[j],foto=akisFotolari(d);let fi=0;
   const lk=typeof PODYUM!=='undefined'&&PODYUM.lookler.find(l=>l.tasarim===d.slug&&l.ac)||null;
+  const ac=lk?null:d.ac;
   const parca=(d.galeri||[]).map(g=>{
     if(g.tip==='baslik'){const m=cev(g.metin).trim();return m?`<h2 id="${esc(slugYap(m))}">${esc(m)}</h2>`:'';}
     if(!g.src||!g.src.trim())return '';
@@ -244,11 +247,12 @@ function doldurDetay(i){
   const ay=lk?parca.findIndex(x=>x.startsWith('<h2')):-1,akis=(ay<0?parca:parca.slice(0,ay)).join(''),yapim=ay<0?'':parca.slice(ay).join(''),
     /* fotoOnce: açılış fotoğrafı, hikâye, sonra kalan kareler */
     izgara=x=>x?`<div class="d-akis${d.fotoOnce||d.ust?' esit':''}">${x}</div>`:'';
-  $('detay').innerHTML=`<div class="d-ust${lk?' tam':''}"><figure class="d-kapak">${lk?acilisHTML(lk,cev(d.baslik)):kapakHTML(d,i,{oncelik:true,alt:cev(d.baslik),sizes:'(max-width:820px) 100vw, 50vw'})}${gorNot(d)}</figure>`+
+  const kimlik=`<dl class="d-kunye">${kunye.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl><button type="button" class="bag" id="d-paylas">${T('linkKopya')}</button>`;
+  $('detay').innerHTML=`<div class="d-ust${lk?' tam':ac?' tam proje '+ac.duzen:''}"${ac?` data-slug="${esc(d.slug)}"`:''}><figure class="d-kapak">${ac?projeAcilisHTML(ac):lk?acilisHTML(lk,cev(d.baslik)):kapakHTML(d,i,{oncelik:true,alt:cev(d.baslik),sizes:'(max-width:820px) 100vw, 50vw'})}${gorNot(d)}</figure>`+
     `<div class="d-bilgi"><a class="d-geri bag" href="${esc(us<0?sayfaUrl('index'):tasarimUrl(us))}">${us<0?T('tumIsler'):esc(cev(TASARIMLAR[us].baslik))}</a><h1 id="d-baslik">${esc(cev(d.baslik))}</h1><p id="d-konsept">${esc(cev(d.konsept))}</p>`+
-    `<dl class="d-kunye">${kunye.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl><button type="button" class="bag" id="d-paylas">${T('linkKopya')}</button>${us<0?'':`<nav id="d-looklar" aria-label="${esc(T('looklar'))}">`+kd.map((x,n)=>`<a href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}" aria-label="${esc(cev(x.t.baslik))}"${x.i===i?' aria-current="page"':''}>${n+1}</a>`).join('')+'</nav>'}</div></div>`+
+    `${ac?'':kimlik}${us<0?'':`<nav id="d-looklar" aria-label="${esc(T('looklar'))}">`+kd.map((x,n)=>`<a href="${esc(tasarimUrl(x.i))}" data-eser="${x.i}" aria-label="${esc(cev(x.t.baslik))}"${x.i===i?' aria-current="page"':''}>${n+1}</a>`).join('')+'</nav>'}</div></div>`+
     (d.fotoOnce?izgara(parca[0]):'')+
-    (ku?`<section class="d-metin"><h2>${T('hikaye')}</h2><p>${esc(ku)}</p></section>`:'')+
+    (ac?`<section class="d-metin kimlikli"><div><h2>${T('hikaye')}</h2>${kimlik}</div><p>${esc(ku)}</p></section>`:ku?`<section class="d-metin"><h2>${T('hikaye')}</h2><p>${esc(ku)}</p></section>`:'')+
     (tk?`<section class="d-metin"><h2>${T('teknik')}</h2><p>${esc(tk)}</p></section>`:'')+
     izgara(d.fotoOnce?parca.slice(1).join(''):akis)+
     (yapim?`<div class="d-akis yapim">${yapim}</div>`:'')+
@@ -562,7 +566,8 @@ const _gozcu=new IntersectionObserver(es=>{if(mod!=='ev')return;es.forEach(e=>{i
 ['kapak','index','galeri','hakkimda','iletisim'].forEach(id=>_gozcu.observe($(id)));
 /* üst çubuk kapağın üstünde saydam */
 function ustGuncelle(){document.body.classList.toggle('kapakta',mod!=='eser'&&scrollY<$('kapak').offsetHeight-80);
-  document.body.classList.toggle('aciliste',mod==='eser'&&!!document.querySelector('.d-ust.tam')&&scrollY<innerHeight-90);}
+  document.body.classList.toggle('aciliste',mod==='eser'&&!!document.querySelector('.d-ust.tam')&&scrollY<innerHeight-90);
+  document.body.classList.toggle('acikta',document.body.classList.contains('aciliste')&&!!document.querySelector('.d-ust.tam.acik'));}
 addEventListener('scroll',ustGuncelle,{passive:true});addEventListener('resize',ustGuncelle);
 
 document.querySelector('.atla').addEventListener('click',e=>{e.preventDefault();$('icerik').focus();});
