@@ -14,7 +14,7 @@ const PODYUM_EK=(function(){
     pod.style.setProperty('--n',PODYUM.lookler.length);pod.setAttribute('aria-label',cev(TASARIMLAR[i].baslik));
     pod.innerHTML=`<div id="pd-sahne"><div id="pd-yazi"><p id="pd-ad" aria-live="polite">${esc(PODYUM.lookler[0].ad)}</p><a class="dugme" id="pd-git" href="#">${T('podyumBak')}</a><nav id="pd-no" aria-label="${esc(T('looklar'))}">${PODYUM.lookler.map((l,n)=>`<a href="${esc(tasarimUrl(slugIndeksi(l.tasarim)))}" data-n="${n}" aria-label="${esc(l.ad)}">${n+1}</a>`).join('')}</nav></div><div id="pd-figur">`+
       PODYUM.lookler.map((l,n)=>`<a class="pd-f" href="${esc(tasarimUrl(slugIndeksi(l.tasarim)))}" data-n="${n}" aria-label="${esc(l.ad)}, ${esc(T('podyumBak'))}"><img src="${l.src}-800.webp" srcset="${l.src}-800.webp ${Math.round(l.w*800/l.h)}w, ${l.src}-1500.webp ${l.w}w" sizes="(max-width:820px) 60vw, 42vh" width="${l.w}" height="${l.h}" fetchpriority="low" decoding="async" draggable="false" alt="">${duz?`<span>${esc(l.ad)}</span>`:''}</a>`).join('')+'</div></div>';
-    (akis.nextElementSibling&&akis.nextElementSibling.matches('.d-metin')?akis.nextElementSibling:akis).after(pod); // açılış fotoğrafı, hikâye, look'lar
+    akis.before(pod); // açılış, hikâye, look'lar, kareler
     sahne=$('pd-sahne');ad=$('pd-ad');fig=[...$('pd-figur').children];
     fig.forEach(a=>{const im=a.firstElementChild,g=()=>a.classList.add('geldi');if(im.complete)g();else im.addEventListener('load',g);});
     fig.forEach((a,n)=>{a.addEventListener('click',e=>{if(yeniSekme(e))return;e.preventDefault();in_(n);});

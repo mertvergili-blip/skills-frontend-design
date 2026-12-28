@@ -82,6 +82,7 @@ body.kapakta #logo{opacity:0;pointer-events:none}
 
 /* look'ları 3B çevirme */
 #don{position:relative;padding:clamp(40px,6vw,96px) 0 clamp(30px,4vw,60px);border-top:1px solid var(--hat)}
+.d-metin+#don{border-top:0}
 #don-kutu{position:relative;height:min(100svh - 190px,1000px);min-height:440px;cursor:grab;touch-action:pan-y;overflow:hidden;-webkit-user-select:none;user-select:none}
 #don-kutu:active{cursor:grabbing}
 #don-kutu img{position:absolute;left:50%;top:50%;height:100%;width:auto;max-width:none;transform:translate(-50%,-50%) scale(var(--o,1));transition:opacity .35s;pointer-events:none}
@@ -372,6 +373,16 @@ body.aciliste #ust{background:transparent;color:#fff}
   .proje[data-slug="the-weight-of-silence"] picture{width:min(86svh,50%)}.proje[data-slug="the-weight-of-silence"] img{object-position:50% 100%}
   .proje.sol #d-baslik{font-size:clamp(4rem,min(9.6vw,23svh),12rem)}}
 @media(max-width:820px){.proje .d-bilgi{row-gap:14px}.proje #d-baslik{font-size:min(20vw,17svh);line-height:.88}.proje[data-slug="the-weight-of-silence"] #d-baslik{font-size:min(17.5vw,15svh);line-height:1}}
+/* koleksiyon: dört look baştan ayağa görünür. Geniş ekranda solda, telefonda üstte; siyah perde fotoğrafın dışında sürer */
+.d-ust.tam~#podyum{margin-top:0}.d-metin.kimlikli:has(+#podyum){padding-bottom:clamp(60px,8vw,130px)}
+.proje.tamboy{--zemin:#0b0b0c}.proje.tamboy .d-kapak::after{content:none}
+@media(min-width:821px){.proje.tamboy picture{right:auto;width:min(150svh,100%)}
+  .proje.tamboy img{object-position:0 100%;-webkit-mask:linear-gradient(270deg,#0000,#000 22%);mask:linear-gradient(270deg,#0000,#000 22%)}
+  .proje.tamboy .d-bilgi{padding-left:max(66%,min(116svh,72%))}.proje.tamboy #d-baslik{font-size:clamp(3.4rem,min(8.4vw,21svh),11rem)}}
+@media(min-width:821px) and (max-aspect-ratio:31/20){.proje.tamboy picture{width:100%;bottom:22%}.proje.tamboy img{object-position:22% 100%;-webkit-mask:linear-gradient(0deg,#0000,#000 26%);mask:linear-gradient(0deg,#0000,#000 26%)}
+  .proje.tamboy .d-bilgi{padding-left:var(--kenar)}.proje.tamboy #d-baslik{max-width:none;white-space:nowrap;font-size:min(11vw,17svh)}}
+@media(max-width:820px){.proje.tamboy .d-kapak::after{content:"";background:linear-gradient(#000c,#0000 20%)}.proje.tamboy picture{bottom:auto;height:min(150vw,82svh)}
+  .proje.tamboy img{object-position:60% 40%;-webkit-mask:linear-gradient(0deg,#0000,#000 34%);mask:linear-gradient(0deg,#0000,#000 34%)}}
 @media(max-height:480px){.proje .d-bilgi{padding-top:62px;row-gap:8px}.proje #d-baslik,.proje[data-slug] #d-baslik{font-size:min(9vw,21svh)}.proje #d-konsept{font-size:1rem;line-height:1.35}}
 @media print{.d-ust.tam{position:relative}}
 /* look sayfasındaki defile filmi */
