@@ -240,13 +240,13 @@ function doldurDetay(i){
     if(g.tip==='baslik'){const m=cev(g.metin).trim();return m?`<h2 id="${esc(slugYap(m))}">${esc(m)}</h2>`:'';}
     if(!g.src||!g.src.trim())return '';
     if(g.tip==='video'){const c=cev(g.cap).trim(),ad=c||cev(d.baslik);
-      return `<figure class="d-video${g.genis?' genis':''}"><video src="${esc(new URL(g.src.trim(),document.baseURI).href)}" poster="${esc(new URL(g.poster||'',document.baseURI).href)}" width="${+g.w||720}" height="${+g.h||1280}" aria-label="${esc(ad)}" muted loop playsinline preload="none"></video><button type="button" class="vd" aria-label="${T('oynat')}"></button>${c?`<figcaption>${esc(c)}</figcaption>`:''}</figure>`;}
+      return `<figure class="d-video${g.genis?' genis':g.uzun?' uzun':''}"><video src="${esc(new URL(g.src.trim(),document.baseURI).href)}" poster="${esc(new URL(g.poster||'',document.baseURI).href)}" width="${+g.w||720}" height="${+g.h||1280}" aria-label="${esc(ad)}" muted loop playsinline preload="none"></video><button type="button" class="vd" aria-label="${T('oynat')}"></button>${c?`<figcaption>${esc(c)}</figcaption>`:''}</figure>`;}
     const n=fi++,cap=cev(g.cap).trim();
     return `<figure class="${g.genis?'genis':g.dar?'dar':g.uzun?'uzun':''}"><button type="button" data-ac="${n}">${resimEtiketi(g.src.trim(),g,{alt:cev(g.alt).trim()||cap||cev(d.baslik)+' '+(n+1),veri:` data-lb="${n}"`,sizes:g.genis?'100vw':g.dar?'(max-width:560px) 50vw, 25vw':'(max-width:560px) 100vw, 50vw'})}</button>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;});
   /* look sayfaları: tam ekran çekim fotoğrafıyla açılır; başlıktan sonraki atölye kareleri sayfayı kapatır */
   const ay=lk?parca.findIndex(x=>x.startsWith('<h2')):-1,akis=(ay<0?parca:parca.slice(0,ay)).join(''),yapim=ay<0?'':parca.slice(ay).join(''),
     /* fotoOnce: açılış fotoğrafı, hikâye, sonra kalan kareler */
-    izgara=x=>x?`<div class="d-akis${d.fotoOnce||d.ust?' esit':''}">${x}</div>`:'';
+    izgara=x=>x?`<div class="d-akis${d.fotoOnce||d.ust||d.esit?' esit':''}">${x}</div>`:'';
   const kimlik=`<dl class="d-kunye">${kunye.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl><button type="button" class="bag" id="d-paylas">${T('linkKopya')}</button>`;
   $('detay').innerHTML=`<div class="d-ust${lk?' tam':ac?' tam proje '+ac.duzen:''}"${ac?` data-slug="${esc(d.slug)}"`:''}><figure class="d-kapak">${ac?projeAcilisHTML(ac):lk?acilisHTML(lk,cev(d.baslik)):kapakHTML(d,i,{oncelik:true,alt:cev(d.baslik),sizes:'(max-width:820px) 100vw, 50vw'})}${gorNot(d)}</figure>`+
     `<div class="d-bilgi"><a class="d-geri bag" href="${esc(us<0?sayfaUrl('index'):tasarimUrl(us))}">${us<0?T('tumIsler'):esc(cev(TASARIMLAR[us].baslik))}</a><h1 id="d-baslik">${esc(cev(d.baslik))}</h1><p id="d-konsept">${esc(cev(d.konsept))}</p>`+
